@@ -1,5 +1,6 @@
 package com.chat.upgrade.client.ui.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import org.jetbrains.annotations.Nullable;
 
 import com.chat.upgrade.client.ChatUpgradeFormatters;
@@ -18,7 +19,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import com.chat.upgrade.client.ui.render.GuiPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -39,15 +40,33 @@ public final class VideoPreviewScreen extends Screen {
         UiMotion.begin(UiMotion.VIDEO_PREVIEW);
     }
 
+    //? if >=26.4 {
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
         guiGraphics.fill(0, 0, width, height, ChatAppearanceRuntime.current().media().scrim());
     }
+    //? } else {
+     /* @Override */
+    /* public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) { */
+        /* guiGraphics.fill(0, 0, width, height, ChatAppearanceRuntime.current().media().scrim()); */
+    /* } */
+    //? }
 
+    //? if >=26.4 {
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
+        chatupgrade$extractRenderState(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY(), guiGraphics.partialTicks());
+    }
+    //? } else {
+     /* @Override */
+    /* public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) { */
+        /* super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick); */
+        /* chatupgrade$extractRenderState(guiGraphics, mouseX, mouseY, partialTick); */
+    /* } */
+    //? }
 
+    private void chatupgrade$extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         VideoEntry entry = VideoLoader.getOrLoad(url);
         ChatAppearanceSnapshot appearance = ChatAppearanceRuntime.current();
         ChatAppearanceSnapshot.Media tokens = appearance.media();
@@ -93,7 +112,7 @@ public final class VideoPreviewScreen extends Screen {
                     entry.getRawWidth(),
                     entry.getRawHeight());
             guiGraphics.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipelines.TEXTURED,
                     textureId,
                     videoBounds.left(),
                     videoBounds.top(),
@@ -121,7 +140,7 @@ public final class VideoPreviewScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() != 0) {
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
             return super.mouseClicked(event, doubleClick);
         }
         VideoEntry entry = VideoLoader.getOrLoad(url);

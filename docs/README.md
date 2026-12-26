@@ -26,7 +26,7 @@
 
 `TAKEOVER` 的主要事实来源是 `RichChatStateStore`。入站消息经过解析后进入状态层，再由 timeline projector、layout engine 和 scene renderer 生成可见结果。`COMPAT_TEXT_VANILLA` 只对无附件纯文本尽量保留原版链路，不能反向污染 TAKEOVER 的布局和外观状态。
 
-公共代码位于 `src/common`，通过 `com.chat.upgrade.platform` 连接 Fabric 和 NeoForge。当前注册的发布目标是 `26.1`、`26.2` 两个版本，各自包含两个加载器；`26.1.1`、`26.1.2` 仅用于兼容性运行检查。
+公共代码位于 `src/common`，通过 `com.chat.upgrade.platform` 连接 Fabric 和 NeoForge。当前注册的发布目标是 `26.1`、`26.2`、`26.3`、`26.4` 和 `26.4.1`，各自包含 Fabric 与 NeoForge 两个加载器；`26.1.1`、`26.1.2` 仅用于兼容性运行检查。
 
 ## 术语约定
 

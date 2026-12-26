@@ -20,7 +20,7 @@ import com.chat.upgrade.client.ui.render.UiPrimitives;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ChatComponent;
-import net.minecraft.client.renderer.RenderPipelines;
+import com.chat.upgrade.client.ui.render.GuiPipelines;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
@@ -508,7 +508,7 @@ public final class ChatSceneRenderer {
             float alpha) {
         int color = ARGB.color(Math.clamp(Math.round(alpha * 255.0F), 0, 255), 0xFFFFFF);
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipelines.TEXTURED,
                 texture,
                 bounds.left(),
                 bounds.top(),
@@ -522,7 +522,7 @@ public final class ChatSceneRenderer {
                 64,
                 color);
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipelines.TEXTURED,
                 texture,
                 bounds.left(),
                 bounds.top(),
@@ -574,7 +574,7 @@ public final class ChatSceneRenderer {
         }
         int tickDelta = ticks - layout.message().addedTime();
         double value = 1.0D - tickDelta / 200.0D;
-        value = Mth.clamp(value * 10.0D, 0.0D, 1.0D);
+        value = Math.clamp(value * 10.0D, 0.0D, 1.0D);
         return (float) (value * value);
     }
 }

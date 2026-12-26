@@ -1,5 +1,6 @@
 package com.chat.upgrade.client.mixin;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -81,7 +82,7 @@ public interface ContainerEventHandlerAudioFloatingDragMixin {
         }
         if (self instanceof ChatScreen
                 && ChatUpgradeChatPipelineGate.isTakeoverMode()
-                && event.button() == 0
+                && event.button() == InputConstants.MOUSE_BUTTON_LEFT
                 && RichChatInteractionRouter.updatePointerAtScreen(
                         (int) Math.round(event.x()),
                         (int) Math.round(event.y()))) {
@@ -108,7 +109,7 @@ public interface ContainerEventHandlerAudioFloatingDragMixin {
             cir.setReturnValue(true);
             return;
         }
-        if (event.button() == 0 && ChatGestureArena.consumePendingRelease()) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && ChatGestureArena.consumePendingRelease()) {
             cir.setReturnValue(true);
             return;
         }
@@ -119,19 +120,19 @@ public interface ContainerEventHandlerAudioFloatingDragMixin {
             return;
         }
         if (ChatUpgradeChatPipelineGate.isTakeoverMode()
-                && event.button() == 0
+                && event.button() == InputConstants.MOUSE_BUTTON_LEFT
                 && RichChatInteractionRouter.finishPointerAtScreen()) {
             cir.setReturnValue(true);
             return;
         }
         if (ChatUpgradeChatPipelineGate.isTakeoverMode()
-                && event.button() == 0
+                && event.button() == InputConstants.MOUSE_BUTTON_LEFT
                 && ChatGestureArena.cancelOnRelease(ChatGestureArena.Owner.ATTACHMENT_TRAY)) {
             cir.setReturnValue(true);
             return;
         }
         if (ChatUpgradeChatPipelineGate.isTakeoverMode()
-                && event.button() == 0
+                && event.button() == InputConstants.MOUSE_BUTTON_LEFT
                 && ChatGestureArena.cancelOnRelease(ChatGestureArena.Owner.SCROLLBAR)) {
             cir.setReturnValue(true);
             return;

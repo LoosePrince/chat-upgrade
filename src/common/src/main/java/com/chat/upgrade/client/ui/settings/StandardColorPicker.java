@@ -1,5 +1,6 @@
 package com.chat.upgrade.client.ui.settings;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.function.IntConsumer;
 
 import org.jetbrains.annotations.Nullable;
@@ -61,18 +62,41 @@ public final class StandardColorPicker {
             value = hsv[2];
         }
 
+        //? if >=26.4 {
         @Override
-        public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        public void extractBackground(GuiGraphicsExtractor graphics) {
             graphics.fill(0, 0, width, height, 0x99000000);
         }
+        //? } else {
+         /* @Override */
+        /* public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) { */
+            /* graphics.fill(0, 0, width, height, 0x99000000); */
+        /* } */
+        //? }
 
+        //? if >=26.4 {
         @Override
-        public void extractRenderState(
+        public void extractRenderState(GuiGraphicsExtractor graphics) {
+            super.extractRenderState(graphics);
+            chatupgrade$extractRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+        }
+        //? } else {
+         /* @Override */
+        /* public void extractRenderState( */
+                /* GuiGraphicsExtractor graphics, */
+                /* int mouseX, */
+                /* int mouseY, */
+                /* float partialTick) { */
+            /* super.extractRenderState(graphics, mouseX, mouseY, partialTick); */
+            /* chatupgrade$extractRenderState(graphics, mouseX, mouseY, partialTick); */
+        /* } */
+        //? }
+
+        private void chatupgrade$extractRenderState(
                 GuiGraphicsExtractor graphics,
                 int mouseX,
                 int mouseY,
                 float partialTick) {
-            super.extractRenderState(graphics, mouseX, mouseY, partialTick);
             int left = Math.max(8, (width - PANEL_WIDTH) / 2);
             int top = Math.max(8, (height - PANEL_HEIGHT) / 2);
             int squareLeft = left + 18;
@@ -148,7 +172,7 @@ public final class StandardColorPicker {
 
         @Override
         public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-            if (event.button() != 0) {
+            if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
                 return super.mouseClicked(event, doubleClick);
             }
             int left = Math.max(8, (width - PANEL_WIDTH) / 2);

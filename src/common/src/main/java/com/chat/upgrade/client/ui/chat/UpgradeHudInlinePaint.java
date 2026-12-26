@@ -24,7 +24,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
-import net.minecraft.client.renderer.RenderPipelines;
+import com.chat.upgrade.client.ui.render.GuiPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -199,7 +199,7 @@ public final class UpgradeHudInlinePaint {
                 entry.getRawHeight());
         if (textureId != null && videoRect.right() > videoRect.left() && videoRect.bottom() > videoRect.top()) {
             gfx.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipelines.TEXTURED,
                     textureId,
                     videoRect.left(), videoRect.top(),
                     0.0f, 0.0f,
@@ -278,7 +278,7 @@ public final class UpgradeHudInlinePaint {
 
         int color = ARGB.white(opacity);
         gfx.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipelines.TEXTURED,
                 textureId,
                 0, messageY,
                 0.0f, 0.0f,

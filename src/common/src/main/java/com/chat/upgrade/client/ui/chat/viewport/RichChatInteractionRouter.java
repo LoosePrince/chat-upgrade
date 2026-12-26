@@ -36,7 +36,7 @@ import com.chat.upgrade.client.ui.render.UiPrimitives;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import com.chat.upgrade.client.ui.render.GuiPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -662,7 +662,7 @@ public final class RichChatInteractionRouter {
             return;
         }
         gfx.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipelines.TEXTURED,
                 textureId,
                 bounds.left(), bounds.top(),
                 0.0F, 0.0F,

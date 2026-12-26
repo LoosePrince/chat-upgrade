@@ -65,13 +65,19 @@ Chat Upgrade 是一个面向 Minecraft 26.x高版本的富媒体聊天模组，�
 
 ## 构建
 
-环境要求：Java 25；Gradle 使用仓库内 Wrapper 9.5.1。目标版本依赖维护在 `gradle/targets/`。
+环境要求：Java 25；Gradle 使用仓库内 Wrapper 9.9.4。目标版本依赖维护在 `gradle/targets/`。
 
 ```powershell
 .\gradlew.bat :26.1-fabric:build
 .\gradlew.bat :26.1-neoforge:build
 .\gradlew.bat :26.2-fabric:build
 .\gradlew.bat :26.2-neoforge:build
+.\gradlew.bat :26.3-fabric:build
+.\gradlew.bat :26.3-neoforge:build
+.\gradlew.bat :26.4-fabric:build
+.\gradlew.bat :26.4-neoforge:build
+.\gradlew.bat :26.4.1-fabric:build
+.\gradlew.bat :26.4.1-neoforge:build
 .\gradlew.bat test
 ```
 
@@ -123,6 +129,9 @@ docs/             技术文档
 | --------- | ------------------------------------- | ------------- | ---- |
 | 26.1.x    | Loader 0.18.6，Fabric API 0.145.1+26.1 | 26.1.0.1-beta | 25   |
 | 26.2.x    | Loader 0.19.3，Fabric API 0.152.1+26.2 | 26.2.0.1-beta | 25   |
+| 26.3.x    | Loader 0.20.1，Fabric API 0.170.0+26.3 | 26.3.0.119    | 25   |
+| 26.4.x    | Loader 0.20.1，Fabric API 0.170.1+26.4.1 | 26.4.0.34-beta | 25  |
+| 26.4.1    | Loader 0.20.1，Fabric API 0.170.1+26.4.1 | 26.4.1.5-beta | 25   |
 
 
 版本号和发布开关以 `gradle/targets/*.properties` 与 `settings.gradle.kts` 为准。

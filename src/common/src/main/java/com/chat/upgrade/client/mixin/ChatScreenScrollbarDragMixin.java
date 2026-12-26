@@ -1,5 +1,6 @@
 package com.chat.upgrade.client.mixin;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ChatComponent;
@@ -37,7 +38,7 @@ public abstract class ChatScreenScrollbarDragMixin {
             chatupgrade$draggingScrollbar = false;
             return;
         }
-        if (event.button() != 0) {
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -71,13 +72,29 @@ public abstract class ChatScreenScrollbarDragMixin {
         cir.setReturnValue(true);
     }
 
-    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At("HEAD"))
+    //? if >=26.4 {
+    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("HEAD"))
     private void chatupgrade$dragScrollbarOnRender(
             GuiGraphicsExtractor graphics,
-            int mouseX,
-            int mouseY,
-            float a,
             CallbackInfo ci) {
+        chatupgrade$dragScrollbarOnRenderImpl(graphics, graphics.mouseX(), graphics.mouseY());
+    }
+    //? } else {
+    /* @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At("HEAD")) */
+    /* private void chatupgrade$dragScrollbarOnRender( */
+            /* GuiGraphicsExtractor graphics, */
+            /* int mouseX, */
+            /* int mouseY, */
+            /* float a, */
+            /* CallbackInfo ci) { */
+        /* chatupgrade$dragScrollbarOnRenderImpl(graphics, mouseX, mouseY); */
+    /* } */
+    //? }
+
+    private void chatupgrade$dragScrollbarOnRenderImpl(
+            GuiGraphicsExtractor graphics,
+            int mouseX,
+            int mouseY) {
         if (ChatUpgradeChatPipelineGate.shouldUseRichViewportInteractions()) {
             chatupgrade$dragViewportScrollbarOnRender(mouseY);
             return;
@@ -94,7 +111,7 @@ public abstract class ChatScreenScrollbarDragMixin {
             return;
         }
         MouseButtonInfo activeButton = ((MouseHandlerActiveButtonAccessor) mc.mouseHandler).chatupgrade$getActiveButton();
-        if (activeButton == null || activeButton.button() != 0) {
+        if (activeButton == null || activeButton.button() != InputConstants.MOUSE_BUTTON_LEFT) {
             chatupgrade$draggingScrollbar = false;
             return;
         }
@@ -113,7 +130,7 @@ public abstract class ChatScreenScrollbarDragMixin {
     @Unique
     private void chatupgrade$beginViewportScrollbarDrag(MouseButtonEvent event, CallbackInfoReturnable<Boolean> cir) {
         chatupgrade$draggingScrollbar = false;
-        if (event.button() != 0) {
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -152,7 +169,7 @@ public abstract class ChatScreenScrollbarDragMixin {
             return;
         }
         MouseButtonInfo activeButton = ((MouseHandlerActiveButtonAccessor) mc.mouseHandler).chatupgrade$getActiveButton();
-        if (activeButton == null || activeButton.button() != 0) {
+        if (activeButton == null || activeButton.button() != InputConstants.MOUSE_BUTTON_LEFT) {
             chatupgrade$draggingScrollbar = false;
             ChatGestureArena.release(ChatGestureArena.Owner.SCROLLBAR);
             return;
@@ -177,7 +194,7 @@ public abstract class ChatScreenScrollbarDragMixin {
             double mouseY) {
         var viewport = ChatSurfaceController.messageViewportBounds();
         double t = (mouseY - viewport.top()) / Math.max(1.0D, viewport.height());
-        t = Mth.clamp(t, 0.0D, 1.0D);
+        t = Math.clamp(t, 0.0D, 1.0D);
         int desired = Mth.floor((1.0D - t) * state.maxScrollPx());
         state.setScrollPx(desired);
         ChatUpgradeChatRenderState.cancelWheelOverscroll();
@@ -223,7 +240,7 @@ public abstract class ChatScreenScrollbarDragMixin {
         double localY = mouseY / scale;
         double top = chatBottom - chatHeight;
         double t = (localY - top) / Math.max(1.0D, chatHeight);
-        t = Mth.clamp(t, 0.0D, 1.0D);
+        t = Math.clamp(t, 0.0D, 1.0D);
 
         double desiredFloat = (1.0D - t) * maxScroll;
         int desired = Mth.floor(desiredFloat);

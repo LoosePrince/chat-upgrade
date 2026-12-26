@@ -2,7 +2,7 @@
 
 ## 定位
 
-Chat Upgrade 是 Minecraft 富媒体聊天模组，支持 Fabric、NeoForge、26.1.x 和 26.2.x。功能范围包括：
+Chat Upgrade 是 Minecraft 富媒体聊天模组，支持 Fabric、NeoForge、26.1.x、26.2.x、26.3.x、26.4.x 和 26.4.1。功能范围包括：
 
 - 文本、行内表情、图片、音频和视频的聊天展示。
 - 文件、剪贴板和 URL 媒体发送。

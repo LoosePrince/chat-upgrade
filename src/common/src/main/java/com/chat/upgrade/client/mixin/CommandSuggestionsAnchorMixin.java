@@ -44,7 +44,11 @@ public abstract class CommandSuggestionsAnchorMixin {
     }
 
     @Redirect(
-            method = { "showSuggestions(Z)V", "updateCommandInfo()V" },
+            //? if >=26.4 {
+            method = "getScreenX(II)I",
+            //? } else {
+            /* method = { "showSuggestions(Z)V", "updateCommandInfo()V" }, */
+            //? }
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/gui/components/EditBox;getScreenX(I)I",
@@ -54,7 +58,11 @@ public abstract class CommandSuggestionsAnchorMixin {
     }
 
     @Redirect(
-            method = { "showSuggestions(Z)V", "updateCommandInfo()V" },
+            //? if >=26.4 {
+            method = "getScreenX(II)I",
+            //? } else {
+            /* method = { "showSuggestions(Z)V", "updateCommandInfo()V" }, */
+            //? }
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/gui/components/EditBox;getScreenX(I)I",
@@ -64,7 +72,11 @@ public abstract class CommandSuggestionsAnchorMixin {
     }
 
     @Redirect(
-            method = { "showSuggestions(Z)V", "updateCommandInfo()V" },
+            //? if >=26.4 {
+            method = "getScreenX(II)I",
+            //? } else {
+            /* method = { "showSuggestions(Z)V", "updateCommandInfo()V" }, */
+            //? }
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/gui/components/EditBox;getInnerWidth()I"))

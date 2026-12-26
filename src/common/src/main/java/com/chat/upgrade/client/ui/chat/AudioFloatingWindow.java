@@ -1,5 +1,6 @@
 package com.chat.upgrade.client.ui.chat;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.net.URI;
 
 import com.chat.upgrade.client.ChatUpgradeFormatters;
@@ -157,7 +158,7 @@ public final class AudioFloatingWindow {
     }
 
     public static boolean mouseClicked(MouseButtonEvent event, int screenWidth, int screenHeight) {
-        if (!isVisible() || event.button() != 0) {
+        if (!isVisible() || event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
             return false;
         }
         if (UiMotion.isEntering(UiMotion.FLOATING_AUDIO)) {
@@ -217,7 +218,7 @@ public final class AudioFloatingWindow {
         if (!isVisible()
                 || !dragging
                 || !ChatGestureArena.isCapturedBy(ChatGestureArena.Owner.FLOATING_AUDIO)
-                || event.button() != 0) {
+                || event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
             return false;
         }
         x = (int) event.x() - dragOffsetX;
@@ -234,7 +235,7 @@ public final class AudioFloatingWindow {
         if (!isVisible()) {
             return false;
         }
-        if (event.button() == 0
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT
                 && dragging
                 && ChatGestureArena.isCapturedBy(ChatGestureArena.Owner.FLOATING_AUDIO)) {
             dragging = false;
@@ -314,7 +315,11 @@ public final class AudioFloatingWindow {
 
     private static void openUrl(String value) {
         try {
-            Util.getPlatform().openUri(URI.create(value));
+            //? if >=26.3 {
+            com.mojang.blaze3d.Blaze3D.openUri(URI.create(value));
+            //? } else {
+            /* Util.getPlatform().openUri(URI.create(value)); */
+            //? }
         } catch (Exception ignored) {
         }
     }

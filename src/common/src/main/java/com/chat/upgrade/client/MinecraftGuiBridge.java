@@ -64,4 +64,12 @@ public final class MinecraftGuiBridge {
     public static boolean isCurrentScreen(@Nullable Minecraft minecraft, Screen screen) {
         return currentScreen(minecraft) == screen;
     }
+
+    public static boolean showRestrictedPrompt(ChatComponent.DisplayMode displayMode) {
+        //? if >=26.4 {
+        return displayMode.restrictedPrompt != null;
+        //? } else {
+        /* return displayMode.showRestrictedPrompt; */
+        //? }
+    }
 }

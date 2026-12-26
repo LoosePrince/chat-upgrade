@@ -1,5 +1,6 @@
 package com.chat.upgrade.client.ui.chat.input;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -22,7 +23,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import com.chat.upgrade.client.ui.render.GuiPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -208,7 +209,7 @@ public final class EmojiPickerPopover {
             int anchorX,
             int anchorY,
             int anchorWidth) {
-        if (!visible || event.button() != 0) {
+        if (!visible || event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
             return ClickResult.unhandled();
         }
         if (UiMotion.isEntering(UiMotion.EMOJI_PICKER)) {
@@ -643,7 +644,7 @@ public final class EmojiPickerPopover {
             return;
         }
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipelines.TEXTURED,
                 textureId,
                 x,
                 y,

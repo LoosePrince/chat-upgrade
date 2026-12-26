@@ -17,8 +17,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ChatComponent.class)
 public abstract class ChatComponentGraphicsScopeMixin {
 
+    //? if >=26.4 {
     @Inject(
-            method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V",
+            method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V",
             at = @At("HEAD")
     )
     private static void chatupgrade$pushScopeFromExtractor(
@@ -27,14 +28,36 @@ public abstract class ChatComponentGraphicsScopeMixin {
     ) {
         ChatUpgradeRenderScope.push(guiGraphics);
     }
+    //? } else {
+     /* @Inject( */
+            /* method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V", */
+            /* at = @At("HEAD") */
+    /* ) */
+    /* private static void chatupgrade$pushScopeFromExtractor( */
+            /* CallbackInfo ci, */
+            /* @Local(argsOnly = true) GuiGraphicsExtractor guiGraphics */
+    /* ) { */
+        /* ChatUpgradeRenderScope.push(guiGraphics); */
+    /* } */
+    //? }
 
+    //? if >=26.4 {
     @Inject(
-            method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V",
+            method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V",
             at = @At("RETURN")
     )
     private static void chatupgrade$popScopeFromExtractor(CallbackInfo ci) {
         ChatUpgradeRenderScope.pop();
     }
+    //? } else {
+     /* @Inject( */
+            /* method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V", */
+            /* at = @At("RETURN") */
+    /* ) */
+    /* private static void chatupgrade$popScopeFromExtractor(CallbackInfo ci) { */
+        /* ChatUpgradeRenderScope.pop(); */
+    /* } */
+    //? }
 
     @Inject(
             method = "extractRenderState(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;)V",

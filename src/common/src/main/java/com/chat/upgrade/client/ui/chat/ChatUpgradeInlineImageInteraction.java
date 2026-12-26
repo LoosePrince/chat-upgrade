@@ -1,4 +1,6 @@
 package com.chat.upgrade.client.ui.chat;
+
+import com.chat.upgrade.client.ui.render.GuiPipelines;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
@@ -238,7 +240,7 @@ public final class ChatUpgradeInlineImageInteraction {
                         return;
                     }
                     gfx.blit(
-                            net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                            GuiPipelines.TEXTURED,
                             textureId,
                             x, y,
                             0.0f, 0.0f,

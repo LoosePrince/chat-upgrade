@@ -19,11 +19,11 @@ import com.chat.upgrade.client.net.servermedia.ServerMediaClient;
 import com.chat.upgrade.client.ui.chat.ChatUpgradeChatPipelineGate;
 import com.chat.upgrade.client.ui.chat.UpgradePhantomHudLayout;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatViewport;
+import com.chat.upgrade.client.ui.render.ClientTextures;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.Window;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 public final class ImageLoader {
@@ -449,8 +449,7 @@ public final class ImageLoader {
                     Identifier location = Identifier.fromNamespaceAndPath(
                             ChatUpgrade.MOD_ID, "upgrade_preview_" + idNum);
                     int finalId = idNum;
-                    DynamicTexture texture = new DynamicTexture(() -> "upgrade_preview_" + finalId, scaled);
-                    mc.getTextureManager().register(location, texture);
+                    ClientTextures.register(location, () -> "upgrade_preview_" + finalId, scaled);
                     registered.add(location);
                     ids[i] = location;
                 }
@@ -511,15 +510,13 @@ public final class ImageLoader {
 
                 int finalId = id;
                 NativeImage texturePixels = scaled;
-                DynamicTexture texture = new DynamicTexture(() -> "upgrade_preview_" + finalId, texturePixels);
-                Minecraft.getInstance().getTextureManager().register(location, texture);
+                ClientTextures.register(location, () -> "upgrade_preview_" + finalId, texturePixels);
 
                 int fullId = TEXTURE_COUNTER.getAndIncrement();
                 Identifier fullLocation = Identifier.fromNamespaceAndPath(
                         ChatUpgrade.MOD_ID, "upgrade_preview_full_" + fullId);
                 int finalFullId = fullId;
-                DynamicTexture fullTexture = new DynamicTexture(() -> "upgrade_preview_full_" + finalFullId, fullPreview);
-                Minecraft.getInstance().getTextureManager().register(fullLocation, fullTexture);
+                ClientTextures.register(fullLocation, () -> "upgrade_preview_full_" + finalFullId, fullPreview);
 
                 entry.setLoaded(location, fullLocation, displayW, displayH, texW, texH, fullTexW, fullTexH, rawW, rawH);
                 notifyCompatLayoutForUrl(url);

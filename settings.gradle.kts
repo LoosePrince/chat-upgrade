@@ -52,8 +52,8 @@ stonecutter {
         }
 
         // Publishable release-line targets. CI/release discovery intentionally reads only these `mc(...)` calls.
-        mc("fabric", "26.1", "26.2")
-        mc("neoforge", "26.1", "26.2")
+        mc("fabric", "26.1", "26.2", "26.3", "26.4", "26.4.1")
+        mc("neoforge", "26.1", "26.2", "26.3", "26.4", "26.4.1")
 
         // Compatibility-only patch targets for direct runClient/runServer checks.
         // They are registered as Gradle projects, but their properties disable standalone jar output.

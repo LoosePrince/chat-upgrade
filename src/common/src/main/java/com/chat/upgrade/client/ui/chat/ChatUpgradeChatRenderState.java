@@ -25,7 +25,7 @@ public final class ChatUpgradeChatRenderState {
             return;
         }
         smoothOffsetPx += (float) (-lineDelta * lineHeight);
-        smoothOffsetPx = Mth.clamp(smoothOffsetPx, -96.0F, 96.0F);
+        smoothOffsetPx = Math.clamp(smoothOffsetPx, -96.0F, 96.0F);
     }
 
     public static void resetScrollAnimation() {
@@ -57,7 +57,7 @@ public final class ChatUpgradeChatRenderState {
         if (lineHeight <= 0) {
             return;
         }
-        wheelResidualLines = Mth.clamp(residualLines, -0.999D, 0.999D);
+        wheelResidualLines = Math.clamp(residualLines, -0.999D, 0.999D);
         wheelResidualOffsetPx = (float) (wheelResidualLines * lineHeight);
         // When explicitly setting residual (e.g. drag), don't also animate toward a line boundary.
         smoothOffsetPx = 0.0F;

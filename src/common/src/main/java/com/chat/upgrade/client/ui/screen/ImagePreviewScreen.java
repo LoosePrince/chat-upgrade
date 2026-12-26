@@ -1,5 +1,6 @@
 package com.chat.upgrade.client.ui.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import org.jetbrains.annotations.Nullable;
 
 import com.chat.upgrade.client.ChatUpgradeFormatters;
@@ -16,7 +17,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import com.chat.upgrade.client.ui.render.GuiPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.resources.language.I18n;
@@ -44,10 +45,21 @@ public final class ImagePreviewScreen extends Screen {
         UiMotion.begin(UiMotion.IMAGE_PREVIEW);
     }
 
+    //? if >=26.4 {
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
+        chatupgrade$extractRenderState(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY(), guiGraphics.partialTicks());
+    }
+    //? } else {
+     /* @Override */
+    /* public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) { */
+        /* super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick); */
+        /* chatupgrade$extractRenderState(guiGraphics, mouseX, mouseY, partialTick); */
+    /* } */
+    //? }
 
+    private void chatupgrade$extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         ImageEntry entry = ImageLoader.getOrLoad(url);
         ChatAppearanceSnapshot appearance = ChatAppearanceRuntime.current();
         ChatAppearanceSnapshot.Media tokens = appearance.media();
@@ -127,7 +139,7 @@ public final class ImagePreviewScreen extends Screen {
             pose.rotate((float) Math.toRadians(rotationDeg));
             pose.scale(renderScale, renderScale);
             guiGraphics.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipelines.TEXTURED,
                     textureId,
                     -texW / 2,
                     -texH / 2,
@@ -148,14 +160,21 @@ public final class ImagePreviewScreen extends Screen {
         motionPose.popMatrix();
     }
 
+    //? if >=26.4 {
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
         guiGraphics.fill(0, 0, width, height, ChatAppearanceRuntime.current().media().scrim());
     }
+    //? } else {
+     /* @Override */
+    /* public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) { */
+        /* guiGraphics.fill(0, 0, width, height, ChatAppearanceRuntime.current().media().scrim()); */
+    /* } */
+    //? }
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             panX += dragX;
             panY += dragY;
             return true;
@@ -178,7 +197,7 @@ public final class ImagePreviewScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() != 0) {
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
             return super.mouseClicked(event, doubleClick);
         }
         MediaPreviewLayout.Frame frame = MediaPreviewLayout.frame(width, height);

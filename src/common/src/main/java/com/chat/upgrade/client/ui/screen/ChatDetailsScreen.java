@@ -1,5 +1,6 @@
 package com.chat.upgrade.client.ui.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import org.jetbrains.annotations.Nullable;
 
 import com.chat.upgrade.client.ChatUpgradeConfig;
@@ -66,14 +67,37 @@ public final class ChatDetailsScreen extends Screen {
                 new ChatDetailsScreen(parent, ChatDetailsModelFactory.attachment(message, attachment)));
     }
 
+    //? if >=26.4 {
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        chatupgrade$extractBackground(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+    }
+    //? } else {
+     /* @Override */
+    /* public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) { */
+        /* chatupgrade$extractBackground(graphics, mouseX, mouseY, partialTick); */
+    /* } */
+    //? }
+
+    private void chatupgrade$extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(0, 0, width, height, ChatAppearanceRuntime.current().media().scrim());
     }
 
+    //? if >=26.4 {
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        chatupgrade$extractRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+    }
+    //? } else {
+     /* @Override */
+    /* public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) { */
+        /* super.extractRenderState(graphics, mouseX, mouseY, partialTick); */
+        /* chatupgrade$extractRenderState(graphics, mouseX, mouseY, partialTick); */
+    /* } */
+    //? }
+
+    private void chatupgrade$extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         ChatAppearanceSnapshot appearance = ChatAppearanceRuntime.current();
         ChatAppearanceSnapshot.Media tokens = appearance.media();
         Layout layout = layout();
@@ -97,7 +121,7 @@ public final class ChatDetailsScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() != 0) {
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
             return super.mouseClicked(event, doubleClick);
         }
         Layout layout = layout();

@@ -263,7 +263,7 @@ public final class UpgradeBracketCodec {
 
     private static void collectStyledRunsInto(Component c, Style inherited, List<StyledRun> out) {
         Style here = inherited.applyTo(c.getStyle());
-        c.getContents().visit((st, text) -> {
+        ComponentCompat.visit(c, (st, text) -> {
             if (!text.isEmpty()) {
                 out.add(new StyledRun(here.applyTo(st), text));
             }
@@ -287,7 +287,7 @@ public final class UpgradeBracketCodec {
 
     private static String buildFullText(Component component) {
         StringBuilder sb = new StringBuilder();
-        component.visit(s -> {
+        ComponentCompat.visit(component, s -> {
             sb.append(s);
             return Optional.empty();
         });

@@ -133,7 +133,7 @@ public final class InlineEmojiCodec {
 
     private static void collectStyledRunsInto(Component c, Style inherited, List<StyledRun> out) {
         Style here = inherited.applyTo(c.getStyle());
-        c.getContents().visit((st, text) -> {
+        ComponentCompat.visit(c, (st, text) -> {
             if (!text.isEmpty()) {
                 out.add(new StyledRun(here.applyTo(st), text));
             }

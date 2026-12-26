@@ -1,5 +1,6 @@
 package com.chat.upgrade.client.ui.chat.surface;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -68,7 +69,7 @@ public final class ChatMessageGroupSidebar {
     }
 
     public static boolean selectAt(ChatSurfaceFrame frame, double pointerX, double pointerY, int button) {
-        if (frame == null || button != 0 || !frame.messageGroupingVisible()) {
+        if (frame == null || button != InputConstants.MOUSE_BUTTON_LEFT || !frame.messageGroupingVisible()) {
             return false;
         }
         RichChatBounds sidebar = frame.messageGroupSidebarBounds();

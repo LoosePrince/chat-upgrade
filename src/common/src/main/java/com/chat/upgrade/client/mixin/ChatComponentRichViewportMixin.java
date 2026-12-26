@@ -1,5 +1,6 @@
 package com.chat.upgrade.client.mixin;
 
+import com.chat.upgrade.client.MinecraftGuiBridge;
 import com.chat.upgrade.client.ui.chat.ChatGraphicsAccessBridge;
 import com.chat.upgrade.client.ui.chat.ChatUpgradeChatPipelineGate;
 import com.chat.upgrade.client.ui.chat.ChatUpgradeChatRenderState;
@@ -58,7 +59,11 @@ public abstract class ChatComponentRichViewportMixin {
     protected abstract double getScale();
 
     @WrapOperation(
-            method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V",
+            //? if >=26.4 {
+            method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V",
+            //? } else {
+            /* method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V", */
+            //? }
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/gui/components/ChatComponent;extractRenderState(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;)V"
@@ -87,7 +92,7 @@ public abstract class ChatComponentRichViewportMixin {
                 screenWidth,
                 screenHeight,
                 displayMode.foreground,
-                displayMode.showRestrictedPrompt);
+                MinecraftGuiBridge.showRestrictedPrompt(displayMode));
         Font font = minecraft.font;
         RichChatViewportMetrics metrics = chatupgrade$metrics(screenHeight, displayMode, surfaceFrame);
         RichChatLayout layout = chatupgrade$layoutEngine.layoutFromStore(

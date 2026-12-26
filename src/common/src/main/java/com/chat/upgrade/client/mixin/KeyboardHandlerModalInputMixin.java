@@ -28,12 +28,12 @@ public abstract class KeyboardHandlerModalInputMixin {
         if (NativeFileDialogModal.isActive() || chatupgrade$settingsCapturingInput()) {
             return;
         }
-        if (action == org.lwjgl.glfw.GLFW.GLFW_PRESS
+        if (action == com.mojang.blaze3d.platform.InputConstants.PRESS
                 && VoiceShortcutService.handleKeyPressed(event.key(), event.hasShiftDown())) {
             ci.cancel();
             return;
         }
-        if (action == org.lwjgl.glfw.GLFW.GLFW_RELEASE
+        if (action == com.mojang.blaze3d.platform.InputConstants.RELEASE
                 && VoiceShortcutService.handleKeyReleased(event.key())) {
             ci.cancel();
         }
@@ -66,7 +66,11 @@ public abstract class KeyboardHandlerModalInputMixin {
         }
     }
 
-    @Inject(method = "preeditCallback(JLnet/minecraft/client/input/PreeditEvent;)V", at = @At("HEAD"), cancellable = true)
+    //? if >=26.3 {
+    @Inject(method = "textEditing(JLnet/minecraft/client/input/PreeditEvent;)V", at = @At("HEAD"), cancellable = true)
+    //? } else {
+    /* @Inject(method = "preeditCallback(JLnet/minecraft/client/input/PreeditEvent;)V", at = @At("HEAD"), cancellable = true) */
+    //? }
     private void chatupgrade$blockPreeditInput(
             long window,
             PreeditEvent event,

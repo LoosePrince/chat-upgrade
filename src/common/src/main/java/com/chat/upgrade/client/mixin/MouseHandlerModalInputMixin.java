@@ -37,25 +37,61 @@ public abstract class MouseHandlerModalInputMixin {
         }
     }
 
-    @Inject(method = "onMove(JDD)V", at = @At("HEAD"), cancellable = true)
+    //? if >=26.3 {
+    @Inject(method = "onMove(JDDDD)V", at = @At("HEAD"), cancellable = true)
     private void chatupgrade$blockMouseMove(
             long window,
             double x,
             double y,
+            double dx,
+            double dy,
             CallbackInfo ci) {
         if (NativeFileDialogModal.isActive()) {
             ci.cancel();
         }
     }
+    //? } else {
+     /* @Inject(method = "onMove(JDD)V", at = @At("HEAD"), cancellable = true) */
+    /* private void chatupgrade$blockMouseMove( */
+            /* long window, */
+            /* double x, */
+            /* double y, */
+            /* CallbackInfo ci) { */
+        /* if (NativeFileDialogModal.isActive()) { */
+            /* ci.cancel(); */
+        /* } */
+    /* } */
+    //? }
 
-    @Inject(method = "onDrop(JLjava/util/List;I)V", at = @At("HEAD"), cancellable = true)
+    //? if >=26.4 {
+    @Inject(method = "onDrop(Ljava/util/List;)V", at = @At("HEAD"), cancellable = true)
     private void chatupgrade$blockFileDrop(
-            long window,
-            List<Path> paths,
-            int rejectedCount,
+            List<String> paths,
             CallbackInfo ci) {
         if (NativeFileDialogModal.isActive()) {
             ci.cancel();
         }
     }
+    //? } elif >=26.3 {
+     /* @Inject(method = "onDrop(JLjava/util/List;)V", at = @At("HEAD"), cancellable = true) */
+    /* private void chatupgrade$blockFileDrop( */
+            /* long window, */
+            /* List<String> paths, */
+            /* CallbackInfo ci) { */
+        /* if (NativeFileDialogModal.isActive()) { */
+            /* ci.cancel(); */
+        /* } */
+    /* } */
+    //? } else {
+    /* @Inject(method = "onDrop(JLjava/util/List;I)V", at = @At("HEAD"), cancellable = true) */
+    /* private void chatupgrade$blockFileDrop( */
+            /* long window, */
+            /* List<Path> paths, */
+            /* int rejectedCount, */
+            /* CallbackInfo ci) { */
+        /* if (NativeFileDialogModal.isActive()) { */
+            /* ci.cancel(); */
+        /* } */
+    /* } */
+    //? }
 }

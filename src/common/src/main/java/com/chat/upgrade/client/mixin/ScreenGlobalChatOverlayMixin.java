@@ -16,15 +16,30 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Adds passthrough notifications after the active screen has submitted its render state. */
 @Mixin(Screen.class)
 public abstract class ScreenGlobalChatOverlayMixin {
+    //? if >=26.4 {
     @Inject(
-            method = "extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V",
+            method = "extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
             at = @At("TAIL"))
     private void chatupgrade$renderGlobalChatOverlay(
             GuiGraphicsExtractor graphics,
-            int mouseX,
-            int mouseY,
-            float partialTick,
             CallbackInfo ci) {
+        chatupgrade$renderGlobalChatOverlayImpl(graphics);
+    }
+    //? } else {
+    /* @Inject( */
+            /* method = "extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", */
+            /* at = @At("TAIL")) */
+    /* private void chatupgrade$renderGlobalChatOverlay( */
+            /* GuiGraphicsExtractor graphics, */
+            /* int mouseX, */
+            /* int mouseY, */
+            /* float partialTick, */
+            /* CallbackInfo ci) { */
+        /* chatupgrade$renderGlobalChatOverlayImpl(graphics); */
+    /* } */
+    //? }
+
+    private void chatupgrade$renderGlobalChatOverlayImpl(GuiGraphicsExtractor graphics) {
         Minecraft minecraft = Minecraft.getInstance();
         if ((Object) this instanceof ChatScreen || minecraft == null || minecraft.font == null) {
             return;

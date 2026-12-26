@@ -1,12 +1,10 @@
 // build-fabric.gradle.kts
-// Build script applied to every Fabric target subproject (e.g. 26.1-fabric, 26.2-fabric).
+// Build script applied to every Fabric target subproject (e.g. 26.1-fabric, 26.4.1-fabric).
 // Uses the official Fabric Loom; mappings are omitted because Minecraft 26.x ships unobfuscated.
 
 plugins {
-    // Loom 1.17 builds both 26.1 and 26.2 (both unobfuscated). The local cache currently only
-    // holds 1.15.5; networked builds will fetch 1.17. Offline verification uses a separate
-    // harness pinned to the cached 1.15.5 (see tools/verify-fabric-26.1).
-    id("net.fabricmc.fabric-loom") version "1.17-SNAPSHOT"
+    // Loom 1.20 supports the 26.1-26.4.x unobfuscated Minecraft releases.
+    id("net.fabricmc.fabric-loom") version "1.20.2"
 }
 
 val minecraftTitle = mod.prop("mc_title")
@@ -38,6 +36,7 @@ versionedJavaSources(
 )
 
 repositories {
+    maven("https://libraries.minecraft.net/")
     maven("https://maven.fabricmc.net/")
     maven("https://maven.neoforged.net/releases/")
     maven("https://maven.terraformersmc.com/")

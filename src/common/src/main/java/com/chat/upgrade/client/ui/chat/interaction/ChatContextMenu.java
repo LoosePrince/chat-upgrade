@@ -1,5 +1,6 @@
 package com.chat.upgrade.client.ui.chat.interaction;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
@@ -118,7 +119,7 @@ public final class ChatContextMenu {
     }
 
     public ClickResult mouseClicked(double mouseX, double mouseY, int button) {
-        if (!isOpen() || button != 0) {
+        if (!isOpen() || button != InputConstants.MOUSE_BUTTON_LEFT) {
             return ClickResult.ignored();
         }
         if (UiMotion.isEntering(UiMotion.CONTEXT_MENU)) {

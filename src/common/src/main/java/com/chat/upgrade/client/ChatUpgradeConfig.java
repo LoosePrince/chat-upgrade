@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
+import com.chat.upgrade.client.media.audio.VoiceShortcutKey;
 import com.chat.upgrade.platform.Platform;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -56,7 +57,7 @@ public final class ChatUpgradeConfig {
     public int videoVolumePercent = 100;
     /** Stable Java Sound mixer id; blank selects the Windows default capture device. */
     public String voiceInputDevice = "";
-    /** GLFW key code; {@code -1} keeps the voice shortcut unbound. */
+    /** Key code; {@code -1} keeps the voice shortcut unbound. */
     public int voiceShortcutKey = -1;
     public UploadMode uploadMode = UploadMode.AUTO;
 
@@ -370,7 +371,7 @@ public final class ChatUpgradeConfig {
     }
 
     private static int normalizeVoiceShortcutKey(int key) {
-        return key >= 32 && key <= 348 ? key : -1;
+        return VoiceShortcutKey.isBindable(key) ? key : VoiceShortcutKey.UNBOUND;
     }
 
     public static boolean validPrivateMessageCommand(String value) {

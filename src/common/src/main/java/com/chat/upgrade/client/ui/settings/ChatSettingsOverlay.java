@@ -1,5 +1,6 @@
 package com.chat.upgrade.client.ui.settings;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -18,6 +19,7 @@ import com.chat.upgrade.client.ui.chat.surface.ChatSurfaceState;
 import com.chat.upgrade.client.ui.animation.UiMotion;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatBounds;
 import com.chat.upgrade.client.ui.render.UiPrimitives;
+import com.chat.upgrade.client.ui.render.WidgetCompat;
 import com.chat.upgrade.client.ui.render.UiTextureAtlas;
 
 import net.minecraft.client.Minecraft;
@@ -138,8 +140,8 @@ public final class ChatSettingsOverlay {
                 capturingKeyOption = null;
                 return true;
             }
-            if (event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_BACKSPACE
-                    || event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_DELETE) {
+            if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_BACKSPACE
+                    || event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_DELETE) {
                 capturingKeyOption.setter().accept(VoiceShortcutKey.UNBOUND);
                 capturingKeyOption = null;
                 previewDraft();
@@ -156,11 +158,11 @@ public final class ChatSettingsOverlay {
             cancel();
             return true;
         }
-        if (textEditor != null && textEditor.visible && textEditor.isFocused()) {
+        if (textEditor != null && WidgetCompat.isVisible(textEditor) && textEditor.isFocused()) {
             textEditor.keyPressed(event);
         }
         for (EditBox colorEditor : colorEditors.values()) {
-            if (colorEditor.visible && colorEditor.isFocused()) {
+            if (WidgetCompat.isVisible(colorEditor) && colorEditor.isFocused()) {
                 colorEditor.keyPressed(event);
             }
         }
@@ -171,11 +173,11 @@ public final class ChatSettingsOverlay {
         if (!open) {
             return false;
         }
-        if (textEditor != null && textEditor.visible && textEditor.isFocused()) {
+        if (textEditor != null && WidgetCompat.isVisible(textEditor) && textEditor.isFocused()) {
             textEditor.charTyped(event);
         }
         for (EditBox colorEditor : colorEditors.values()) {
-            if (colorEditor.visible && colorEditor.isFocused()) {
+            if (WidgetCompat.isVisible(colorEditor) && colorEditor.isFocused()) {
                 colorEditor.charTyped(event);
             }
         }
@@ -186,11 +188,11 @@ public final class ChatSettingsOverlay {
         if (!open) {
             return false;
         }
-        if (textEditor != null && textEditor.visible && textEditor.isFocused()) {
+        if (textEditor != null && WidgetCompat.isVisible(textEditor) && textEditor.isFocused()) {
             textEditor.preeditUpdated(event);
         }
         for (EditBox colorEditor : colorEditors.values()) {
-            if (colorEditor.visible && colorEditor.isFocused()) {
+            if (WidgetCompat.isVisible(colorEditor) && colorEditor.isFocused()) {
                 colorEditor.preeditUpdated(event);
             }
         }
@@ -205,7 +207,7 @@ public final class ChatSettingsOverlay {
             return true;
         }
         updateScreenSize(width, height);
-        if (event.button() != 0) {
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
             return true;
         }
         Layout layout = layout();
@@ -238,7 +240,7 @@ public final class ChatSettingsOverlay {
         }
         layoutTextEditor(layout);
         layoutColorEditors(layout);
-        if (textEditor != null && textEditor.visible) {
+        if (textEditor != null && WidgetCompat.isVisible(textEditor)) {
             if (textEditor.isMouseOver(event.x(), event.y())) {
                 textEditor.setFocused(true);
                 textEditor.mouseClicked(event, doubleClick);
@@ -281,14 +283,14 @@ public final class ChatSettingsOverlay {
     }
 
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
-        if (!open || event.button() != 0) {
+        if (!open || event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
             return false;
         }
-        if (textEditor != null && textEditor.visible && textEditor.isFocused()) {
+        if (textEditor != null && WidgetCompat.isVisible(textEditor) && textEditor.isFocused()) {
             textEditor.mouseDragged(event, dx, dy);
         }
         for (EditBox colorEditor : colorEditors.values()) {
-            if (colorEditor.visible && colorEditor.isFocused()) {
+            if (WidgetCompat.isVisible(colorEditor) && colorEditor.isFocused()) {
                 colorEditor.mouseDragged(event, dx, dy);
             }
         }
@@ -302,15 +304,15 @@ public final class ChatSettingsOverlay {
         if (!open) {
             return false;
         }
-        if (textEditor != null && textEditor.visible && textEditor.isFocused()) {
+        if (textEditor != null && WidgetCompat.isVisible(textEditor) && textEditor.isFocused()) {
             textEditor.mouseReleased(event);
         }
         for (EditBox colorEditor : colorEditors.values()) {
-            if (colorEditor.visible && colorEditor.isFocused()) {
+            if (WidgetCompat.isVisible(colorEditor) && colorEditor.isFocused()) {
                 colorEditor.mouseReleased(event);
             }
         }
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             activeSlider = null;
         }
         return true;
@@ -465,8 +467,8 @@ public final class ChatSettingsOverlay {
                             row.bounds().left() + 7,
                             row.bounds().top() + 21,
                             MUTED);
-                    if (textEditor != null && textEditor.visible) {
-                        textEditor.extractWidgetRenderState(graphics, mouseX, mouseY, 0.0F);
+                    if (textEditor != null && WidgetCompat.isVisible(textEditor)) {
+                        WidgetCompat.extractWidgetRenderState(textEditor, graphics, mouseX, mouseY, 0.0F);
                     }
                     continue;
                 }
@@ -494,8 +496,8 @@ public final class ChatSettingsOverlay {
                 paintOptionControl(graphics, font, row, mouseX, mouseY);
                 if (row.option() instanceof SettingsOption.ColorOption colorOption) {
                     EditBox colorEditor = colorEditors.get(colorOption.labelKey());
-                    if (colorEditor != null && colorEditor.visible) {
-                        colorEditor.extractWidgetRenderState(graphics, mouseX, mouseY, 0.0F);
+                    if (colorEditor != null && WidgetCompat.isVisible(colorEditor)) {
+                        WidgetCompat.extractWidgetRenderState(colorEditor, graphics, mouseX, mouseY, 0.0F);
                     }
                 }
             }
@@ -1136,7 +1138,7 @@ public final class ChatSettingsOverlay {
             syncColorEditorValue(option);
         }
         for (EditBox editor : colorEditors.values()) {
-            if (!editor.visible) {
+            if (!WidgetCompat.isVisible(editor)) {
                 editor.setFocused(false);
             }
         }

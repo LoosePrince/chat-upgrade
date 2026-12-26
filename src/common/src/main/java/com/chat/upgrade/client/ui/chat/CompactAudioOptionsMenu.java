@@ -1,5 +1,6 @@
 package com.chat.upgrade.client.ui.chat;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.chat.upgrade.client.media.audio.AudioPlayerService;
 import com.chat.upgrade.client.ui.chat.surface.ChatAppearanceRuntime;
 import com.chat.upgrade.client.ui.chat.surface.ChatAppearanceSnapshot;
@@ -77,7 +78,7 @@ public final class CompactAudioOptionsMenu {
             return true;
         }
         updateGeometry(font, screenWidth, screenHeight);
-        if (event.button() != 0) {
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
             close();
             return true;
         }

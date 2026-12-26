@@ -19,8 +19,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import com.chat.upgrade.client.ui.render.GuiPipelines;
 import net.minecraft.resources.Identifier;
 
 /** Supersampled atlas for rounded corners, controls, and compact toolbar icons. */
@@ -217,7 +216,7 @@ public final class UiTextureAtlas {
         int sourceX = tileX(entry, atlas.tileSize()) + sourceOffset;
         int sourceY = tileY(entry, atlas.tileSize()) + sourceOffset;
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipelines.TEXTURED,
                 atlas.texture(),
                 bounds.left(),
                 bounds.top(),
@@ -241,7 +240,7 @@ public final class UiTextureAtlas {
             return;
         }
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipelines.TEXTURED,
                 texture,
                 bounds.left(),
                 bounds.top(),
@@ -273,8 +272,7 @@ public final class UiTextureAtlas {
             Identifier textureId = Identifier.fromNamespaceAndPath(
                     ChatUpgrade.MOD_ID,
                     "ui/atlas_" + generation);
-            DynamicTexture texture = new DynamicTexture(() -> "chat-upgrade ui atlas " + generation, nativeImage);
-            minecraft.getTextureManager().register(textureId, texture);
+            ClientTextures.register(textureId, () -> "chat-upgrade ui atlas " + generation, nativeImage);
             active = new Atlas(
                     textureId,
                     pixelScale,
@@ -524,7 +522,7 @@ public final class UiTextureAtlas {
             int sourceSize,
             int color) {
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipelines.TEXTURED,
                 atlas.texture(),
                 targetX,
                 targetY,

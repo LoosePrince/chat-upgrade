@@ -6,11 +6,11 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| Minecraft | 26.1.x、26.2.x |
+| Minecraft | 26.1.x、26.2.x、26.3.x、26.4.x、26.4.1 |
 | Java | 25 |
-| Gradle | Wrapper 9.5.1 |
-| Fabric | 26.1 使用 Loader 0.18.6 / API 0.145.1+26.1；26.2 使用 Loader 0.19.3 / API 0.152.1+26.2 |
-| NeoForge | 26.1.0.1-beta、26.2.0.1-beta |
+| Gradle | Wrapper 9.9.4 |
+| Fabric | 26.1 使用 Loader 0.18.6 / API 0.145.1+26.1；26.2 使用 Loader 0.19.3 / API 0.152.1+26.2；26.3 使用 Loader 0.20.1 / API 0.170.0+26.3；26.4 与 26.4.1 使用 Loader 0.20.1 / API 0.170.1+26.4.1 |
+| NeoForge | 26.1.0.1-beta、26.2.0.1-beta、26.3.0.119、26.4.0.34-beta、26.4.1.5-beta |
 
 依赖坐标、版本范围和发布开关以 `gradle/targets/*.properties` 为准。
 
@@ -21,12 +21,18 @@
 .\gradlew.bat :26.1-neoforge:build
 .\gradlew.bat :26.2-fabric:build
 .\gradlew.bat :26.2-neoforge:build
+.\gradlew.bat :26.3-fabric:build
+.\gradlew.bat :26.3-neoforge:build
+.\gradlew.bat :26.4-fabric:build
+.\gradlew.bat :26.4-neoforge:build
+.\gradlew.bat :26.4.1-fabric:build
+.\gradlew.bat :26.4.1-neoforge:build
 .\gradlew.bat test
 .\gradlew.bat :26.1-fabric:runClient --stacktrace
 .\gradlew.bat :26.1-neoforge:runServer --args="--world chat-upgrade-runtime-smoke --port 25575 --nogui"
 ```
 
-目标任务的常规产物在目标项目 `build/libs/`。发布目标为 `26.1` 和 `26.2`；`26.1.1`、`26.1.2` 的 `release_target=false`，用于兼容性运行检查，不应作为正式发布包。
+目标任务的常规产物在目标项目 `build/libs/`。发布目标为 `26.1`、`26.2`、`26.3`、`26.4` 和 `26.4.1`；`26.1.1`、`26.1.2` 的 `release_target=false`，用于兼容性运行检查，不应作为正式发布包。
 
 默认不嵌入五个平台的 FFmpeg native：
 

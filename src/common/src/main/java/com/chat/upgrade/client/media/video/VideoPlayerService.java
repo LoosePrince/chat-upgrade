@@ -71,10 +71,10 @@ import org.lwjgl.system.MemoryUtil;
 import com.chat.upgrade.ChatUpgrade;
 import com.chat.upgrade.client.media.audio.OpenAlPcmPlayer;
 import com.chat.upgrade.client.media.audio.SingleActivePlaybackCoordinator;
+import com.chat.upgrade.client.ui.render.ClientTextures;
 import com.mojang.blaze3d.platform.NativeImage;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 
@@ -501,9 +501,16 @@ public final class VideoPlayerService {
         NativeImage image = new NativeImage(NativeImage.Format.RGBA, width, height, false);
         ByteBuffer uploadBuffer = ByteBuffer.allocateDirect(rgbaByteSize(width, height));
         copyRgbaToNativeImage(rgbaPixels, image, uploadBuffer);
-        DynamicTexture texture = new DynamicTexture(() -> "upgrade_video_" + id, image);
-        mc.getTextureManager().register(location, texture);
-        return new VideoTexture(location, texture, image, uploadBuffer);
+        //? if >=26.4 {
+        net.minecraft.client.renderer.texture.TextureResources resources =
+                ClientTextures.registerPrebuilt(location, () -> "upgrade_video_" + id, image);
+        return new VideoTexture(location, resources, image, uploadBuffer);
+        //? } else {
+         /* net.minecraft.client.renderer.texture.DynamicTexture texture = */
+                /* new net.minecraft.client.renderer.texture.DynamicTexture(() -> "upgrade_video_" + id, image); */
+        /* mc.getTextureManager().register(location, texture); */
+        /* return new VideoTexture(location, texture, image, uploadBuffer); */
+        //? }
     }
 
     private static VideoTexture registerTextureOnRenderThread(byte[] rgbaPixels, int width, int height) throws Exception {
@@ -793,16 +800,31 @@ public final class VideoPlayerService {
         }
     }
 
+    //? if >=26.4 {
     private record VideoTexture(
             Identifier textureId,
-            DynamicTexture texture,
+            net.minecraft.client.renderer.texture.TextureResources resources,
             NativeImage pixels,
             ByteBuffer uploadBuffer) {
         void upload(byte[] rgbaPixels) {
             copyRgbaToNativeImage(rgbaPixels, pixels, uploadBuffer);
-            texture.upload();
+            pixels.writeToGpuTexture(
+                    com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder(),
+                    resources.texture());
         }
     }
+    //? } else {
+     /* private record VideoTexture( */
+            /* Identifier textureId, */
+            /* net.minecraft.client.renderer.texture.DynamicTexture texture, */
+            /* NativeImage pixels, */
+            /* ByteBuffer uploadBuffer) { */
+        /* void upload(byte[] rgbaPixels) { */
+            /* copyRgbaToNativeImage(rgbaPixels, pixels, uploadBuffer); */
+            /* texture.upload(); */
+        /* } */
+    /* } */
+    //? }
 
     private record CachedFrame(long presentationMs, byte[] rgbaPixels, int byteSize) {
     }

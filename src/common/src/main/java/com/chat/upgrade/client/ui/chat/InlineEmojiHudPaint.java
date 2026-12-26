@@ -9,7 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
-import net.minecraft.client.renderer.RenderPipelines;
+import com.chat.upgrade.client.ui.render.GuiPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Util;
@@ -63,7 +63,7 @@ public final class InlineEmojiHudPaint {
                     return;
                 }
                 gfx.blit(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipelines.TEXTURED,
                         textureId,
                         x, y,
                         0.0f, 0.0f,

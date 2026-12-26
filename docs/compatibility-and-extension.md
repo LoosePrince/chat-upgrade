@@ -9,6 +9,8 @@
 
 兼容模式不是简化版 TAKEOVER，也不应读取 TAKEOVER 的布局指标。
 
+26.3 起输入事件使用 `InputConstants` 键码（SDL scancode），鼠标按钮编号也改为 `InputConstants.MOUSE_BUTTON_LEFT/RIGHT`（左键 1、右键 3），旧版本保存的 `voiceShortcutKey` 可能需要重新绑定；26.4 起纹理注册、GUI 渲染签名和组件遍历 API 通过 `ClientTextures`、`WidgetCompat`、`GuiPipelines` 和 `ComponentCompat` 做版本桥接。
+
 ## 旧路径的定位
 
 旧 phantom、HUD 和 `GuiMessage.Line` 增强仍可能出现在 bracket 或旧客户端兼容路径，但不属于 TAKEOVER 的主事实来源。新功能不应直接添加到这些路径；Mixin 只做生命周期、事件和平台桥接。

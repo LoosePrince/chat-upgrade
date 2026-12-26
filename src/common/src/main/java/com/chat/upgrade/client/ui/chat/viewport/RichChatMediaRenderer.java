@@ -21,7 +21,7 @@ import com.chat.upgrade.client.ui.render.UiTextureAtlas;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import com.chat.upgrade.client.ui.render.GuiPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -243,7 +243,7 @@ public final class RichChatMediaRenderer {
                     return;
                 }
                 gfx.blit(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipelines.TEXTURED,
                         textureId,
                         x, y,
                         0.0f, 0.0f,
@@ -435,7 +435,7 @@ public final class RichChatMediaRenderer {
         Identifier textureId = VideoPlayerService.textureIdAtMillis(url, Util.getMillis());
         if (textureId != null && geometry.frame().width() > 0 && geometry.frame().height() > 0) {
             gfx.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipelines.TEXTURED,
                     textureId,
                     geometry.frame().left(), geometry.frame().top(),
                     0.0f, 0.0f,
@@ -525,7 +525,7 @@ public final class RichChatMediaRenderer {
             return;
         }
         gfx.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipelines.TEXTURED,
                 textureId,
                 bounds.left(), bounds.top(),
                 0.0f, 0.0f,

@@ -19,13 +19,26 @@ import net.minecraft.client.input.MouseButtonEvent;
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenAudioFloatingWindowMixin {
 
-    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At("TAIL"))
+    //? if >=26.4 {
+    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("TAIL"))
     private void chatupgrade$renderAudioFloatingWindow(
             GuiGraphicsExtractor graphics,
-            int mouseX,
-            int mouseY,
-            float partialTick,
             CallbackInfo ci) {
+        chatupgrade$renderAudioFloatingWindowImpl(graphics);
+    }
+    //? } else {
+    /* @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At("TAIL")) */
+    /* private void chatupgrade$renderAudioFloatingWindow( */
+            /* GuiGraphicsExtractor graphics, */
+            /* int mouseX, */
+            /* int mouseY, */
+            /* float partialTick, */
+            /* CallbackInfo ci) { */
+        /* chatupgrade$renderAudioFloatingWindowImpl(graphics); */
+    /* } */
+    //? }
+
+    private void chatupgrade$renderAudioFloatingWindowImpl(GuiGraphicsExtractor graphics) {
         if (ChatUpgradeChatPipelineGate.isTakeoverMode()
                 && ChatSurfaceController.state().overlay() != ChatSurfaceState.Overlay.NONE) {
             return;

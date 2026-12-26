@@ -219,19 +219,40 @@ public abstract class ChatComponentMixin implements UpgradeChatHudSync {
         ChatUpgradeChatRenderState.resetScrollAnimation();
     }
 
+    //? if >=26.4 {
     @Inject(
-            method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V",
+            method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V",
             at = @At("HEAD")
     )
     private void chatupgrade$beginSmoothScrollAndClip(
             net.minecraft.client.gui.GuiGraphicsExtractor graphics,
             net.minecraft.client.gui.Font font,
             int ticks,
-            int mouseX,
-            int mouseY,
             ChatComponent.DisplayMode displayMode,
             boolean changeCursorOnInsertions,
             CallbackInfo ci) {
+        chatupgrade$beginSmoothScrollAndClipImpl(graphics);
+    }
+    //? } else {
+    /* @Inject( */
+            /* method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V", */
+            /* at = @At("HEAD") */
+    /* ) */
+    /* private void chatupgrade$beginSmoothScrollAndClip( */
+            /* net.minecraft.client.gui.GuiGraphicsExtractor graphics, */
+            /* net.minecraft.client.gui.Font font, */
+            /* int ticks, */
+            /* int mouseX, */
+            /* int mouseY, */
+            /* ChatComponent.DisplayMode displayMode, */
+            /* boolean changeCursorOnInsertions, */
+            /* CallbackInfo ci) { */
+        /* chatupgrade$beginSmoothScrollAndClipImpl(graphics); */
+    /* } */
+    //? }
+
+    @Unique
+    private void chatupgrade$beginSmoothScrollAndClipImpl(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
         int maxWidth = Mth.ceil(getWidth() / getScale());
         int visibleHeight = getLinesPerPage() * getLineHeight();
         if (ChatUpgradeChatPipelineGate.isTakeoverMode()) {
@@ -245,19 +266,42 @@ public abstract class ChatComponentMixin implements UpgradeChatHudSync {
         ChatUpgradeChatRenderState.beginRenderPass(graphics, graphics.guiHeight(), getScale(), visibleHeight, maxWidth);
     }
 
+    //? if >=26.4 {
     @Inject(
-            method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V",
+            method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V",
             at = @At("RETURN")
     )
     private void chatupgrade$endSmoothScrollAndClip(
             net.minecraft.client.gui.GuiGraphicsExtractor graphics,
             net.minecraft.client.gui.Font font,
             int ticks,
-            int mouseX,
-            int mouseY,
             ChatComponent.DisplayMode displayMode,
             boolean changeCursorOnInsertions,
             CallbackInfo ci) {
+        chatupgrade$endSmoothScrollAndClipImpl(graphics, font);
+    }
+    //? } else {
+    /* @Inject( */
+            /* method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V", */
+            /* at = @At("RETURN") */
+    /* ) */
+    /* private void chatupgrade$endSmoothScrollAndClip( */
+            /* net.minecraft.client.gui.GuiGraphicsExtractor graphics, */
+            /* net.minecraft.client.gui.Font font, */
+            /* int ticks, */
+            /* int mouseX, */
+            /* int mouseY, */
+            /* ChatComponent.DisplayMode displayMode, */
+            /* boolean changeCursorOnInsertions, */
+            /* CallbackInfo ci) { */
+        /* chatupgrade$endSmoothScrollAndClipImpl(graphics, font); */
+    /* } */
+    //? }
+
+    @Unique
+    private void chatupgrade$endSmoothScrollAndClipImpl(
+            net.minecraft.client.gui.GuiGraphicsExtractor graphics,
+            net.minecraft.client.gui.Font font) {
         if (!ChatUpgradeChatPipelineGate.isTakeoverMode()
                 && ChatUpgradeChatPipelineGate.shouldUseScrollEnhancements()) {
             ChatUpgradeChatRenderState.endRenderPass(graphics);

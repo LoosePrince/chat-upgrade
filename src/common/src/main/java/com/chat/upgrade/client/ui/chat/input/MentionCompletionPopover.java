@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import com.chat.upgrade.client.ui.chat.surface.ChatAppearanceSnapshot;
 import com.chat.upgrade.client.ui.chat.surface.ChatSurfaceController;
@@ -87,19 +87,19 @@ public final class MentionCompletionPopover {
             return false;
         }
         return switch (event.key()) {
-            case GLFW.GLFW_KEY_UP -> {
+            case InputConstants.KEY_UP -> {
                 selectedIndex = Math.floorMod(selectedIndex - 1, candidates.size());
                 yield true;
             }
-            case GLFW.GLFW_KEY_DOWN -> {
+            case InputConstants.KEY_DOWN -> {
                 selectedIndex = Math.floorMod(selectedIndex + 1, candidates.size());
                 yield true;
             }
-            case GLFW.GLFW_KEY_TAB, GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> {
+            case InputConstants.KEY_TAB, InputConstants.KEY_RETURN, InputConstants.KEY_NUMPADENTER -> {
                 applySelection(input, selectedIndex);
                 yield true;
             }
-            case GLFW.GLFW_KEY_ESCAPE -> {
+            case InputConstants.KEY_ESCAPE -> {
                 close();
                 yield true;
             }
@@ -108,7 +108,7 @@ public final class MentionCompletionPopover {
     }
 
     public boolean mouseClicked(MouseButtonEvent event, EditBox input) {
-        if (!isVisible() || event == null || event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT
+        if (!isVisible() || event == null || event.button() != InputConstants.MOUSE_BUTTON_LEFT
                 || input == null || panelBounds == null) {
             return false;
         }

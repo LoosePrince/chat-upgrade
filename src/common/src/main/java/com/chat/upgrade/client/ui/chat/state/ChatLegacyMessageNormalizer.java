@@ -86,7 +86,7 @@ public final class ChatLegacyMessageNormalizer {
 
     private static void collectStyledRunsInto(Component component, Style inherited, List<StyledRun> runs) {
         Style effective = inherited.applyTo(component.getStyle());
-        component.getContents().visit((style, text) -> {
+        com.chat.upgrade.client.ui.chat.ComponentCompat.visit(component, (style, text) -> {
             if (!text.isEmpty()) {
                 runs.add(new StyledRun(effective.applyTo(style), text));
             }

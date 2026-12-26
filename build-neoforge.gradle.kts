@@ -1,9 +1,9 @@
 // build-neoforge.gradle.kts
-// Build script applied to every NeoForge target subproject (e.g. 26.1-neoforge, 26.2-neoforge).
+// Build script applied to every NeoForge target subproject (e.g. 26.1-neoforge, 26.4.1-neoforge).
 // Uses the official NeoForge ModDevGradle plugin.
 
 plugins {
-    id("net.neoforged.moddev") version "2.0.141"
+    id("net.neoforged.moddev") version "2.0.151"
 }
 
 val minecraftTitle = mod.prop("mc_title")
@@ -36,6 +36,7 @@ versionedJavaSources(
 )
 
 repositories {
+    maven("https://libraries.minecraft.net/")
     maven("https://maven.neoforged.net/releases/")
     maven("https://maven.terraformersmc.com/")
 }
