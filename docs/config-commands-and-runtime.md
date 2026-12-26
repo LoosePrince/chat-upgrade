@@ -137,7 +137,7 @@ FFmpeg 和 APNG 插件位于 `config/chat-upgrade/libs/` 的运行时目录；�
 
 ## 最小验证矩阵
 
-1. 四个发布目标均执行 `build`。
+1. 所有发布目标均执行 `build`。
 2. `test` 通过，重点覆盖协议限制、媒体上传、配置迁移和服务端存储。
 3. TAKEOVER 测试纯文本、图片、音频、视频、表情、滚动和右键菜单。
 4. COMPAT 测试无附件纯文本不进入 TAKEOVER viewport，附件仍可显示。

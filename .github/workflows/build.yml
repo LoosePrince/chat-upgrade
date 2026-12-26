@@ -1,31 +1,20 @@
-# Builds only the Stonecutter targets affected by source changes.
-# Release commits use the first commit-message line as the public version and
-# the following bullet list as the target selector set.
+# Manual build/release workflow for Stonecutter targets.
+# Trigger from Actions -> build -> Run workflow.
+# - version empty: build selected targets only.
+# - version provided: update gradle.properties mod.version, build selected targets,
+#   then publish the GitHub release and Modrinth versions.
 
 name: build
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - src/**
-      - buildSrc/**
-      - gradle/**
-      - versions/**
-      - '*.gradle.kts'
-      - gradle.properties
-      - gradlew
-      - gradlew.bat
-      - .github/workflows/build.yml
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version, for example v2.1.0. Leave empty for build-only.'
+        description: 'Release version, for example 2.5.0 or v2.5.0. Leave empty for build-only.'
         required: false
         type: string
       selectors:
-        description: 'Release targets: all, 26.1-fabric, 26.1-all, all-fabric. Comma or newline separated.'
+        description: 'Targets: all, 26.1-fabric, 26.1-all, all-fabric. Comma or newline separated. Defaults to all.'
         required: false
         type: string
 
@@ -58,8 +47,6 @@ jobs:
         id: plan
         shell: bash
         env:
-          EVENT_NAME: ${{ github.event_name }}
-          BEFORE_SHA: ${{ github.event.before }}
           HEAD_SHA: ${{ github.sha }}
           DISPATCH_VERSION: ${{ inputs.version }}
           DISPATCH_SELECTORS: ${{ inputs.selectors }}
@@ -182,104 +169,26 @@ jobs:
                       loader = normalized.removeprefix("all-")
                       matches = [record for record in records if record["loader"] == loader]
                   else:
-                      fail(f"Unknown release selector: {selector}")
+                      fail(f"Unknown selector: {selector}")
 
                   if not matches:
-                      fail(f"Release selector matched no target: {selector}")
+                      fail(f"Selector matched no target: {selector}")
                   for record in matches:
                       selected[record["target"]] = record
 
               if not selected:
-                  fail("Release version was provided, but no release selectors were provided.")
+                  fail("No targets selected.")
               return [selected[target] for target in sorted(selected)]
 
-          def changed_files() -> list[str]:
-              event_name = os.environ.get("EVENT_NAME", "")
-              before = os.environ.get("BEFORE_SHA", "")
-              head = os.environ.get("HEAD_SHA", "HEAD")
-              zero = "0" * 40
-
-              if event_name == "push" and before and before != zero:
-                  return git_lines("diff", "--name-only", before, head)
-              if subprocess.run(["git", "rev-parse", "--verify", "HEAD^"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
-                  return git_lines("diff", "--name-only", "HEAD^", "HEAD")
-              return git_lines("ls-files")
-
-          def infer_build_targets(files: list[str], records: list[dict[str, str]]) -> list[dict[str, str]]:
-              selected: dict[str, dict[str, str]] = {}
-
-              def add_all() -> None:
-                  for record in records:
-                      selected[record["target"]] = record
-
-              def add_loader(loader: str) -> None:
-                  for record in records:
-                      if record["loader"] == loader:
-                          selected[record["target"]] = record
-
-              def add_mc(mc: str) -> None:
-                  for record in records:
-                      if record["mc"] == mc:
-                          selected[record["target"]] = record
-
-              def add_target(target: str) -> None:
-                  for record in records:
-                      if record["target"] == target:
-                          selected[target] = record
-
-              for path in files:
-                  path = path.replace("\\", "/")
-
-                  if path.startswith("src/common/"):
-                      add_all()
-                  elif path.startswith("src/fabric/"):
-                      add_loader("fabric")
-                  elif path.startswith("src/neoforge/"):
-                      add_loader("neoforge")
-                  elif path in {"build-fabric.gradle.kts"}:
-                      add_loader("fabric")
-                  elif path in {"build-neoforge.gradle.kts"}:
-                      add_loader("neoforge")
-                  elif path in {"settings.gradle.kts", "stonecutter.gradle.kts", "gradle.properties", "gradlew", "gradlew.bat"}:
-                      add_all()
-                  elif path.endswith(".gradle.kts") and "/" not in path:
-                      add_all()
-                  elif path.startswith("buildSrc/") or path.startswith("gradle/wrapper/") or path == ".github/workflows/build.yml":
-                      add_all()
-                  elif path.startswith("gradle/targets/") and path.endswith(".properties"):
-                      add_mc(Path(path).stem)
-                  elif path.startswith("versions/"):
-                      parts = path.split("/")
-                      if len(parts) >= 2:
-                          add_target(parts[1])
-
-              return [selected[target] for target in sorted(selected)]
-
-          def parse_release(records: list[dict[str, str]]) -> tuple[bool, str, str, list[dict[str, str]]]:
-              event_name = os.environ.get("EVENT_NAME", "")
-              dispatch_version = os.environ.get("DISPATCH_VERSION", "").strip()
-              dispatch_selectors = os.environ.get("DISPATCH_SELECTORS", "").strip()
-
-              if event_name == "workflow_dispatch":
-                  if not dispatch_version and not dispatch_selectors:
-                      return False, "", "", []
-                  if not dispatch_version or not dispatch_selectors:
-                      fail("workflow_dispatch release requires both version and selectors.")
-                  tag = dispatch_version
-                  selectors = selectors_from_text(dispatch_selectors)
-              else:
-                  commit_message = git("log", "-1", "--format=%B")
-                  lines = commit_message.splitlines()
-                  subject = lines[0].strip() if lines else ""
-                  if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", subject):
-                      return False, "", "", []
-                  tag = subject
-                  selectors = selectors_from_text("\n".join(lines[1:]))
-
-              if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
-                  fail(f"Invalid release version: {tag}")
-              release_version = tag.removeprefix("v")
-              return True, tag, release_version, expand_selectors(selectors, records)
+          def normalize_version(raw: str) -> tuple[str, str]:
+              value = raw.strip()
+              if not value:
+                  return "", ""
+              if not value.startswith("v"):
+                  value = "v" + value
+              if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(?:[-.][0-9A-Za-z.-]+)?", value):
+                  fail(f"Invalid release version: {raw}")
+              return value, value.removeprefix("v")
 
           def build_changelog(tag: str) -> str:
               previous_tags = [item for item in git_lines("tag", "--list", "v*", "--sort=-v:refname") if item != tag]
@@ -300,9 +209,24 @@ jobs:
               return f"- chore: initial release ({os.environ.get('HEAD_SHA', 'HEAD')})"
 
           targets = discover_targets()
-          is_release, release_tag, release_version, release_targets = parse_release(targets)
-          build_targets = release_targets if is_release else infer_build_targets(changed_files(), targets)
-          changelog = build_changelog(release_tag) if is_release else ""
+          raw_version = os.environ.get("DISPATCH_VERSION", "").strip()
+          raw_selectors = os.environ.get("DISPATCH_SELECTORS", "").strip()
+          selectors = selectors_from_text(raw_selectors) if raw_selectors else ["all"]
+          selected_targets = expand_selectors(selectors, targets)
+
+          if raw_version:
+              release_tag, release_version = normalize_version(raw_version)
+              is_release = True
+              build_targets = selected_targets
+              release_targets = selected_targets
+              changelog = build_changelog(release_tag)
+          else:
+              release_tag = ""
+              release_version = ""
+              is_release = False
+              build_targets = selected_targets
+              release_targets = []
+              changelog = ""
 
           output("build_count", str(len(build_targets)))
           output("build_matrix", matrix(build_targets))
@@ -343,18 +267,47 @@ jobs:
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
 
+      - name: apply release version
+        if: needs.prepare.outputs.is_release == 'true'
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ needs.prepare.outputs.release_version }}
+        run: |
+          python3 <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          version = os.environ["RELEASE_VERSION"].strip()
+          if not version:
+              raise SystemExit("RELEASE_VERSION is empty")
+
+          path = Path("gradle.properties")
+          text = path.read_text(encoding="utf-8")
+          updated, count = re.subn(r"(?m)^mod\.version=.*$", f"mod.version={version}", text)
+          if count != 1:
+              raise SystemExit(f"Expected exactly one mod.version line in {path}, found {count}")
+          path.write_text(updated, encoding="utf-8")
+          print(f"Set mod.version={version} in {path}")
+          PY
+
       - name: build target
         shell: bash
         env:
           TARGET: ${{ matrix.target }}
-          IS_RELEASE: ${{ needs.prepare.outputs.is_release }}
-          RELEASE_VERSION: ${{ needs.prepare.outputs.release_version }}
         run: |
-          args=(":${TARGET}:build" "-PembedFfmpegNatives=false")
-          if [[ "$IS_RELEASE" == "true" ]]; then
-            args+=("-Pmod.version=${RELEASE_VERSION}")
-          fi
-          ./gradlew "${args[@]}"
+          for attempt in 1 2 3; do
+            if ./gradlew ":${TARGET}:build" -PembedFfmpegNatives=false 2>&1 | tee gradle-build.log; then
+              exit 0
+            fi
+            if [[ "$attempt" -lt 3 ]] && grep -q "could not resolve plugin artifact" gradle-build.log; then
+              echo "Plugin repository resolution failed on attempt ${attempt}; retrying in 15s..."
+              sleep 15
+              continue
+            fi
+            exit 1
+          done
+          exit 1
 
       - name: collect target jar
         id: jar

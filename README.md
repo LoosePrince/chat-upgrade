@@ -96,6 +96,8 @@ Chat Upgrade 是一个面向 Minecraft 26.x高版本的富媒体聊天模组，�
 
 普通目标产物位于对应目标的 `build/libs/`。发布收集任务会将产物复制到根项目 `build/libs/<mod-version>/<loader>/`。`26.1.1` 和 `26.1.2` 是兼容性测试目标，不作为发布目标。
 
+GitHub Actions 的 `build` 工作流仅支持手动触发：在 Actions 页面运行 `build`，`version` 留空时只构建所选目标；填写版本号（如 `2.5.0` 或 `v2.5.0`）时，会在构建前将 `gradle.properties` 的 `mod.version` 改为该版本，构建完成后创建 GitHub Release 并发布到 Modrinth。`selectors` 留空默认 `all`。
+
 ## 工程结构
 
 ```text
