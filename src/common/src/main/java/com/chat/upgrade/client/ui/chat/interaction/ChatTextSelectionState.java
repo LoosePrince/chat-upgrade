@@ -9,9 +9,9 @@ import com.chat.upgrade.client.ui.chat.InlineEmojiLayout;
 import com.chat.upgrade.client.ui.chat.state.RichChatMessage;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatBounds;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.util.FormattedCharSequence;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McFormattedText;
 
 /**
  * Owns one message-local text range. Hit testing stays in the pointer router;
@@ -42,8 +42,8 @@ public final class ChatTextSelectionState {
         public static SelectableLine fromRendered(
                 int order,
                 RichChatBounds bounds,
-                FormattedCharSequence rendered,
-                Font font) {
+                McFormattedText rendered,
+                McFont font) {
             if (rendered == null || font == null) {
                 throw new IllegalArgumentException("rendered text and font must not be null");
             }
@@ -245,10 +245,10 @@ public final class ChatTextSelectionState {
         return selected.toString();
     }
 
-    public static void copySelection(Minecraft minecraft) {
+    public static void copySelection(McClient minecraft) {
         String selected = selectedText();
         if (minecraft != null && hasSelection() && !selected.isEmpty()) {
-            minecraft.keyboardHandler.setClipboard(selected);
+            minecraft.setClipboard(selected);
         }
     }
 

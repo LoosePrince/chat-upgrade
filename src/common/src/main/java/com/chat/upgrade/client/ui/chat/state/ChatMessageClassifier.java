@@ -4,8 +4,8 @@ import java.util.Locale;
 
 import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
+import com.chat.upgrade.mc.McStyle;
+import com.chat.upgrade.mc.McText;
 
 public final class ChatMessageClassifier {
     private ChatMessageClassifier() {
@@ -18,14 +18,14 @@ public final class ChatMessageClassifier {
     }
 
     public static ChatMessageKind classify(
-            @Nullable Component component,
+            @Nullable McText component,
             @Nullable ChatMessageKind hint,
             @Nullable RichChatMessageSource source) {
         ChatMessageKind declared = hint == null ? defaultKind(source) : hint;
         if (declared == ChatMessageKind.PLAYER || declared == ChatMessageKind.ERROR) {
             return declared;
         }
-        Style style = component == null ? Style.EMPTY : component.getStyle();
+        McStyle style = component == null ? McStyle.EMPTY : component.getStyle();
         if (hasColor(style, 0xFF5555) || hasColor(style, 0xAA0000)) {
             return ChatMessageKind.ERROR;
         }
@@ -39,10 +39,10 @@ public final class ChatMessageClassifier {
         return declared;
     }
 
-    private static boolean hasColor(Style style, int rgb) {
+    private static boolean hasColor(McStyle style, int rgb) {
         return style != null
                 && style.getColor() != null
-                && style.getColor().getValue() == rgb;
+                && style.getColor().value() == rgb;
     }
 
     private static boolean looksLikeGameMessage(String text) {

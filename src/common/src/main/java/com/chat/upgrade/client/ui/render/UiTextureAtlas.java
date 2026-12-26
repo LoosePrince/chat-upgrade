@@ -15,12 +15,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 import com.chat.upgrade.ChatUpgrade;
 import com.chat.upgrade.client.media.image.ImageLoader;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatBounds;
-import com.mojang.blaze3d.platform.NativeImage;
+import com.chat.upgrade.mc.McImage;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import com.chat.upgrade.client.ui.render.GuiPipelines;
-import net.minecraft.resources.Identifier;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McGraphics;
+import com.chat.upgrade.mc.McPipelines;
+import com.chat.upgrade.mc.McResourceId;
+import com.chat.upgrade.mc.McTextures;
 
 /** Supersampled atlas for rounded corners, controls, and compact toolbar icons. */
 public final class UiTextureAtlas {
@@ -60,15 +61,15 @@ public final class UiTextureAtlas {
     }
 
     public static synchronized void invalidate() {
-        Minecraft minecraft = Minecraft.getInstance();
+        McClient minecraft = McClient.getInstance();
         if (minecraft != null && active != null) {
-            minecraft.getTextureManager().release(active.texture());
+            McTextures.release(active.texture());
         }
         active = null;
     }
 
     public static boolean paintRounded(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             RichChatBounds bounds,
             int radius,
             int color) {
@@ -133,7 +134,7 @@ public final class UiTextureAtlas {
     }
 
     public static boolean paintRoundedBorder(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             RichChatBounds bounds,
             int radius,
             int borderWidth,
@@ -199,7 +200,7 @@ public final class UiTextureAtlas {
     }
 
     public static void drawIcon(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             Icon icon,
             RichChatBounds bounds,
             int color) {
@@ -216,7 +217,7 @@ public final class UiTextureAtlas {
         int sourceX = tileX(entry, atlas.tileSize()) + sourceOffset;
         int sourceY = tileY(entry, atlas.tileSize()) + sourceOffset;
         graphics.blit(
-                GuiPipelines.TEXTURED,
+                McPipelines.TEXTURED,
                 atlas.texture(),
                 bounds.left(),
                 bounds.top(),
@@ -232,15 +233,15 @@ public final class UiTextureAtlas {
     }
 
     public static void drawPlayerHead(
-            GuiGraphicsExtractor graphics,
-            Identifier texture,
+            McGraphics graphics,
+            McResourceId texture,
             RichChatBounds bounds,
             int color) {
         if (graphics == null || texture == null || bounds == null || bounds.width() <= 0 || bounds.height() <= 0) {
             return;
         }
         graphics.blit(
-                GuiPipelines.TEXTURED,
+                McPipelines.TEXTURED,
                 texture,
                 bounds.left(),
                 bounds.top(),
@@ -256,8 +257,8 @@ public final class UiTextureAtlas {
     }
 
     private static synchronized Atlas ensure() {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft == null || minecraft.getWindow() == null) {
+        McClient minecraft = McClient.getInstance();
+        if (minecraft == null || minecraft.window() == null) {
             return null;
         }
         int pixelScale = pixelScale(minecraft);
@@ -267,12 +268,12 @@ public final class UiTextureAtlas {
         invalidate();
         try {
             BufferedImage image = buildAtlas(pixelScale);
-            NativeImage nativeImage = toNativeImage(image);
+            McImage nativeImage = toNativeImage(image);
             int generation = GENERATION.incrementAndGet();
-            Identifier textureId = Identifier.fromNamespaceAndPath(
+            McResourceId textureId = McResourceId.of(
                     ChatUpgrade.MOD_ID,
                     "ui/atlas_" + generation);
-            ClientTextures.register(textureId, () -> "chat-upgrade ui atlas " + generation, nativeImage);
+            McTextures.register(textureId, () -> "chat-upgrade ui atlas " + generation, nativeImage);
             active = new Atlas(
                     textureId,
                     pixelScale,
@@ -286,9 +287,9 @@ public final class UiTextureAtlas {
         }
     }
 
-    private static int pixelScale(Minecraft minecraft) {
-        double densityX = ImageLoader.previewTexelsPerGuiPixelX(minecraft.getWindow());
-        double densityY = ImageLoader.previewTexelsPerGuiPixelY(minecraft.getWindow());
+    private static int pixelScale(McClient minecraft) {
+        double densityX = ImageLoader.previewTexelsPerGuiPixelX(minecraft.window());
+        double densityY = ImageLoader.previewTexelsPerGuiPixelY(minecraft.window());
         return Math.clamp((int) Math.ceil(Math.max(densityX, densityY) * 2.0D), 2, MAX_PIXEL_SCALE);
     }
 
@@ -512,7 +513,7 @@ public final class UiTextureAtlas {
     }
 
     private static void blitMask(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             Atlas atlas,
             int targetX,
             int targetY,
@@ -522,7 +523,7 @@ public final class UiTextureAtlas {
             int sourceSize,
             int color) {
         graphics.blit(
-                GuiPipelines.TEXTURED,
+                McPipelines.TEXTURED,
                 atlas.texture(),
                 targetX,
                 targetY,
@@ -551,12 +552,8 @@ public final class UiTextureAtlas {
         return entry / COLUMN_COUNT * tileSize;
     }
 
-    private static NativeImage toNativeImage(BufferedImage source) {
-        NativeImage target = new NativeImage(
-                NativeImage.Format.RGBA,
-                source.getWidth(),
-                source.getHeight(),
-                false);
+    private static McImage toNativeImage(BufferedImage source) {
+        McImage target = McImage.createRgba(source.getWidth(), source.getHeight());
         for (int y = 0; y < source.getHeight(); y++) {
             for (int x = 0; x < source.getWidth(); x++) {
                 int argb = source.getRGB(x, y);
@@ -571,7 +568,7 @@ public final class UiTextureAtlas {
     }
 
     private record Atlas(
-            Identifier texture,
+            McResourceId texture,
             int pixelScale,
             int tileSize,
             int width,

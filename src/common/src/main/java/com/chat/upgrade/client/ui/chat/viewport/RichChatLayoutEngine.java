@@ -23,25 +23,25 @@ import com.chat.upgrade.client.ui.chat.surface.ChatAppearanceRuntime;
 import com.chat.upgrade.client.ui.chat.surface.ChatAppearanceSnapshot;
 import com.chat.upgrade.client.ui.chat.surface.ChatPresentationMode;
 
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.Font;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
-import net.minecraft.util.FormattedCharSequence;
+import com.chat.upgrade.mc.McFormatting;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McText;
+import com.chat.upgrade.mc.McStyle;
+import com.chat.upgrade.mc.McFormattedText;
 
 public final class RichChatLayoutEngine {
-    private static final Component DELETED_MARKER = Component.translatable("chatupgrade.message.deleted")
-            .withStyle(new ChatFormatting[] { ChatFormatting.GRAY, ChatFormatting.ITALIC });
+    private static final McText DELETED_MARKER = McText.translatable("chatupgrade.message.deleted")
+            .withStyle(new McFormatting[] { McFormatting.GRAY, McFormatting.ITALIC });
 
     public RichChatLayout layoutFromStore(
-            Font font,
+            McFont font,
             RichChatViewportMetrics metrics,
             ChatAppearanceSnapshot appearance) {
         return layoutFromStore(font, metrics, appearance, ChatPresentationMode.OPEN_PANEL);
     }
 
     public RichChatLayout layoutFromStore(
-            Font font,
+            McFont font,
             RichChatViewportMetrics metrics,
             ChatAppearanceSnapshot appearance,
             ChatPresentationMode presentationMode) {
@@ -54,7 +54,7 @@ public final class RichChatLayoutEngine {
                 presentationMode);
     }
 
-    public RichChatLayout layoutFromStore(Font font, RichChatViewportMetrics metrics) {
+    public RichChatLayout layoutFromStore(McFont font, RichChatViewportMetrics metrics) {
         return layoutFromStore(font, metrics, ChatAppearanceRuntime.current());
     }
 
@@ -63,7 +63,7 @@ public final class RichChatLayoutEngine {
     }
 
     public RichChatLayout layout(
-            Font font,
+            McFont font,
             RichChatViewportMetrics metrics,
             List<RichChatMessage> newestFirst,
             long storeVersion,
@@ -72,7 +72,7 @@ public final class RichChatLayoutEngine {
     }
 
     public RichChatLayout layout(
-            Font font,
+            McFont font,
             RichChatViewportMetrics metrics,
             List<RichChatMessage> newestFirst,
             long storeVersion,
@@ -129,7 +129,7 @@ public final class RichChatLayoutEngine {
     }
 
     public RichChatLayout layout(
-            Font font,
+            McFont font,
             RichChatViewportMetrics metrics,
             List<RichChatMessage> newestFirst,
             long storeVersion) {
@@ -137,7 +137,7 @@ public final class RichChatLayoutEngine {
     }
 
     private RichChatMessageLayout layoutMessage(
-            Font font,
+            McFont font,
             RichChatViewportMetrics metrics,
             ChatTimelineProjection timeline,
             int top,
@@ -146,7 +146,7 @@ public final class RichChatLayoutEngine {
         RichChatMessage message = timeline.message();
         List<RichChatRenderNode> nodes = new ArrayList<>();
         List<RichChatHitBox> hitBoxes = new ArrayList<>();
-        Component textComponent = textComponent(message);
+        McText textComponent = textComponent(message);
         boolean hasText = !textComponent.getString().isBlank() || message.attachments().isEmpty();
         boolean playerMessage = timeline.kind().playerAuthored();
         boolean alignRight = playerMessage
@@ -227,8 +227,8 @@ public final class RichChatLayoutEngine {
         ArrayDeque<InlineEmojiSlot> emojiQueue = new ArrayDeque<>(message.inlineEmojiSlots());
 
         if (message.replyTo() != null) {
-            Component replyComponent = replyComponent(message.replyTo());
-            for (FormattedCharSequence line : font.split(replyComponent, bodyWidth)) {
+            McText replyComponent = replyComponent(message.replyTo());
+            for (McFormattedText line : font.split(replyComponent, bodyWidth)) {
                 int lineWidth = Math.max(1, font.width(line));
                 int lineLeft = alignRight ? bodyLeft + Math.max(0, bodyWidth - lineWidth) : bodyLeft;
                 RichChatBounds lineBounds = RichChatBounds.ofSize(
@@ -253,12 +253,12 @@ public final class RichChatLayoutEngine {
             if (message.replyTo() != null) {
                 cursorY += policy.nodeGap();
             }
-            List<FormattedCharSequence> lines = font.split(textComponent, bodyWidth);
+            List<McFormattedText> lines = font.split(textComponent, bodyWidth);
             if (lines.isEmpty()) {
-                lines = List.of(FormattedCharSequence.EMPTY);
+                lines = List.of(McFormattedText.EMPTY);
             }
             for (int lineIndex = 0; lineIndex < lines.size(); lineIndex++) {
-                FormattedCharSequence line = lines.get(lineIndex);
+                McFormattedText line = lines.get(lineIndex);
                 int lineAreaLeft = lineIndex == 0 ? bodyLeft : continuationContentLeft;
                 int lineAreaWidth = lineIndex == 0 ? bodyWidth : continuationContentWidth;
                 int lineWidth = Math.max(1, font.width(line));
@@ -439,10 +439,10 @@ public final class RichChatLayoutEngine {
     }
 
     private static List<RichChatHitBox> styledTextHitBoxes(
-            Font font,
+            McFont font,
             String messageId,
             RichChatBounds lineBounds,
-            FormattedCharSequence line) {
+            McFormattedText line) {
         List<StyledTextRun> runs = styledTextRuns(line);
         if (runs.isEmpty()) {
             return List.of();
@@ -463,16 +463,16 @@ public final class RichChatLayoutEngine {
         return hitBoxes;
     }
 
-    private static List<StyledTextRun> styledTextRuns(FormattedCharSequence line) {
+    private static List<StyledTextRun> styledTextRuns(McFormattedText line) {
         if (line == null) {
             return List.of();
         }
         List<StyledTextRun> runs = new ArrayList<>();
-        Style[] currentStyle = new Style[1];
+        McStyle[] currentStyle = new McStyle[1];
         int[] currentStartIndex = new int[] { 0 };
         int[] logicalIndex = new int[] { 0 };
         line.accept((index, style, codePoint) -> {
-            Style safeStyle = style == null ? Style.EMPTY : style;
+            McStyle safeStyle = style == null ? McStyle.EMPTY : style;
             if (currentStyle[0] != null && !currentStyle[0].equals(safeStyle)) {
                 runs.add(new StyledTextRun(
                         currentStyle[0],
@@ -493,19 +493,19 @@ public final class RichChatLayoutEngine {
         return runs;
     }
 
-    private static boolean hasInteractiveStyle(Style style) {
+    private static boolean hasInteractiveStyle(McStyle style) {
         return style != null && (style.getClickEvent() != null || style.getHoverEvent() != null);
     }
 
-    private record StyledTextRun(Style style, int startIndex, int endIndex) {
+    private record StyledTextRun(McStyle style, int startIndex, int endIndex) {
     }
 
     private static List<RichChatHitBox> emojiHitBoxes(
-            Font font,
+            McFont font,
             RichChatViewportMetrics metrics,
             String messageId,
             RichChatBounds lineBounds,
-            FormattedCharSequence line,
+            McFormattedText line,
             List<InlineEmojiSlot> slots) {
         if (slots == null || slots.isEmpty()) {
             return List.of();
@@ -538,17 +538,17 @@ public final class RichChatLayoutEngine {
         return hitBoxes;
     }
 
-    private static Component replyComponent(ChatReplySummary reply) {
+    private static McText replyComponent(ChatReplySummary reply) {
         String author = reply.author().visibleName();
         String excerpt = reply.excerpt().isBlank()
-                ? Component.translatable("chatupgrade.reply.target_unavailable").getString()
+                ? McText.translatable("chatupgrade.reply.target_unavailable").getString()
                 : reply.excerpt();
         String separator = author.isBlank() ? "" : author + ": ";
-        return Component.literal("↩ " + separator + excerpt)
-                .withStyle(new ChatFormatting[] { ChatFormatting.GRAY, ChatFormatting.ITALIC });
+        return McText.literal("↩ " + separator + excerpt)
+                .withStyle(new McFormatting[] { McFormatting.GRAY, McFormatting.ITALIC });
     }
 
-    private static Component textComponent(RichChatMessage message) {
+    private static McText textComponent(RichChatMessage message) {
         if (message.status() == RichChatMessageStatus.DELETED) {
             return DELETED_MARKER;
         }

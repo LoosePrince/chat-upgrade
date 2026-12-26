@@ -2,7 +2,7 @@ package com.chat.upgrade.client.ui.render;
 
 import com.chat.upgrade.client.ui.chat.viewport.RichChatBounds;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.chat.upgrade.mc.McGraphics;
 
 /** Shared geometry primitives. Textures and icon rendering are layered above this class. */
 public final class UiPrimitives {
@@ -20,7 +20,7 @@ public final class UiPrimitives {
     }
 
     public static void paintBox(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             RichChatBounds bounds,
             int radius,
             int borderWidth,
@@ -39,7 +39,7 @@ public final class UiPrimitives {
     }
 
     public static void fillRounded(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             RichChatBounds bounds,
             int radius,
             int color) {
@@ -67,7 +67,7 @@ public final class UiPrimitives {
     }
 
     public static void withRoundedClip(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             RichChatBounds bounds,
             int radius,
             Runnable draw) {
@@ -99,7 +99,7 @@ public final class UiPrimitives {
     }
 
     public static void withBottomRoundedClip(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             RichChatBounds bounds,
             int radius,
             Runnable draw) {
@@ -160,7 +160,7 @@ public final class UiPrimitives {
     }
 
     public static void strokeRounded(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             RichChatBounds bounds,
             int radius,
             int width,
@@ -198,7 +198,7 @@ public final class UiPrimitives {
     }
 
     private static void drawClippedBand(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             int left,
             int top,
             int right,

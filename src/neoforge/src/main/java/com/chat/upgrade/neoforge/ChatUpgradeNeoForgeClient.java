@@ -4,6 +4,7 @@ import com.chat.upgrade.client.ChatUpgradeClientBootstrap;
 import com.chat.upgrade.client.ChatUpgradeCommands;
 import com.chat.upgrade.client.net.servermedia.ServerMediaNetworking;
 
+import com.chat.upgrade.mc.McClient;
 import net.minecraft.client.Minecraft;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
@@ -28,7 +29,7 @@ public final class ChatUpgradeNeoForgeClient {
                 event -> ServerMediaNetworking.registerClientHandlers(new NeoClientPayloadRegistrar(event)));
 
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class,
-                event -> ChatUpgradeClientBootstrap.onClientTick(Minecraft.getInstance()));
+                event -> ChatUpgradeClientBootstrap.onClientTick(McClient.of(Minecraft.getInstance())));
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingIn.class,
                 event -> ServerMediaNetworking.onClientJoin());
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class,

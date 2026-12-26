@@ -8,7 +8,7 @@ import com.chat.upgrade.client.ChatUpgradeConfig;
 import com.chat.upgrade.client.media.model.BaseMediaEntry;
 import com.chat.upgrade.client.media.model.MediaFailureKind;
 
-import net.minecraft.resources.Identifier;
+import com.chat.upgrade.mc.McResourceId;
 
 public final class ImageEntry extends BaseMediaEntry<ImageEntry.State, MediaFailureKind, ImageEntry.LoadPhase> {
     public enum State {
@@ -24,14 +24,14 @@ public final class ImageEntry extends BaseMediaEntry<ImageEntry.State, MediaFail
     }
 
     /** Static preview; null when {@link #frameTextureIds} is used for animation. */
-    private @Nullable Identifier textureId;
+    private @Nullable McResourceId textureId;
     /** Optional higher-resolution texture for full preview screen (static images only). */
-    private @Nullable Identifier fullTextureId;
+    private @Nullable McResourceId fullTextureId;
     /**
      * Multiple frames for animated GIF; when non-null and length &gt; 1, use
      * {@link #textureIdAtMillis(long)}.
      */
-    private @Nullable Identifier[] frameTextureIds;
+    private @Nullable McResourceId[] frameTextureIds;
     private @Nullable int[] frameDelayMs;
     private long totalLoopDurationMs;
     /** Drawn width/height on screen (preview size). */
@@ -48,7 +48,7 @@ public final class ImageEntry extends BaseMediaEntry<ImageEntry.State, MediaFail
     private int rawPixelWidth;
     private int rawPixelHeight;
 
-    /** {@link com.mojang.blaze3d.platform.NativeImage.Format} name after decode. */
+    /** {@link com.mojang.blaze3d.platform.McImage.Format} name after decode. */
     private volatile @Nullable String decodedFormatName;
 
     public ImageEntry() {
@@ -60,8 +60,8 @@ public final class ImageEntry extends BaseMediaEntry<ImageEntry.State, MediaFail
     }
 
     public void setLoaded(
-            Identifier textureId,
-            @Nullable Identifier fullTextureId,
+            McResourceId textureId,
+            @Nullable McResourceId fullTextureId,
             int drawWidth,
             int drawHeight,
             int texWidth,
@@ -91,7 +91,7 @@ public final class ImageEntry extends BaseMediaEntry<ImageEntry.State, MediaFail
      * {@code frameDelayMs.length}, ≥ 2.
      */
     public void setLoadedAnimated(
-            Identifier[] frameTextureIds,
+            McResourceId[] frameTextureIds,
             int[] frameDelayMs,
             int drawWidth,
             int drawHeight,
@@ -129,7 +129,7 @@ public final class ImageEntry extends BaseMediaEntry<ImageEntry.State, MediaFail
     /**
      * Chooses the frame texture for the given wall-clock time (looping).
      */
-    public @Nullable Identifier textureIdAtMillis(long millis) {
+    public @Nullable McResourceId textureIdAtMillis(long millis) {
         if (frameTextureIds == null || frameTextureIds.length == 0) {
             return textureId;
         }
@@ -165,9 +165,9 @@ public final class ImageEntry extends BaseMediaEntry<ImageEntry.State, MediaFail
     }
 
     /** For cache invalidation: every registered texture identifier. */
-    public void forEachRegisteredTexture(java.util.function.Consumer<Identifier> consumer) {
+    public void forEachRegisteredTexture(java.util.function.Consumer<McResourceId> consumer) {
         if (frameTextureIds != null) {
-            for (Identifier id : frameTextureIds) {
+            for (McResourceId id : frameTextureIds) {
                 if (id != null) {
                     consumer.accept(id);
                 }
@@ -189,11 +189,11 @@ public final class ImageEntry extends BaseMediaEntry<ImageEntry.State, MediaFail
         return getState() == State.LOADED;
     }
 
-    public @Nullable Identifier getTextureId() {
+    public @Nullable McResourceId getTextureId() {
         return textureId;
     }
 
-    public @Nullable Identifier getFullTextureId() {
+    public @Nullable McResourceId getFullTextureId() {
         return fullTextureId;
     }
 

@@ -1,7 +1,7 @@
 package com.chat.upgrade.platform.net;
 
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
+import com.chat.upgrade.mc.McServer;
+import com.chat.upgrade.mc.McServerPlayer;
 
 /** Context handed to a server-side payload handler. */
 public interface ServerPlayContext {
@@ -9,8 +9,8 @@ public interface ServerPlayContext {
     void execute(Runnable task);
 
     /** The player that sent the payload. */
-    ServerPlayer player();
+    McServerPlayer player();
 
     /** The server the payload was received on. */
-    MinecraftServer server();
+    McServer server();
 }

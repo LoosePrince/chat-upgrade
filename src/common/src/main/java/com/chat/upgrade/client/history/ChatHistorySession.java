@@ -1,26 +1,23 @@
 package com.chat.upgrade.client.history;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.level.storage.LevelResource;
+import com.chat.upgrade.mc.McClient;
 
 /** Resolves the active client session to a stable local-history namespace. */
 public final class ChatHistorySession {
     private ChatHistorySession() {
     }
 
-    public static String resolve(Minecraft minecraft) {
+    public static String resolve(McClient minecraft) {
         if (minecraft == null) {
             return "unknown";
         }
-        MinecraftServer localServer = minecraft.getSingleplayerServer();
-        if (localServer != null) {
-            return "singleplayer:" + localServer.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
+        String worldPath = minecraft.singleplayerWorldPath();
+        if (worldPath != null) {
+            return "singleplayer:" + worldPath;
         }
-        ServerData server = minecraft.getCurrentServer();
-        if (server != null && server.ip != null && !server.ip.isBlank()) {
-            return "multiplayer:" + server.ip.trim().toLowerCase(java.util.Locale.ROOT);
+        String serverIp = minecraft.currentServerIp();
+        if (serverIp != null && !serverIp.isBlank()) {
+            return "multiplayer:" + serverIp.trim().toLowerCase(java.util.Locale.ROOT);
         }
         return "unknown";
     }

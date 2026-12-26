@@ -2,7 +2,7 @@ package com.chat.upgrade.client.media.audio;
 
 import java.util.Locale;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.chat.upgrade.mc.McInput;
 
 /** Normalizes persisted key codes and provides stable labels for UI hints. */
 public final class VoiceShortcutKey {
@@ -15,16 +15,16 @@ public final class VoiceShortcutKey {
         if (key <= 0) {
             return false;
         }
-        if (key == InputConstants.KEY_LSHIFT
-                || key == InputConstants.KEY_RSHIFT
-                || key == InputConstants.KEY_LCONTROL
-                || key == InputConstants.KEY_RCONTROL
-                || key == InputConstants.KEY_LALT
-                || key == InputConstants.KEY_RALT) {
+        if (key == McInput.KEY_LSHIFT
+                || key == McInput.KEY_RSHIFT
+                || key == McInput.KEY_LCONTROL
+                || key == McInput.KEY_RCONTROL
+                || key == McInput.KEY_LALT
+                || key == McInput.KEY_RALT) {
             return false;
         }
         //? if >=26.3 {
-        if (key == InputConstants.KEY_LGUI || key == InputConstants.KEY_RGUI) {
+        if (key == McInput.KEY_LGUI || key == McInput.KEY_RGUI) {
             return false;
         }
         //? } else {
@@ -35,42 +35,42 @@ public final class VoiceShortcutKey {
         //? if >=26.3 {
         return key <= 512;
         //? } else {
-        /* return key >= InputConstants.KEY_SPACE && key <= 348; */
+        /* return key >= McInput.KEY_SPACE && key <= 348; */
         //? }
     }
 
     public static String label(int key) {
         String named = switch (key) {
-            case InputConstants.KEY_SPACE -> "Space";
-            case InputConstants.KEY_RETURN -> "Enter";
-            case InputConstants.KEY_TAB -> "Tab";
-            case InputConstants.KEY_BACKSPACE -> "Backspace";
-            case InputConstants.KEY_DELETE -> "Delete";
-            case InputConstants.KEY_INSERT -> "Insert";
-            case InputConstants.KEY_ESCAPE -> "Esc";
-            case InputConstants.KEY_UP -> "↑";
-            case InputConstants.KEY_DOWN -> "↓";
-            case InputConstants.KEY_LEFT -> "←";
-            case InputConstants.KEY_RIGHT -> "→";
-            case InputConstants.KEY_HOME -> "Home";
-            case InputConstants.KEY_END -> "End";
-            case InputConstants.KEY_PAGEUP -> "Page Up";
-            case InputConstants.KEY_PAGEDOWN -> "Page Down";
+            case McInput.KEY_SPACE -> "Space";
+            case McInput.KEY_RETURN -> "Enter";
+            case McInput.KEY_TAB -> "Tab";
+            case McInput.KEY_BACKSPACE -> "Backspace";
+            case McInput.KEY_DELETE -> "Delete";
+            case McInput.KEY_INSERT -> "Insert";
+            case McInput.KEY_ESCAPE -> "Esc";
+            case McInput.KEY_UP -> "↑";
+            case McInput.KEY_DOWN -> "↓";
+            case McInput.KEY_LEFT -> "←";
+            case McInput.KEY_RIGHT -> "→";
+            case McInput.KEY_HOME -> "Home";
+            case McInput.KEY_END -> "End";
+            case McInput.KEY_PAGEUP -> "Page Up";
+            case McInput.KEY_PAGEDOWN -> "Page Down";
             default -> null;
         };
         if (named != null) {
             return named;
         }
         //? if >=26.3 {
-        if (key >= InputConstants.KEY_F1 && key <= InputConstants.KEY_F1 + 11) {
-            return "F" + (key - InputConstants.KEY_F1 + 1);
+        if (key >= McInput.KEY_F1 && key <= McInput.KEY_F1 + 11) {
+            return "F" + (key - McInput.KEY_F1 + 1);
         }
-        if (key >= InputConstants.KEY_F13 && key <= InputConstants.KEY_F24) {
-            return "F" + (key - InputConstants.KEY_F13 + 13);
+        if (key >= McInput.KEY_F13 && key <= McInput.KEY_F24) {
+            return "F" + (key - McInput.KEY_F13 + 13);
         }
         //? } else {
-         /* if (key >= InputConstants.KEY_F1 && key <= InputConstants.KEY_F1 + 24) { */
-            /* return "F" + (key - InputConstants.KEY_F1 + 1); */
+         /* if (key >= McInput.KEY_F1 && key <= McInput.KEY_F1 + 24) { */
+            /* return "F" + (key - McInput.KEY_F1 + 1); */
         /* } */
         //? }
         String name = displayName(key);
@@ -81,10 +81,6 @@ public final class VoiceShortcutKey {
     }
 
     private static String displayName(int key) {
-        //? if >=26.3 {
-        return InputConstants.Type.KEYBOARD.getOrCreate(key).getDisplayName().getString();
-        //? } else {
-        /* return InputConstants.Type.KEYSYM.getOrCreate(key).getDisplayName().getString(); */
-        //? }
+        return McInput.keyDisplayName(key);
     }
 }

@@ -5,9 +5,9 @@ import com.chat.upgrade.client.ui.chat.viewport.RichChatBounds;
 import com.chat.upgrade.client.ui.render.UiPrimitives;
 import com.chat.upgrade.client.ui.render.UiTextureAtlas;
 
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.resources.language.I18n;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
+import com.chat.upgrade.mc.McI18n;
 
 /** Pure compact-toolbar layout shared by rendering and hit testing. */
 public final class ChatComposerToolbar {
@@ -104,8 +104,8 @@ public final class ChatComposerToolbar {
     }
 
     public static void render(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             ChatAppearanceSnapshot appearance,
             Layout layout,
             State state,
@@ -176,8 +176,8 @@ public final class ChatComposerToolbar {
     }
 
     private static void paintButton(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             ChatAppearanceSnapshot appearance,
             RichChatBounds bounds,
             UiTextureAtlas.Icon icon,
@@ -200,13 +200,13 @@ public final class ChatComposerToolbar {
                 RichChatBounds.ofSize(bounds.left() + 3, bounds.top() + 3, 12, 12),
                 enabled ? appearance.surface().title() : 0xFF737B88);
         if (hover) {
-            paintTooltip(graphics, font, bounds, I18n.get(tooltipKey));
+            paintTooltip(graphics, font, bounds, McI18n.get(tooltipKey));
         }
     }
 
     private static void paintTooltip(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             RichChatBounds anchor,
             String text) {
         int width = font.width(text) + 8;

@@ -29,7 +29,7 @@ import com.chat.upgrade.platform.Platform;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
-import net.minecraft.network.chat.Component;
+import com.chat.upgrade.mc.McText;
 
 /** Persistent client chat snapshots, isolated by a stable session key. */
 public final class ChatHistoryStore {
@@ -177,7 +177,7 @@ public final class ChatHistoryStore {
             UUID playerId = parseUuid(authorUuid);
             ChatAuthor author = new ChatAuthor(
                     playerId,
-                    Component.literal(safe(authorName)),
+                    McText.literal(safe(authorName)),
                     safe(authorName),
                     new ChatTeamSnapshot("", "", "", ChatTeamSnapshot.NO_COLOR),
                     localPlayer);
@@ -199,8 +199,8 @@ public final class ChatHistoryStore {
                     Math.max(0L, timestampMs),
                     reply,
                     0,
-                    Component.literal(safe(text)),
-                    Component.literal(safe(text)),
+                    McText.literal(safe(text)),
+                    McText.literal(safe(text)),
                     safe(text),
                     safe(fallbackText),
                     restoredAttachments,

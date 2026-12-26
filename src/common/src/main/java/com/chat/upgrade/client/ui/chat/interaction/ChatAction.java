@@ -1,11 +1,11 @@
 package com.chat.upgrade.client.ui.chat.interaction;
 
-import net.minecraft.network.chat.Style;
+import com.chat.upgrade.mc.McStyle;
 
 public sealed interface ChatAction {
-    record StyledText(Style style) implements ChatAction {
+    record StyledText(McStyle style) implements ChatAction {
         public StyledText {
-            style = style == null ? Style.EMPTY : style;
+            style = style == null ? McStyle.EMPTY : style;
         }
     }
 

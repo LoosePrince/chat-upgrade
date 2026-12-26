@@ -11,6 +11,9 @@ import com.chat.upgrade.client.ui.chat.ChatUpgradeChatPipelineGate;
 import com.chat.upgrade.client.ui.chat.interaction.ChatTextSelectionState;
 import com.chat.upgrade.client.ui.chat.surface.ChatSurfaceController;
 import com.chat.upgrade.client.ui.chat.surface.ChatSurfaceState;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
+import com.chat.upgrade.mc.McMouseEvent;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -43,7 +46,7 @@ public abstract class ChatScreenAudioFloatingWindowMixin {
                 && ChatSurfaceController.state().overlay() != ChatSurfaceState.Overlay.NONE) {
             return;
         }
-        AudioFloatingWindow.render(graphics, ((ChatScreen) (Object) this).getFont(), graphics.guiWidth(), graphics.guiHeight());
+        AudioFloatingWindow.render(McGraphics.of(graphics), McFont.of(((ChatScreen) (Object) this).getFont()), graphics.guiWidth(), graphics.guiHeight());
     }
 
     @Inject(method = "mouseClicked(Lnet/minecraft/client/input/MouseButtonEvent;Z)Z", at = @At("HEAD"), cancellable = true)
@@ -55,7 +58,7 @@ public abstract class ChatScreenAudioFloatingWindowMixin {
                 && ChatSurfaceController.state().overlay() != ChatSurfaceState.Overlay.NONE) {
             return;
         }
-        if (AudioFloatingWindow.mouseClicked(event, ((ChatScreen) (Object) this).width, ((ChatScreen) (Object) this).height)) {
+        if (AudioFloatingWindow.mouseClicked(McMouseEvent.of(event), ((ChatScreen) (Object) this).width, ((ChatScreen) (Object) this).height)) {
             ChatTextSelectionState.clear();
             cir.setReturnValue(true);
         }

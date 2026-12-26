@@ -9,10 +9,8 @@ import java.util.regex.Pattern;
 import org.jetbrains.annotations.Nullable;
 
 import com.chat.upgrade.client.ui.chat.InlineEmojiSlot;
-
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
+import com.chat.upgrade.mc.McStyle;
+import com.chat.upgrade.mc.McText;
 
 public final class ChatLegacyMessageNormalizer {
     private static final Pattern PLAYER_PREFIX = Pattern.compile("^\\s*<([^>]{1,64})>\\s*");
@@ -21,10 +19,10 @@ public final class ChatLegacyMessageNormalizer {
     }
 
     public static Normalized normalize(
-            @Nullable Component component,
+            @Nullable McText component,
             @Nullable List<InlineEmojiSlot> inlineEmojiSlots,
             @Nullable ChatMessageKind kind) {
-        Component safeComponent = component == null ? Component.empty() : component;
+        McText safeComponent = component == null ? McText.empty() : component;
         List<InlineEmojiSlot> safeSlots = List.copyOf(inlineEmojiSlots == null ? List.of() : inlineEmojiSlots);
         if (kind == null || !kind.playerAuthored()) {
             return new Normalized("", safeComponent, safeSlots);
@@ -40,7 +38,7 @@ public final class ChatLegacyMessageNormalizer {
                 shiftSlots(safeSlots, bodyStart));
     }
 
-    public static String inferAuthorName(@Nullable Component component) {
+    public static String inferAuthorName(@Nullable McText component) {
         if (component == null) {
             return "";
         }
@@ -48,14 +46,14 @@ public final class ChatLegacyMessageNormalizer {
         return matcher.find() ? matcher.group(1).strip() : "";
     }
 
-    private static Component sliceFrom(Component component, int from) {
-        List<StyledRun> runs = collectStyledRuns(component, Style.EMPTY);
+    private static McText sliceFrom(McText component, int from) {
+        List<StyledRun> runs = collectStyledRuns(component, McStyle.EMPTY);
         if (runs.isEmpty()) {
             String text = component.getString();
-            return Component.literal(text.substring(Math.min(from, text.length())))
+            return McText.literal(text.substring(Math.min(from, text.length())))
                     .withStyle(component.getStyle());
         }
-        MutableComponent body = Component.empty().withStyle(component.getStyle());
+        McText body = McText.empty().withStyle(component.getStyle());
         int cursor = 0;
         for (StyledRun run : runs) {
             int runEnd = cursor + run.text().length();
@@ -78,30 +76,30 @@ public final class ChatLegacyMessageNormalizer {
                 .toList();
     }
 
-    private static List<StyledRun> collectStyledRuns(Component component, Style inherited) {
+    private static List<StyledRun> collectStyledRuns(McText component, McStyle inherited) {
         List<StyledRun> runs = new ArrayList<>();
         collectStyledRunsInto(component, inherited, runs);
         return runs;
     }
 
-    private static void collectStyledRunsInto(Component component, Style inherited, List<StyledRun> runs) {
-        Style effective = inherited.applyTo(component.getStyle());
-        com.chat.upgrade.client.ui.chat.ComponentCompat.visit(component, (style, text) -> {
+    private static void collectStyledRunsInto(McText component, McStyle inherited, List<StyledRun> runs) {
+        McStyle effective = inherited.applyTo(component.getStyle());
+        component.visit((style, text) -> {
             if (!text.isEmpty()) {
                 runs.add(new StyledRun(effective.applyTo(style), text));
             }
             return Optional.empty();
         }, effective);
-        for (Component sibling : component.getSiblings()) {
+        for (McText sibling : component.getSiblings()) {
             collectStyledRunsInto(sibling, effective, runs);
         }
     }
 
-    private static void append(MutableComponent target, Style style, String text) {
+    private static void append(McText target, McStyle style, String text) {
         if (text.isEmpty()) {
             return;
         }
-        MutableComponent fragment = Component.literal(text);
+        McText fragment = McText.literal(text);
         if (!style.isEmpty()) {
             fragment.setStyle(style);
         }
@@ -110,15 +108,15 @@ public final class ChatLegacyMessageNormalizer {
 
     public record Normalized(
             String authorName,
-            Component body,
+            McText body,
             List<InlineEmojiSlot> inlineEmojiSlots) {
         public Normalized {
             authorName = authorName == null ? "" : authorName.strip();
-            body = body == null ? Component.empty() : body;
+            body = body == null ? McText.empty() : body;
             inlineEmojiSlots = List.copyOf(inlineEmojiSlots == null ? List.of() : inlineEmojiSlots);
         }
     }
 
-    private record StyledRun(Style style, String text) {
+    private record StyledRun(McStyle style, String text) {
     }
 }

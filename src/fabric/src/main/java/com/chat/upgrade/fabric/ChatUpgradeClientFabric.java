@@ -5,6 +5,7 @@ import com.chat.upgrade.client.ChatUpgradeCommands;
 import com.chat.upgrade.client.net.servermedia.ServerMediaNetworking;
 import com.chat.upgrade.platform.Platform;
 import com.chat.upgrade.platform.net.Net;
+import com.chat.upgrade.mc.McClient;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -22,7 +23,7 @@ public final class ChatUpgradeClientFabric implements ClientModInitializer {
 
         ServerMediaNetworking.registerClientHandlers(new FabricNetworkRegistrar());
 
-        ClientTickEvents.END_CLIENT_TICK.register(ChatUpgradeClientBootstrap::onClientTick);
+        ClientTickEvents.END_CLIENT_TICK.register(client -> ChatUpgradeClientBootstrap.onClientTick(McClient.of(client)));
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> ServerMediaNetworking.onClientDisconnect());
         ClientPlayConnectionEvents.DISCONNECT.register(
                 (handler, client) -> client.execute(ServerMediaNetworking::onClientDisconnect));

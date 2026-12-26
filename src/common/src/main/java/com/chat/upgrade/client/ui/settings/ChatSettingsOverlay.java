@@ -1,6 +1,6 @@
 package com.chat.upgrade.client.ui.settings;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.chat.upgrade.mc.McInput;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -19,19 +19,18 @@ import com.chat.upgrade.client.ui.chat.surface.ChatSurfaceState;
 import com.chat.upgrade.client.ui.animation.UiMotion;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatBounds;
 import com.chat.upgrade.client.ui.render.UiPrimitives;
-import com.chat.upgrade.client.ui.render.WidgetCompat;
 import com.chat.upgrade.client.ui.render.UiTextureAtlas;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.PreeditEvent;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.Component;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
+import com.chat.upgrade.mc.McEditBox;
+import com.chat.upgrade.mc.McCharEvent;
+import com.chat.upgrade.mc.McKeyEvent;
+import com.chat.upgrade.mc.McMouseEvent;
+import com.chat.upgrade.mc.McPreeditEvent;
+import com.chat.upgrade.mc.McI18n;
+import com.chat.upgrade.mc.McText;
 
 /** Owns settings draft state, rendering, hit testing, preview, commit, and rollback. */
 public final class ChatSettingsOverlay {
@@ -72,8 +71,8 @@ public final class ChatSettingsOverlay {
     private ChatUpgradeConfig draft;
     private double scrollY;
     private @Nullable ActiveSlider activeSlider;
-    private @Nullable EditBox textEditor;
-    private final Map<String, EditBox> colorEditors = new HashMap<>();
+    private @Nullable McEditBox textEditor;
+    private final Map<String, McEditBox> colorEditors = new HashMap<>();
     private @Nullable SettingsOption.TextOption visibleTextOption;
     private @Nullable SettingsOption.KeyOption capturingKeyOption;
     private boolean syncingTextEditor;
@@ -85,7 +84,7 @@ public final class ChatSettingsOverlay {
         return open;
     }
 
-    public void open(Font font, int width, int height) {
+    public void open(McFont font, int width, int height) {
         screenWidth = Math.max(1, width);
         screenHeight = Math.max(1, height);
         baseline = ChatClientConfigRuntime.draft();
@@ -117,7 +116,7 @@ public final class ChatSettingsOverlay {
             return false;
         }
         if (!ChatUpgradeConfig.validPrivateMessageCommand(draft.privateMessageCommand)) {
-            errorMessage = I18n.get("chatupgrade.settings.error.private_message_command");
+            errorMessage = McI18n.get("chatupgrade.settings.error.private_message_command");
             return false;
         }
         try {
@@ -126,12 +125,12 @@ public final class ChatSettingsOverlay {
             finishClose();
             return true;
         } catch (IOException exception) {
-            errorMessage = I18n.get("chatupgrade.settings.error.save", exception.getMessage());
+            errorMessage = McI18n.get("chatupgrade.settings.error.save", exception.getMessage());
             return false;
         }
     }
 
-    public boolean keyPressed(KeyEvent event) {
+    public boolean keyPressed(McKeyEvent event) {
         if (!open) {
             return false;
         }
@@ -140,8 +139,8 @@ public final class ChatSettingsOverlay {
                 capturingKeyOption = null;
                 return true;
             }
-            if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_BACKSPACE
-                    || event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_DELETE) {
+            if (event.key() == McInput.KEY_BACKSPACE
+                    || event.key() == McInput.KEY_DELETE) {
                 capturingKeyOption.setter().accept(VoiceShortcutKey.UNBOUND);
                 capturingKeyOption = null;
                 previewDraft();
@@ -158,48 +157,48 @@ public final class ChatSettingsOverlay {
             cancel();
             return true;
         }
-        if (textEditor != null && WidgetCompat.isVisible(textEditor) && textEditor.isFocused()) {
+        if (textEditor != null && textEditor.isVisible() && textEditor.isFocused()) {
             textEditor.keyPressed(event);
         }
-        for (EditBox colorEditor : colorEditors.values()) {
-            if (WidgetCompat.isVisible(colorEditor) && colorEditor.isFocused()) {
+        for (McEditBox colorEditor : colorEditors.values()) {
+            if (colorEditor.isVisible() && colorEditor.isFocused()) {
                 colorEditor.keyPressed(event);
             }
         }
         return true;
     }
 
-    public boolean charTyped(CharacterEvent event) {
+    public boolean charTyped(McCharEvent event) {
         if (!open) {
             return false;
         }
-        if (textEditor != null && WidgetCompat.isVisible(textEditor) && textEditor.isFocused()) {
+        if (textEditor != null && textEditor.isVisible() && textEditor.isFocused()) {
             textEditor.charTyped(event);
         }
-        for (EditBox colorEditor : colorEditors.values()) {
-            if (WidgetCompat.isVisible(colorEditor) && colorEditor.isFocused()) {
+        for (McEditBox colorEditor : colorEditors.values()) {
+            if (colorEditor.isVisible() && colorEditor.isFocused()) {
                 colorEditor.charTyped(event);
             }
         }
         return true;
     }
 
-    public boolean preeditUpdated(PreeditEvent event) {
+    public boolean preeditUpdated(McPreeditEvent event) {
         if (!open) {
             return false;
         }
-        if (textEditor != null && WidgetCompat.isVisible(textEditor) && textEditor.isFocused()) {
+        if (textEditor != null && textEditor.isVisible() && textEditor.isFocused()) {
             textEditor.preeditUpdated(event);
         }
-        for (EditBox colorEditor : colorEditors.values()) {
-            if (WidgetCompat.isVisible(colorEditor) && colorEditor.isFocused()) {
+        for (McEditBox colorEditor : colorEditors.values()) {
+            if (colorEditor.isVisible() && colorEditor.isFocused()) {
                 colorEditor.preeditUpdated(event);
             }
         }
         return true;
     }
 
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick, int width, int height) {
+    public boolean mouseClicked(McMouseEvent event, boolean doubleClick, int width, int height) {
         if (!open) {
             return false;
         }
@@ -207,7 +206,7 @@ public final class ChatSettingsOverlay {
             return true;
         }
         updateScreenSize(width, height);
-        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
+        if (event.button() != McInput.MOUSE_BUTTON_LEFT) {
             return true;
         }
         Layout layout = layout();
@@ -240,7 +239,7 @@ public final class ChatSettingsOverlay {
         }
         layoutTextEditor(layout);
         layoutColorEditors(layout);
-        if (textEditor != null && WidgetCompat.isVisible(textEditor)) {
+        if (textEditor != null && textEditor.isVisible()) {
             if (textEditor.isMouseOver(event.x(), event.y())) {
                 textEditor.setFocused(true);
                 textEditor.mouseClicked(event, doubleClick);
@@ -255,7 +254,7 @@ public final class ChatSettingsOverlay {
             if (row.option() instanceof SettingsOption.ColorOption colorOption
                     && colorPreviewBounds(row).contains(round(event.x()), round(event.y()))) {
                 StandardColorPicker.open(
-                        I18n.get(colorOption.labelKey()),
+                        McI18n.get(colorOption.labelKey()),
                         colorOption.getter().getAsInt(),
                         value -> {
                             colorOption.setter().accept(value);
@@ -266,9 +265,9 @@ public final class ChatSettingsOverlay {
             }
             if (row.option() instanceof SettingsOption.ColorOption
                     && colorEditors.values().stream().anyMatch(editor -> editor.isMouseOver(event.x(), event.y()))) {
-                for (EditBox colorEditor : colorEditors.values()) {
+                for (McEditBox colorEditor : colorEditors.values()) {
                     if (colorEditor.isMouseOver(event.x(), event.y())) {
-                        for (EditBox editor : colorEditors.values()) {
+                        for (McEditBox editor : colorEditors.values()) {
                             editor.setFocused(editor == colorEditor);
                         }
                         colorEditor.mouseClicked(event, doubleClick);
@@ -282,15 +281,15 @@ public final class ChatSettingsOverlay {
         return true;
     }
 
-    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
-        if (!open || event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
+    public boolean mouseDragged(McMouseEvent event, double dx, double dy) {
+        if (!open || event.button() != McInput.MOUSE_BUTTON_LEFT) {
             return false;
         }
-        if (textEditor != null && WidgetCompat.isVisible(textEditor) && textEditor.isFocused()) {
+        if (textEditor != null && textEditor.isVisible() && textEditor.isFocused()) {
             textEditor.mouseDragged(event, dx, dy);
         }
-        for (EditBox colorEditor : colorEditors.values()) {
-            if (WidgetCompat.isVisible(colorEditor) && colorEditor.isFocused()) {
+        for (McEditBox colorEditor : colorEditors.values()) {
+            if (colorEditor.isVisible() && colorEditor.isFocused()) {
                 colorEditor.mouseDragged(event, dx, dy);
             }
         }
@@ -300,19 +299,19 @@ public final class ChatSettingsOverlay {
         return true;
     }
 
-    public boolean mouseReleased(MouseButtonEvent event) {
+    public boolean mouseReleased(McMouseEvent event) {
         if (!open) {
             return false;
         }
-        if (textEditor != null && WidgetCompat.isVisible(textEditor) && textEditor.isFocused()) {
+        if (textEditor != null && textEditor.isVisible() && textEditor.isFocused()) {
             textEditor.mouseReleased(event);
         }
-        for (EditBox colorEditor : colorEditors.values()) {
-            if (WidgetCompat.isVisible(colorEditor) && colorEditor.isFocused()) {
+        for (McEditBox colorEditor : colorEditors.values()) {
+            if (colorEditor.isVisible() && colorEditor.isFocused()) {
                 colorEditor.mouseReleased(event);
             }
         }
-        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+        if (event.button() == McInput.MOUSE_BUTTON_LEFT) {
             activeSlider = null;
         }
         return true;
@@ -333,8 +332,8 @@ public final class ChatSettingsOverlay {
     }
 
     public void render(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             int mouseX,
             int mouseY,
             int width,
@@ -361,7 +360,7 @@ public final class ChatSettingsOverlay {
         paintText(
                 graphics,
                 font,
-                I18n.get("chatupgrade.settings.title"),
+                McI18n.get("chatupgrade.settings.title"),
                 layout.panel().left() + 10,
                 layout.panel().top() + 10,
                 TEXT);
@@ -373,7 +372,7 @@ public final class ChatSettingsOverlay {
     }
 
     private void paintCloseButton(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             RichChatBounds bounds,
             int mouseX,
             int mouseY) {
@@ -384,8 +383,8 @@ public final class ChatSettingsOverlay {
     }
 
     private void paintCategories(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             Layout layout,
             int mouseX,
             int mouseY) {
@@ -410,7 +409,7 @@ public final class ChatSettingsOverlay {
             paintText(
                     graphics,
                     font,
-                    I18n.get(value.labelKey()),
+                    McI18n.get(value.labelKey()),
                     bounds.left() + 7,
                     bounds.top() + 8,
                     selected ? TEXT : MUTED);
@@ -419,8 +418,8 @@ public final class ChatSettingsOverlay {
     }
 
     private void paintOptions(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             Layout layout,
             int mouseX,
             int mouseY) {
@@ -438,7 +437,7 @@ public final class ChatSettingsOverlay {
                     paintText(
                             graphics,
                             font,
-                            I18n.get(heading.labelKey()),
+                            McI18n.get(heading.labelKey()),
                             row.bounds().left() + 2,
                             row.bounds().top() + 7,
                             0xFFD0D0D0);
@@ -456,19 +455,19 @@ public final class ChatSettingsOverlay {
                     paintText(
                             graphics,
                             font,
-                            I18n.get(textOption.labelKey()),
+                            McI18n.get(textOption.labelKey()),
                             row.bounds().left() + 7,
                             row.bounds().top() + 7,
                             TEXT);
                     paintText(
                             graphics,
                             font,
-                            trim(font, I18n.get(textOption.descriptionKey()), row.bounds().width() - 14),
+                            trim(font, McI18n.get(textOption.descriptionKey()), row.bounds().width() - 14),
                             row.bounds().left() + 7,
                             row.bounds().top() + 21,
                             MUTED);
-                    if (textEditor != null && WidgetCompat.isVisible(textEditor)) {
-                        WidgetCompat.extractWidgetRenderState(textEditor, graphics, mouseX, mouseY, 0.0F);
+                    if (textEditor != null && textEditor.isVisible()) {
+                        textEditor.extractWidgetRenderState(graphics, mouseX, mouseY, 0.0F);
                     }
                     continue;
                 }
@@ -479,7 +478,7 @@ public final class ChatSettingsOverlay {
                 paintText(
                         graphics,
                         font,
-                        I18n.get(row.option().labelKey()),
+                        McI18n.get(row.option().labelKey()),
                         row.bounds().left() + 7,
                         row.bounds().top() + (hasDescription ? 7 : 9),
                         TEXT);
@@ -488,16 +487,16 @@ public final class ChatSettingsOverlay {
                     paintText(
                             graphics,
                             font,
-                            trim(font, I18n.get(booleanOption.descriptionKey()), row.control().left() - row.bounds().left() - 14),
+                            trim(font, McI18n.get(booleanOption.descriptionKey()), row.control().left() - row.bounds().left() - 14),
                             row.bounds().left() + 7,
                             row.bounds().top() + 22,
                             MUTED);
                 }
                 paintOptionControl(graphics, font, row, mouseX, mouseY);
                 if (row.option() instanceof SettingsOption.ColorOption colorOption) {
-                    EditBox colorEditor = colorEditors.get(colorOption.labelKey());
-                    if (colorEditor != null && WidgetCompat.isVisible(colorEditor)) {
-                        WidgetCompat.extractWidgetRenderState(colorEditor, graphics, mouseX, mouseY, 0.0F);
+                    McEditBox colorEditor = colorEditors.get(colorOption.labelKey());
+                    if (colorEditor != null && colorEditor.isVisible()) {
+                        colorEditor.extractWidgetRenderState(graphics, mouseX, mouseY, 0.0F);
                     }
                 }
             }
@@ -507,8 +506,8 @@ public final class ChatSettingsOverlay {
     }
 
     private void paintOptionControl(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             OptionRow row,
             int mouseX,
             int mouseY) {
@@ -524,14 +523,14 @@ public final class ChatSettingsOverlay {
                         RichChatBounds.ofSize(control.left() + 2, control.top() + 1, 14, 14),
                         TEXT);
             }
-            String value = I18n.get(enabled ? "chatupgrade.common.on" : "chatupgrade.common.off");
+            String value = McI18n.get(enabled ? "chatupgrade.common.on" : "chatupgrade.common.off");
             paintText(graphics, font, value, control.left() + 18, control.top() + 5, enabled ? TEXT : MUTED);
             return;
         }
         if (option instanceof SettingsOption.EnumOption enumOption) {
             UiPrimitives.fillRounded(graphics, control, 4, control.contains(mouseX, mouseY) ? ACTIVE : CONTROL);
             int index = Math.floorMod(enumOption.selectedIndex().getAsInt(), enumOption.valueLabelKeys().size());
-            String value = I18n.get(enumOption.valueLabelKeys().get(index));
+            String value = McI18n.get(enumOption.valueLabelKeys().get(index));
             paintCenteredText(graphics, font, value, control.left() + control.width() / 2, control.top() + 5, TEXT);
             return;
         }
@@ -544,9 +543,9 @@ public final class ChatSettingsOverlay {
         if (option instanceof SettingsOption.KeyOption keyOption) {
             UiPrimitives.fillRounded(graphics, control, 4, control.contains(mouseX, mouseY) ? ACTIVE : CONTROL);
             String value = capturingKeyOption == keyOption
-                    ? I18n.get("chatupgrade.settings.value.press_key")
+                    ? McI18n.get("chatupgrade.settings.value.press_key")
                     : keyOption.getter().getAsInt() == VoiceShortcutKey.UNBOUND
-                            ? I18n.get("chatupgrade.settings.value.unbound")
+                            ? McI18n.get("chatupgrade.settings.value.unbound")
                             : VoiceShortcutKey.label(keyOption.getter().getAsInt());
             paintCenteredText(graphics, font, value, control.left() + control.width() / 2, control.top() + 5, TEXT);
             return;
@@ -561,8 +560,8 @@ public final class ChatSettingsOverlay {
     }
 
     private void paintIntSlider(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             SettingsOption.IntOption option,
             RichChatBounds track) {
         int value = Math.clamp(option.getter().getAsInt(), option.min(), option.max());
@@ -579,8 +578,8 @@ public final class ChatSettingsOverlay {
     }
 
     private void paintColorControl(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             SettingsOption.ColorOption option,
             OptionRow row) {
         int color = option.getter().getAsInt() & 0x00FFFFFF;
@@ -589,8 +588,8 @@ public final class ChatSettingsOverlay {
     }
 
     private void paintFooter(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             Layout layout,
             int mouseX,
             int mouseY) {
@@ -611,8 +610,8 @@ public final class ChatSettingsOverlay {
     }
 
     private void paintButton(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             RichChatBounds bounds,
             String labelKey,
             int mouseX,
@@ -623,7 +622,7 @@ public final class ChatSettingsOverlay {
         paintCenteredText(
                 graphics,
                 font,
-                I18n.get(labelKey),
+                McI18n.get(labelKey),
                 bounds.left() + bounds.width() / 2,
                 bounds.top() + 6,
                 TEXT);
@@ -1020,20 +1019,20 @@ public final class ChatSettingsOverlay {
                         "chatupgrade.settings.value.input_compat"));
     }
 
-    private void createTextEditor(Font font) {
+    private void createTextEditor(McFont font) {
         if (font == null || draft == null) {
             textEditor = null;
             return;
         }
-        textEditor = new EditBox(
+        textEditor = McEditBox.create(
                 font,
                 0,
                 0,
                 100,
                 18,
-                Component.translatable("chatupgrade.settings.option.input_placeholder"));
+                McText.translatable("chatupgrade.settings.option.input_placeholder"));
         textEditor.setMaxLength(PLACEHOLDER_MAX_LENGTH);
-        textEditor.setHint(Component.translatable("chatupgrade.input.placeholder.default"));
+        textEditor.setHint(McText.translatable("chatupgrade.input.placeholder.default"));
         textEditor.setVisible(false);
         textEditor.setResponder(value -> {
             if (syncingTextEditor || visibleTextOption == null) {
@@ -1091,17 +1090,17 @@ public final class ChatSettingsOverlay {
         }
     }
 
-    private void createColorEditor(Font font, SettingsOption.ColorOption option) {
+    private void createColorEditor(McFont font, SettingsOption.ColorOption option) {
         if (font == null || colorEditors.containsKey(option.labelKey())) {
             return;
         }
-        EditBox editor = new EditBox(
+        McEditBox editor = McEditBox.create(
                 font,
                 0,
                 0,
                 124,
                 18,
-                Component.translatable(option.labelKey()));
+                McText.translatable(option.labelKey()));
         editor.setMaxLength(7);
         editor.setValue(formatColor(option.getter().getAsInt()));
         editor.setResponder(value -> {
@@ -1116,10 +1115,10 @@ public final class ChatSettingsOverlay {
     }
 
     private void layoutColorEditors(Layout layout) {
-        for (EditBox editor : colorEditors.values()) {
+        for (McEditBox editor : colorEditors.values()) {
             editor.setVisible(false);
         }
-        Minecraft minecraft = Minecraft.getInstance();
+        McClient minecraft = McClient.getInstance();
         if (draft == null || minecraft == null) {
             return;
         }
@@ -1128,8 +1127,8 @@ public final class ChatSettingsOverlay {
                     || !intersects(row.bounds(), layout.optionsViewport())) {
                 continue;
             }
-            createColorEditor(minecraft.font, option);
-            EditBox editor = colorEditors.get(option.labelKey());
+            createColorEditor(minecraft.font(), option);
+            McEditBox editor = colorEditors.get(option.labelKey());
             if (editor == null) {
                 continue;
             }
@@ -1137,15 +1136,15 @@ public final class ChatSettingsOverlay {
             editor.setVisible(true);
             syncColorEditorValue(option);
         }
-        for (EditBox editor : colorEditors.values()) {
-            if (!WidgetCompat.isVisible(editor)) {
+        for (McEditBox editor : colorEditors.values()) {
+            if (!editor.isVisible()) {
                 editor.setFocused(false);
             }
         }
     }
 
     private void syncColorEditorValue(SettingsOption.ColorOption option) {
-        EditBox editor = colorEditors.get(option.labelKey());
+        McEditBox editor = colorEditors.get(option.labelKey());
         if (editor == null || editor.isFocused()) {
             return;
         }
@@ -1423,8 +1422,8 @@ public final class ChatSettingsOverlay {
     }
 
     private static void paintText(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             String text,
             int x,
             int y,
@@ -1441,8 +1440,8 @@ public final class ChatSettingsOverlay {
     }
 
     private static void paintCenteredText(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             String text,
             int centerX,
             int y,
@@ -1451,7 +1450,7 @@ public final class ChatSettingsOverlay {
         paintText(graphics, font, text, x, y, color);
     }
 
-    private static String trim(Font font, String value, int maxWidth) {
+    private static String trim(McFont font, String value, int maxWidth) {
         int unscaledWidth = Math.max(0, (int) Math.floor(maxWidth / TEXT_SCALE));
         if (font.width(value) <= unscaledWidth) {
             return value;

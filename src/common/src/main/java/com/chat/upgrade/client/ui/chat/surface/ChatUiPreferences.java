@@ -2,7 +2,7 @@ package com.chat.upgrade.client.ui.chat.surface;
 
 import com.chat.upgrade.client.ChatUpgradeConfig;
 
-import net.minecraft.network.chat.Component;
+import com.chat.upgrade.mc.McText;
 
 /** Immutable non-appearance UI preferences consumed while a chat screen is open. */
 public record ChatUiPreferences(
@@ -35,9 +35,9 @@ public record ChatUiPreferences(
                         : source.privateMessageCommand);
     }
 
-    public Component resolvedInputPlaceholder() {
+    public McText resolvedInputPlaceholder() {
         return inputPlaceholder.isBlank()
-                ? Component.translatable("chatupgrade.input.placeholder.default")
-                : Component.literal(inputPlaceholder);
+                ? McText.translatable("chatupgrade.input.placeholder.default")
+                : McText.literal(inputPlaceholder);
     }
 }

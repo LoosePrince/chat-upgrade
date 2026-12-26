@@ -4,6 +4,8 @@ import com.chat.upgrade.platform.net.ClientReceiver;
 import com.chat.upgrade.platform.net.NetworkRegistrar;
 import com.chat.upgrade.platform.net.ServerPlayContext;
 import com.chat.upgrade.platform.net.ServerReceiver;
+import com.chat.upgrade.mc.McServer;
+import com.chat.upgrade.mc.McServerPlayer;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -41,13 +43,13 @@ public final class FabricNetworkRegistrar implements NetworkRegistrar {
             }
 
             @Override
-            public ServerPlayer player() {
-                return ctx.player();
+            public McServerPlayer player() {
+                return McServerPlayer.of(ctx.player());
             }
 
             @Override
-            public MinecraftServer server() {
-                return ctx.server();
+            public McServer server() {
+                return McServer.of(ctx.server());
             }
         }));
     }

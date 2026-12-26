@@ -1,6 +1,6 @@
 package com.chat.upgrade.client.ui.chat.surface;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.chat.upgrade.mc.McInput;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,9 +9,9 @@ import com.chat.upgrade.client.ui.chat.state.ChatMessageGroupStore;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatBounds;
 import com.chat.upgrade.client.ui.render.UiPrimitives;
 
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.resources.language.I18n;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
+import com.chat.upgrade.mc.McI18n;
 
 /** Owns message-group sidebar layout, painting, scrolling, and hit testing. */
 public final class ChatMessageGroupSidebar {
@@ -26,7 +26,7 @@ public final class ChatMessageGroupSidebar {
     private ChatMessageGroupSidebar() {
     }
 
-    public static void paint(GuiGraphicsExtractor graphics, Font font, ChatSurfaceFrame frame) {
+    public static void paint(McGraphics graphics, McFont font, ChatSurfaceFrame frame) {
         if (graphics == null || font == null || frame == null || !frame.messageGroupingVisible()) {
             return;
         }
@@ -69,7 +69,7 @@ public final class ChatMessageGroupSidebar {
     }
 
     public static boolean selectAt(ChatSurfaceFrame frame, double pointerX, double pointerY, int button) {
-        if (frame == null || button != InputConstants.MOUSE_BUTTON_LEFT || !frame.messageGroupingVisible()) {
+        if (frame == null || button != McInput.MOUSE_BUTTON_LEFT || !frame.messageGroupingVisible()) {
             return false;
         }
         RichChatBounds sidebar = frame.messageGroupSidebarBounds();
@@ -200,7 +200,7 @@ public final class ChatMessageGroupSidebar {
     }
 
     private static void paintPrivateSectionDivider(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             PrivateSectionDivider divider,
             int color) {
         RichChatBounds bounds = divider.bounds();
@@ -209,8 +209,8 @@ public final class ChatMessageGroupSidebar {
     }
 
     private static void paintLabel(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             GroupRow row,
             int color) {
         String label = label(row.group());
@@ -222,7 +222,7 @@ public final class ChatMessageGroupSidebar {
                     font,
                     visible,
                     bounds.left() + bounds.width() / 2,
-                    bounds.top() + Math.max(1, (bounds.height() - font.lineHeight) / 2),
+                    bounds.top() + Math.max(1, (bounds.height() - font.lineHeight()) / 2),
                     color);
             return;
         }
@@ -230,7 +230,7 @@ public final class ChatMessageGroupSidebar {
         float scale = labelWidth > availableWidth
                 ? (float) availableWidth / (float) labelWidth
                 : 1.0F;
-        int scaledLineHeight = Math.max(1, Math.round(font.lineHeight * scale));
+        int scaledLineHeight = Math.max(1, Math.round(font.lineHeight() * scale));
         paintScaledCenteredText(
                 graphics,
                 font,
@@ -242,8 +242,8 @@ public final class ChatMessageGroupSidebar {
     }
 
     private static void paintScaledCenteredText(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             String text,
             RichChatBounds bounds,
             int y,
@@ -264,13 +264,13 @@ public final class ChatMessageGroupSidebar {
 
     private static String label(ChatMessageGroupKey group) {
         return switch (group.type()) {
-            case ALL -> I18n.get("chatupgrade.message_group.all");
-            case SYSTEM -> I18n.get("chatupgrade.message_group.system");
-            case CHAT -> I18n.get("chatupgrade.message_group.chat");
+            case ALL -> McI18n.get("chatupgrade.message_group.all");
+            case SYSTEM -> McI18n.get("chatupgrade.message_group.system");
+            case CHAT -> McI18n.get("chatupgrade.message_group.chat");
             case PRIVATE_PEER -> {
                 String playerId = ChatMessageGroupStore.privatePeerPlayerId(group.peerId());
                 yield playerId.isBlank()
-                        ? I18n.get("chatupgrade.message_group.unknown_player")
+                        ? McI18n.get("chatupgrade.message_group.unknown_player")
                         : playerId;
             }
         };

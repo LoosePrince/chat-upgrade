@@ -1,17 +1,16 @@
 package com.chat.upgrade.client.ui.chat;
+
 import java.util.Optional;
 
 import com.chat.upgrade.ChatUpgrade;
-
-import net.minecraft.nbt.StringTag;
-import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.resources.Identifier;
+import com.chat.upgrade.mc.McClickEvent;
+import com.chat.upgrade.mc.McResourceId;
 
 /**
  * Client-side click event for opening the image preview screen.
  */
 public final class ImagePreviewClickEvent {
-    public static final Identifier ID = Identifier.fromNamespaceAndPath(ChatUpgrade.MOD_ID, "image_preview");
+    public static final McResourceId ID = McResourceId.of(ChatUpgrade.MOD_ID, "image_preview");
 
     public record Parsed(String url, String name) {
     }
@@ -19,25 +18,21 @@ public final class ImagePreviewClickEvent {
     private ImagePreviewClickEvent() {
     }
 
-    public static ClickEvent forUrl(String url) {
-        return new ClickEvent.Custom(ID, Optional.of(StringTag.valueOf(url)));
+    public static McClickEvent forUrl(String url) {
+        return McClickEvent.custom(ID, url);
     }
 
-    public static ClickEvent forUrlAndName(String url, String name) {
+    public static McClickEvent forUrlAndName(String url, String name) {
         String safeUrl = url == null ? "" : url;
         String safeName = name == null ? "" : name;
-        // Backward-compatible: payload may be only url. New format is "url|name".
-        return new ClickEvent.Custom(ID, Optional.of(StringTag.valueOf(safeUrl + "|" + safeName)));
+        return McClickEvent.custom(ID, safeUrl + "|" + safeName);
     }
 
-    public static Optional<Parsed> parse(ClickEvent event) {
-        if (!(event instanceof ClickEvent.Custom custom)) {
+    public static Optional<Parsed> parse(McClickEvent event) {
+        if (event == null || !event.isCustom(ID)) {
             return Optional.empty();
         }
-        if (!ID.equals(custom.id()) || custom.payload().isEmpty()) {
-            return Optional.empty();
-        }
-        String raw = custom.payload().get().asString().orElse("");
+        String raw = event.customPayload().orElse("");
         if (raw.isBlank()) {
             return Optional.empty();
         }

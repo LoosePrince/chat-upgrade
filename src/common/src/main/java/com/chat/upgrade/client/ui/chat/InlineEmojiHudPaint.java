@@ -4,15 +4,17 @@ import java.util.List;
 
 import com.chat.upgrade.client.media.image.ImageEntry;
 import com.chat.upgrade.client.media.image.ImageLoader;
-
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.multiplayer.chat.GuiMessage;
 import com.chat.upgrade.client.ui.render.GuiPipelines;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.Util;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McColor;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McFormattedText;
+import com.chat.upgrade.mc.McGraphics;
+import com.chat.upgrade.mc.McPipelines;
+import com.chat.upgrade.mc.McResourceId;
+import com.chat.upgrade.mc.McUtil;
+
+import net.minecraft.client.multiplayer.chat.GuiMessage;
 
 public final class InlineEmojiHudPaint {
 
@@ -27,15 +29,16 @@ public final class InlineEmojiHudPaint {
         if (slots == null || slots.isEmpty()) {
             return;
         }
-        GuiGraphicsExtractor gfx = ChatUpgradeRenderScope.current();
+        McGraphics gfx = ChatUpgradeRenderScope.current();
         if (gfx == null) {
             return;
         }
-        Font font = Minecraft.getInstance().font;
+        McFont font = McClient.getInstance().font();
+        McFormattedText content = McFormattedText.of(line.content());
         for (InlineEmojiSlot slot : slots) {
             InlineEmojiLayout.Placement placement = InlineEmojiLayout.place(
                     font,
-                    line.content(),
+                    content,
                     slot.charIndex(),
                     0,
                     messageY);
@@ -49,7 +52,7 @@ public final class InlineEmojiHudPaint {
         }
     }
 
-    private static void paintSingle(GuiGraphicsExtractor gfx, String url, int x, int y, int size, float opacity) {
+    private static void paintSingle(McGraphics gfx, String url, int x, int y, int size, float opacity) {
         ImageEntry entry = ImageLoader.getOrLoad(url);
         switch (entry.getState()) {
             case FAILED -> {
@@ -57,20 +60,20 @@ public final class InlineEmojiHudPaint {
             }
             case LOADING -> gfx.fill(x, y, x + size, y + size, argb(opacity * 0.85f, 28, 28, 32));
             case LOADED -> {
-                Identifier textureId = entry.isAnimated() ? entry.textureIdAtMillis(Util.getMillis())
+                McResourceId textureId = entry.isAnimated() ? entry.textureIdAtMillis(McUtil.millis())
                         : entry.getTextureId();
                 if (textureId == null) {
                     return;
                 }
                 gfx.blit(
-                        GuiPipelines.TEXTURED,
+                        McPipelines.TEXTURED,
                         textureId,
                         x, y,
                         0.0f, 0.0f,
                         size, size,
                         entry.getTextureWidth(), entry.getTextureHeight(),
                         entry.getTextureWidth(), entry.getTextureHeight(),
-                        ARGB.white(opacity));
+                        McColor.white(opacity));
             }
         }
     }

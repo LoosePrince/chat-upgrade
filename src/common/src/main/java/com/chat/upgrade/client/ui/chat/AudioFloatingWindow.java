@@ -1,7 +1,6 @@
 package com.chat.upgrade.client.ui.chat;
 
-import com.mojang.blaze3d.platform.InputConstants;
-import java.net.URI;
+import com.chat.upgrade.mc.McInput;
 
 import com.chat.upgrade.client.ChatUpgradeFormatters;
 import com.chat.upgrade.client.media.audio.AudioEntry;
@@ -16,12 +15,12 @@ import com.chat.upgrade.client.ui.chat.viewport.RichChatMediaLayout;
 import com.chat.upgrade.client.ui.render.UiPrimitives;
 import com.chat.upgrade.client.ui.render.UiTextureAtlas;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.util.Util;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
+import com.chat.upgrade.mc.McMouseEvent;
+import com.chat.upgrade.mc.McI18n;
+import com.chat.upgrade.mc.McUtil;
 
 public final class AudioFloatingWindow {
     private static final int WIDTH = 168;
@@ -58,9 +57,9 @@ public final class AudioFloatingWindow {
         UiMotion.begin(UiMotion.FLOATING_AUDIO);
         dragging = false;
         AudioLoader.getOrLoad(targetUrl);
-        Minecraft minecraft = Minecraft.getInstance();
+        McClient minecraft = McClient.getInstance();
         if (minecraft != null && x <= 0 && y <= 0) {
-            int screenWidth = minecraft.getWindow().getGuiScaledWidth();
+            int screenWidth = minecraft.window().guiScaledWidth();
             x = Math.max(8, screenWidth - WIDTH - 8);
             y = 8;
         }
@@ -90,7 +89,7 @@ public final class AudioFloatingWindow {
         displayName = null;
     }
 
-    public static void render(GuiGraphicsExtractor gfx, Font font, int screenWidth, int screenHeight) {
+    public static void render(McGraphics gfx, McFont font, int screenWidth, int screenHeight) {
         if (!isVisible()) {
             return;
         }
@@ -127,12 +126,12 @@ public final class AudioFloatingWindow {
         long position = Math.max(0L, AudioPlayerService.positionMs(url));
 
         if (entry.getState() == AudioEntry.State.LOADING) {
-            String label = I18n.get("chatupgrade.floating.audio.loading");
+            String label = McI18n.get("chatupgrade.floating.audio.loading");
             gfx.text(font, label, controls.play().left(), controls.play().top() + 3, tokens.muted(), false);
         } else if (entry.getState() == AudioEntry.State.FAILED) {
             gfx.text(
                     font,
-                    I18n.get("chatupgrade.floating.audio.failed"),
+                    McI18n.get("chatupgrade.floating.audio.failed"),
                     controls.play().left(),
                     controls.play().top() + 3,
                     tokens.failureText(),
@@ -157,8 +156,8 @@ public final class AudioFloatingWindow {
         pose.popMatrix();
     }
 
-    public static boolean mouseClicked(MouseButtonEvent event, int screenWidth, int screenHeight) {
-        if (!isVisible() || event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
+    public static boolean mouseClicked(McMouseEvent event, int screenWidth, int screenHeight) {
+        if (!isVisible() || event.button() != McInput.MOUSE_BUTTON_LEFT) {
             return false;
         }
         if (UiMotion.isEntering(UiMotion.FLOATING_AUDIO)) {
@@ -214,11 +213,11 @@ public final class AudioFloatingWindow {
         return true;
     }
 
-    public static boolean mouseDragged(MouseButtonEvent event, double dx, double dy, int screenWidth, int screenHeight) {
+    public static boolean mouseDragged(McMouseEvent event, double dx, double dy, int screenWidth, int screenHeight) {
         if (!isVisible()
                 || !dragging
                 || !ChatGestureArena.isCapturedBy(ChatGestureArena.Owner.FLOATING_AUDIO)
-                || event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
+                || event.button() != McInput.MOUSE_BUTTON_LEFT) {
             return false;
         }
         x = (int) event.x() - dragOffsetX;
@@ -231,11 +230,11 @@ public final class AudioFloatingWindow {
         dragging = false;
     }
 
-    public static boolean mouseReleased(MouseButtonEvent event) {
+    public static boolean mouseReleased(McMouseEvent event) {
         if (!isVisible()) {
             return false;
         }
-        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT
+        if (event.button() == McInput.MOUSE_BUTTON_LEFT
                 && dragging
                 && ChatGestureArena.isCapturedBy(ChatGestureArena.Owner.FLOATING_AUDIO)) {
             dragging = false;
@@ -278,7 +277,7 @@ public final class AudioFloatingWindow {
     }
 
     private static void paintControl(
-            GuiGraphicsExtractor gfx,
+            McGraphics gfx,
             RichChatBounds bounds,
             UiTextureAtlas.Icon icon,
             boolean active,
@@ -293,7 +292,7 @@ public final class AudioFloatingWindow {
     }
 
     private static void paintProgress(
-            GuiGraphicsExtractor gfx,
+            McGraphics gfx,
             RichChatBounds bounds,
             long positionMs,
             long durationMs,
@@ -315,11 +314,7 @@ public final class AudioFloatingWindow {
 
     private static void openUrl(String value) {
         try {
-            //? if >=26.3 {
-            com.mojang.blaze3d.Blaze3D.openUri(URI.create(value));
-            //? } else {
-            /* Util.getPlatform().openUri(URI.create(value)); */
-            //? }
+            McUtil.openUri(value);
         } catch (Exception ignored) {
         }
     }

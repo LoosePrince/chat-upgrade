@@ -17,6 +17,10 @@ public final class MinecraftGuiBridge {
         return minecraft != null && minecraft.gui != null;
     }
 
+    public static @Nullable ChatComponent chat(@Nullable com.chat.upgrade.mc.McClient client) {
+        return client == null ? null : chat(client.unwrap());
+    }
+
     public static @Nullable ChatComponent chat(@Nullable Minecraft minecraft) {
         if (minecraft == null || minecraft.gui == null) {
             return null;
@@ -26,6 +30,26 @@ public final class MinecraftGuiBridge {
         //? } else {
         /* return minecraft.gui.getChat(); */
         //? }
+    }
+
+    public static void addClientSystemMessage(@Nullable com.chat.upgrade.mc.McClient client,
+            @Nullable com.chat.upgrade.mc.McText text) {
+        ChatComponent chat = chat(client);
+        if (chat != null && text != null) {
+            chat.addClientSystemMessage(text.unwrap());
+        }
+    }
+
+    public static void addServerSystemMessage(@Nullable com.chat.upgrade.mc.McClient client,
+            @Nullable com.chat.upgrade.mc.McText text) {
+        ChatComponent chat = chat(client);
+        if (chat != null && text != null) {
+            chat.addServerSystemMessage(text.unwrap());
+        }
+    }
+
+    public static int guiTicks(@Nullable com.chat.upgrade.mc.McClient client) {
+        return guiTicks(client == null ? null : client.unwrap());
     }
 
     public static int guiTicks(@Nullable Minecraft minecraft) {
@@ -39,6 +63,10 @@ public final class MinecraftGuiBridge {
         //? }
     }
 
+    public static void setScreen(@Nullable com.chat.upgrade.mc.McClient client, @Nullable Screen screen) {
+        setScreen(client == null ? null : client.unwrap(), screen);
+    }
+
     public static void setScreen(@Nullable Minecraft minecraft, @Nullable Screen screen) {
         if (minecraft == null || minecraft.gui == null) {
             return;
@@ -50,6 +78,10 @@ public final class MinecraftGuiBridge {
         //? }
     }
 
+    public static @Nullable Screen currentScreen(@Nullable com.chat.upgrade.mc.McClient client) {
+        return currentScreen(client == null ? null : client.unwrap());
+    }
+
     public static @Nullable Screen currentScreen(@Nullable Minecraft minecraft) {
         if (minecraft == null || minecraft.gui == null) {
             return null;
@@ -59,6 +91,10 @@ public final class MinecraftGuiBridge {
         //? } else {
         /* return minecraft.screen; */
         //? }
+    }
+
+    public static boolean isCurrentScreen(@Nullable com.chat.upgrade.mc.McClient client, Screen screen) {
+        return isCurrentScreen(client == null ? null : client.unwrap(), screen);
     }
 
     public static boolean isCurrentScreen(@Nullable Minecraft minecraft, Screen screen) {

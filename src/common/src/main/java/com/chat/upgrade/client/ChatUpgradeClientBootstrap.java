@@ -19,7 +19,7 @@ import com.chat.upgrade.client.ui.chat.surface.ChatSurfaceController;
 import com.chat.upgrade.client.ui.animation.UiMotion;
 import com.chat.upgrade.client.ui.render.UiTextureAtlas;
 
-import net.minecraft.client.Minecraft;
+import com.chat.upgrade.mc.McClient;
 
 /**
  * Loader-agnostic client bootstrap and lifecycle hooks. Each loader's client entry point calls
@@ -53,14 +53,17 @@ public final class ChatUpgradeClientBootstrap {
     }
 
     /** Invalidate cached HUD textures when the window / GUI scale changes. */
-    public static void onClientTick(Minecraft client) {
+    public static void onClientTick(McClient client) {
         VoiceShortcutService.tick();
         ServerMediaNetworking.onClientTick();
-        var w = client.getWindow();
-        int sw = w.getGuiScaledWidth();
-        int sh = w.getGuiScaledHeight();
-        int fw = w.getWidth();
-        int fh = w.getHeight();
+        if (client == null || client.window() == null) {
+            return;
+        }
+        var w = client.window();
+        int sw = w.guiScaledWidth();
+        int sh = w.guiScaledHeight();
+        int fw = w.width();
+        int fh = w.height();
         if (sw != lastGuiScaledWidth
                 || sh != lastGuiScaledHeight
                 || fw != lastFramebufferWidth

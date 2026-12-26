@@ -2,12 +2,13 @@ package com.chat.upgrade.client.ui.chat.state;
 
 import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.scores.PlayerTeam;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McClientConnection;
+import com.chat.upgrade.mc.McClientPlayer;
+import com.chat.upgrade.mc.McPlayerInfo;
+import com.chat.upgrade.mc.McResourceId;
+import com.chat.upgrade.mc.McTeam;
+import com.chat.upgrade.mc.McText;
 
 public final class ChatIdentityResolver {
     private ChatIdentityResolver() {
@@ -15,7 +16,7 @@ public final class ChatIdentityResolver {
 
     public static ChatAuthor resolve(
             @Nullable ChatAuthor supplied,
-            @Nullable Component message,
+            @Nullable McText message,
             @Nullable ChatMessageKind kind) {
         ChatMessageKind safeKind = kind == null ? ChatMessageKind.SYSTEM : kind;
         if (!safeKind.playerAuthored()) {
@@ -27,92 +28,81 @@ public final class ChatIdentityResolver {
             inferredName = ChatLegacyMessageNormalizer.inferAuthorName(message);
             candidate = ChatAuthor.legacy(inferredName);
         }
-        AbstractClientPlayer player = candidate.playerId() == null
+        McClientPlayer player = candidate.playerId() == null
                 ? findLoadedPlayerByName(inferredName)
                 : findLoadedPlayerById(candidate.playerId());
         return player == null ? candidate : enrichVisualIdentity(player);
     }
 
-    public static @Nullable Identifier skinTexture(@Nullable ChatAuthor author) {
+    public static @Nullable McResourceId skinTexture(@Nullable ChatAuthor author) {
         if (author == null || author.playerId() == null) {
             return null;
         }
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft == null) {
+        McClient client = McClient.getInstance();
+        if (client == null) {
             return null;
         }
-        PlayerInfo playerInfo = minecraft.getConnection() == null
-                ? null
-                : minecraft.getConnection().getPlayerInfo(author.playerId());
-        if (playerInfo != null && playerInfo.getSkin() != null && playerInfo.getSkin().body() != null) {
-            return playerInfo.getSkin().body().texturePath();
+        McClientConnection connection = client.connection();
+        McPlayerInfo playerInfo = connection == null ? null : connection.playerInfo(author.playerId());
+        if (playerInfo != null && playerInfo.skinTexture() != null) {
+            return playerInfo.skinTexture();
         }
-        AbstractClientPlayer player = findLoadedPlayerById(author.playerId());
-        return player == null || player.getSkin() == null || player.getSkin().body() == null
-                ? null
-                : player.getSkin().body().texturePath();
+        McClientPlayer player = findLoadedPlayerById(author.playerId());
+        return player == null ? null : player.skinTexture();
     }
 
-    private static @Nullable AbstractClientPlayer findLoadedPlayerById(java.util.UUID playerId) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft == null || minecraft.level == null) {
+    private static @Nullable McClientPlayer findLoadedPlayerById(java.util.UUID playerId) {
+        McClient client = McClient.getInstance();
+        if (client == null || client.level() == null) {
             return null;
         }
-        for (AbstractClientPlayer player : minecraft.level.players()) {
-            if (playerId.equals(player.getUUID())) {
+        for (McClientPlayer player : client.level().players()) {
+            if (playerId.equals(player.uuid())) {
                 return player;
             }
         }
         return null;
     }
 
-    private static @Nullable AbstractClientPlayer findLoadedPlayerByName(String playerName) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft == null || minecraft.level == null || playerName.isBlank()) {
+    private static @Nullable McClientPlayer findLoadedPlayerByName(String playerName) {
+        McClient client = McClient.getInstance();
+        if (client == null || client.level() == null || playerName.isBlank()) {
             return null;
         }
-        for (AbstractClientPlayer player : minecraft.level.players()) {
-            if (playerName.equalsIgnoreCase(player.getScoreboardName())
-                    || playerName.equalsIgnoreCase(player.getDisplayName().getString())) {
+        for (McClientPlayer player : client.level().players()) {
+            if (playerName.equalsIgnoreCase(player.scoreboardName())
+                    || playerName.equalsIgnoreCase(player.displayName().getString())) {
                 return player;
             }
         }
         return null;
     }
 
-    private static ChatAuthor enrichVisualIdentity(AbstractClientPlayer player) {
-        Component displayName = player.getDisplayName();
-        String fallbackName = player.getScoreboardName();
-        java.util.UUID playerId = player.getUUID();
-        Minecraft minecraft = Minecraft.getInstance();
-        boolean localPlayer = minecraft != null
-                && minecraft.player != null
-                && playerId.equals(minecraft.player.getUUID());
+    private static ChatAuthor enrichVisualIdentity(McClientPlayer player) {
+        McText displayName = player.displayName();
+        String fallbackName = player.scoreboardName();
+        java.util.UUID playerId = player.uuid();
+        McClient client = McClient.getInstance();
+        boolean localPlayer = client != null
+                && client.player() != null
+                && playerId.equals(client.player().uuid());
         return new ChatAuthor(
                 playerId,
                 displayName,
                 fallbackName,
-                teamSnapshot(player.getTeam()),
+                teamSnapshot(player.team()),
                 localPlayer);
     }
 
-    private static ChatTeamSnapshot teamSnapshot(@Nullable PlayerTeam team) {
+    private static ChatTeamSnapshot teamSnapshot(@Nullable McTeam team) {
         if (team == null) {
             return new ChatTeamSnapshot("", "", "", ChatTeamSnapshot.NO_COLOR);
         }
-        //? if >=26.2 {
-        int color = team.getColor()
-                .map(net.minecraft.world.scores.TeamColor::rgb)
-                .orElse(ChatTeamSnapshot.NO_COLOR);
-        //? } else {
-        /* int color = team.getColor().getColor() == null */
-        /*         ? ChatTeamSnapshot.NO_COLOR */
-        /*         : team.getColor().getColor(); */
-        //? }
+        int color = team.colorRgb();
         return new ChatTeamSnapshot(
-                team.getName(),
-                team.getPlayerPrefix().getString(),
-                team.getPlayerSuffix().getString(),
-                color);
+                team.name(),
+                team.prefix().getString(),
+                team.suffix().getString(),
+                color < 0 ? ChatTeamSnapshot.NO_COLOR : color);
     }
 }

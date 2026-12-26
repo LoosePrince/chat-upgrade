@@ -16,12 +16,12 @@ import com.chat.upgrade.client.ui.chat.state.RichChatStateStore;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatBounds;
 import com.chat.upgrade.client.ui.render.UiPrimitives;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Util;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
+import com.chat.upgrade.mc.McI18n;
+import com.chat.upgrade.mc.McSound;
+import com.chat.upgrade.mc.McUtil;
 
 /** Detects local-player mentions and owns their short-lived presentation state. */
 public final class MentionNotificationService {
@@ -36,7 +36,7 @@ public final class MentionNotificationService {
     }
 
     public static void onMessage(RichChatMessage message) {
-        Minecraft minecraft = Minecraft.getInstance();
+        McClient minecraft = McClient.getInstance();
         if (!isMentionForLocalPlayer(minecraft, message)) {
             return;
         }
@@ -47,23 +47,23 @@ public final class MentionNotificationService {
             case NONE -> {
             }
             case SOUND -> playSound(minecraft);
-            case TITLE -> activeTitle = new TitleNotification(senderName, Util.getMillis() + TITLE_DURATION_MS);
+            case TITLE -> activeTitle = new TitleNotification(senderName, McUtil.millis() + TITLE_DURATION_MS);
         }
     }
 
-    public static void renderHud(GuiGraphicsExtractor graphics, Font font, int width, int height) {
-        Minecraft minecraft = Minecraft.getInstance();
+    public static void renderHud(McGraphics graphics, McFont font, int width, int height) {
+        McClient minecraft = McClient.getInstance();
         if (minecraft == null || MinecraftGuiBridge.currentScreen(minecraft) != null) {
             return;
         }
         renderTitle(graphics, font, width, height);
     }
 
-    public static void renderChatScreen(GuiGraphicsExtractor graphics, Font font, int width, int height) {
+    public static void renderChatScreen(McGraphics graphics, McFont font, int width, int height) {
         renderTitle(graphics, font, width, height);
     }
 
-    public static void renderPassthrough(GuiGraphicsExtractor graphics, Font font, int width, int height) {
+    public static void renderPassthrough(McGraphics graphics, McFont font, int width, int height) {
         if (!ChatClientConfigRuntime.uiPreferences().messagePassthroughEnabled()) {
             return;
         }
@@ -75,14 +75,14 @@ public final class MentionNotificationService {
         activeTitle = null;
     }
 
-    private static boolean isMentionForLocalPlayer(Minecraft minecraft, RichChatMessage message) {
-        if (minecraft == null || minecraft.player == null || message == null
+    private static boolean isMentionForLocalPlayer(McClient minecraft, RichChatMessage message) {
+        if (minecraft == null || minecraft.player() == null || message == null
                 || message.status() != RichChatMessageStatus.VISIBLE
                 || !message.kind().playerAuthored()
                 || message.authoredByLocalPlayer()) {
             return false;
         }
-        String localName = minecraft.player.getScoreboardName();
+        String localName = minecraft.player().scoreboardName();
         String text = message.plainText().isBlank() ? message.component().getString() : message.plainText();
         return containsMention(text, localName);
     }
@@ -112,47 +112,47 @@ public final class MentionNotificationService {
         return character == '_' || Character.isLetterOrDigit(character);
     }
 
-    private static void playSound(Minecraft minecraft) {
+    private static void playSound(McClient minecraft) {
         if (minecraft == null) {
             return;
         }
         minecraft.execute(() -> {
-            if (minecraft.player != null) {
-                minecraft.player.playSound(SoundEvents.NOTE_BLOCK_BELL.value(), 0.7F, 1.0F);
+            if (minecraft.player() != null) {
+                minecraft.player().playSound(McSound.bell(), 0.7F, 1.0F);
             }
         });
     }
 
-    private static void renderTitle(GuiGraphicsExtractor graphics, Font font, int width, int height) {
+    private static void renderTitle(McGraphics graphics, McFont font, int width, int height) {
         TitleNotification title = activeTitle;
         if (graphics == null || font == null || title == null) {
             return;
         }
-        long remaining = title.expiresAtMs() - Util.getMillis();
+        long remaining = title.expiresAtMs() - McUtil.millis();
         if (remaining <= 0L) {
             activeTitle = null;
             return;
         }
         int alpha = fadeAlpha(remaining, TITLE_DURATION_MS);
-        String text = I18n.get("chatupgrade.mention.title", title.senderName());
+        String text = McI18n.get("chatupgrade.mention.title", title.senderName());
         int textWidth = font.width(text);
         int centerX = width / 2;
-        int top = Math.clamp(height / 2 + 14, 3, Math.max(3, height - font.lineHeight - 8));
+        int top = Math.clamp(height / 2 + 14, 3, Math.max(3, height - font.lineHeight() - 8));
         RichChatBounds bounds = RichChatBounds.ofSize(
                 Math.max(3, centerX - textWidth / 2 - 5),
                 top,
                 textWidth + 10,
-                font.lineHeight + 6);
+                font.lineHeight() + 6);
         UiPrimitives.fillRounded(graphics, bounds, 4, color(alpha * 2 / 3, 0x101820));
         graphics.centeredText(font, text, centerX, top + 3, color(alpha, 0xF4F7FB));
     }
 
     private static void renderMessagePreview(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             int width,
             int height) {
-        Minecraft minecraft = Minecraft.getInstance();
+        McClient minecraft = McClient.getInstance();
         if (graphics == null || font == null || minecraft == null) {
             return;
         }
@@ -188,7 +188,7 @@ public final class MentionNotificationService {
 
     private static String senderName(RichChatMessage message) {
         String name = message == null ? "" : message.author().searchableName();
-        return name.isBlank() || "?".equals(name) ? I18n.get("chatupgrade.mention.unknown_player") : name;
+        return name.isBlank() || "?".equals(name) ? McI18n.get("chatupgrade.mention.unknown_player") : name;
     }
 
     private static int fadeAlpha(long remainingMs, long durationMs) {

@@ -4,30 +4,30 @@ import java.util.UUID;
 
 import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.network.chat.Component;
+import com.chat.upgrade.mc.McText;
 
 public record ChatAuthor(
         @Nullable UUID playerId,
-        Component displayName,
+        McText displayName,
         String fallbackName,
         ChatTeamSnapshot team,
         boolean localPlayer) {
     public ChatAuthor {
         fallbackName = safe(fallbackName);
         displayName = displayName == null
-                ? Component.literal(fallbackName.isBlank() ? "?" : fallbackName)
+                ? McText.literal(fallbackName.isBlank() ? "?" : fallbackName)
                 : displayName;
         team = team == null ? new ChatTeamSnapshot("", "", "", ChatTeamSnapshot.NO_COLOR) : team;
     }
 
     public static ChatAuthor legacy(@Nullable String senderName) {
         String name = safe(senderName);
-        return new ChatAuthor(null, Component.literal(name.isBlank() ? "?" : name), name,
+        return new ChatAuthor(null, McText.literal(name.isBlank() ? "?" : name), name,
                 new ChatTeamSnapshot("", "", "", ChatTeamSnapshot.NO_COLOR), false);
     }
 
     public static ChatAuthor system() {
-        return new ChatAuthor(null, Component.empty(), "",
+        return new ChatAuthor(null, McText.empty(), "",
                 new ChatTeamSnapshot("", "", "", ChatTeamSnapshot.NO_COLOR), false);
     }
 

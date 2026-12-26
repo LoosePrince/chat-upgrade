@@ -20,19 +20,19 @@ import com.chat.upgrade.client.ui.chat.viewport.RichChatMediaSizing;
 import com.chat.upgrade.client.ui.layout.AudioUiLayout;
 import com.chat.upgrade.client.ui.layout.VideoUiLayout;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
-import com.chat.upgrade.client.ui.render.GuiPipelines;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.Util;
+import com.chat.upgrade.mc.McPipelines;
+import com.chat.upgrade.mc.McI18n;
+import com.chat.upgrade.mc.McResourceId;
+import com.chat.upgrade.mc.McColor;
+import com.chat.upgrade.mc.McUtil;
 
 /**
  * Draws URL preview tiles in the chat HUD using the scoped
- * {@link GuiGraphicsExtractor} from {@link ChatUpgradeRenderScope}.
+ * {@link McGraphics} from {@link ChatUpgradeRenderScope}.
  */
 public final class UpgradeHudInlinePaint {
     private UpgradeHudInlinePaint() {
@@ -54,7 +54,7 @@ public final class UpgradeHudInlinePaint {
         if (resourceUrl == null)
             return;
 
-        GuiGraphicsExtractor gfx = ChatUpgradeRenderScope.current();
+        McGraphics gfx = ChatUpgradeRenderScope.current();
         if (gfx == null)
             return;
 
@@ -72,7 +72,7 @@ public final class UpgradeHudInlinePaint {
         RichChatBounds bounds = box.at(0, messageY);
         RichChatMediaRenderer.paintAttachment(
                 gfx,
-                Minecraft.getInstance().font,
+                McClient.getInstance().font(),
                 box.kind(),
                 bounds,
                 attachment,
@@ -80,7 +80,7 @@ public final class UpgradeHudInlinePaint {
     }
 
     private static void paintAudio(
-            GuiGraphicsExtractor gfx,
+            McGraphics gfx,
             AudioEntry entry,
             String resourceName,
             String url,
@@ -92,13 +92,13 @@ public final class UpgradeHudInlinePaint {
         int y0 = messageY;
         int x1 = x0 + w;
 
-        Font font = Minecraft.getInstance().font;
+        McFont font = McClient.getInstance().font();
         String name = AudioUiLayout.shortName(resourceName, url);
         if (entry.getState() == AudioEntry.State.LOADING) {
             gfx.fill(x0, y0, x1, y0 + h, argb(opacity * 0.5f, 24, 26, 31));
             String label = entry.getLoadPhase() == AudioEntry.LoadPhase.DECODE
-                    ? I18n.get("chatupgrade.hud.audio.processing")
-                    : I18n.get("chatupgrade.hud.audio.downloading");
+                    ? McI18n.get("chatupgrade.hud.audio.processing")
+                    : McI18n.get("chatupgrade.hud.audio.downloading");
             gfx.text(font, name + "  " + ChatUpgradeFormatters.formatMs(0) + " / " + ChatUpgradeFormatters.formatMs(0),
                     x0 + AUDIO_PAD_X, y0 + AUDIO_LINE1_Y, argb(opacity, 210, 210, 215), false);
             gfx.text(font, label, x0 + AUDIO_PAD_X, y0 + AUDIO_LINE2_Y, argb(opacity, 210, 210, 215), false);
@@ -108,7 +108,7 @@ public final class UpgradeHudInlinePaint {
             gfx.fill(x0, y0, x1, y0 + h, argb(opacity * 0.5f, 24, 26, 31));
             gfx.text(font, name + "  " + ChatUpgradeFormatters.formatMs(0) + " / " + ChatUpgradeFormatters.formatMs(0),
                     x0 + AUDIO_PAD_X, y0 + AUDIO_LINE1_Y, argb(opacity, 255, 120, 120), false);
-            gfx.text(font, I18n.get("chatupgrade.hud.audio.failed"), x0 + AUDIO_PAD_X, y0 + AUDIO_LINE2_Y, argb(opacity, 255, 120, 120), false);
+            gfx.text(font, McI18n.get("chatupgrade.hud.audio.failed"), x0 + AUDIO_PAD_X, y0 + AUDIO_LINE2_Y, argb(opacity, 255, 120, 120), false);
             return;
         }
 
@@ -146,8 +146,8 @@ public final class UpgradeHudInlinePaint {
     }
 
     private static void paintButton(
-            GuiGraphicsExtractor gfx,
-            Font font,
+            McGraphics gfx,
+            McFont font,
             int x0, int y0, int x1, int y1,
             String label,
             float opacity,
@@ -159,7 +159,7 @@ public final class UpgradeHudInlinePaint {
     }
 
     private static void paintVideo(
-            GuiGraphicsExtractor gfx,
+            McGraphics gfx,
             VideoEntry entry,
             String resourceName,
             String url,
@@ -171,13 +171,13 @@ public final class UpgradeHudInlinePaint {
         int drawH = VideoUiLayout.HEIGHT;
         int x1 = x0 + drawW;
 
-        Font font = Minecraft.getInstance().font;
+        McFont font = McClient.getInstance().font();
         String name = AudioUiLayout.shortName(resourceName, url);
         if (entry.getState() == VideoEntry.State.LOADING) {
             gfx.fill(x0, y0, x1, y0 + drawH, argb(opacity * 0.55f, 20, 22, 26));
             String label = entry.getLoadPhase() == VideoEntry.LoadPhase.DECODE
-                    ? I18n.get("chatupgrade.hud.video.processing")
-                    : I18n.get("chatupgrade.hud.video.downloading");
+                    ? McI18n.get("chatupgrade.hud.video.processing")
+                    : McI18n.get("chatupgrade.hud.video.downloading");
             gfx.text(font, name, x0 + VideoUiLayout.PAD_X, y0 + 2, argb(opacity, 220, 220, 225), false);
             gfx.text(font, label, x0 + VideoUiLayout.PAD_X, y0 + 13, argb(opacity, 210, 210, 215), false);
             return;
@@ -190,7 +190,7 @@ public final class UpgradeHudInlinePaint {
             return;
         }
 
-        Identifier textureId = VideoPlayerService.textureIdAtMillis(url, Util.getMillis());
+        McResourceId textureId = VideoPlayerService.textureIdAtMillis(url, McUtil.millis());
         VideoUiLayout.Rect videoRect = VideoUiLayout.fitVideoRect(
                 x0,
                 y0,
@@ -199,7 +199,7 @@ public final class UpgradeHudInlinePaint {
                 entry.getRawHeight());
         if (textureId != null && videoRect.right() > videoRect.left() && videoRect.bottom() > videoRect.top()) {
             gfx.blit(
-                    GuiPipelines.TEXTURED,
+                    McPipelines.TEXTURED,
                     textureId,
                     videoRect.left(), videoRect.top(),
                     0.0f, 0.0f,
@@ -208,7 +208,7 @@ public final class UpgradeHudInlinePaint {
                     entry.getRawHeight() > 0 ? entry.getRawHeight() : VideoUiLayout.VIDEO_BOTTOM,
                     entry.getRawWidth() > 0 ? entry.getRawWidth() : drawW,
                     entry.getRawHeight() > 0 ? entry.getRawHeight() : VideoUiLayout.VIDEO_BOTTOM,
-                    ARGB.white(opacity));
+                    McColor.white(opacity));
         }
 
         long pos = VideoPlayerService.positionMs(url);
@@ -245,7 +245,7 @@ public final class UpgradeHudInlinePaint {
     }
 
     private static String videoFailureLabel(MediaFailureKind failureKind) {
-        return I18n.get(switch (failureKind) {
+        return McI18n.get(switch (failureKind) {
             case RESPONSE_BODY_TOO_LARGE -> "chatupgrade.hud.video.failed.too_large";
             case INVALID_FILE -> "chatupgrade.hud.video.failed.invalid";
             case EXPIRED_FILE -> "chatupgrade.hud.video.failed.expired";
@@ -258,9 +258,9 @@ public final class UpgradeHudInlinePaint {
         });
     }
 
-    private static void paintDecodedBlit(GuiGraphicsExtractor gfx, ImageEntry entry, int messageY, float opacity) {
-        Identifier textureId = entry.isAnimated()
-                ? entry.textureIdAtMillis(Util.getMillis())
+    private static void paintDecodedBlit(McGraphics gfx, ImageEntry entry, int messageY, float opacity) {
+        McResourceId textureId = entry.isAnimated()
+                ? entry.textureIdAtMillis(McUtil.millis())
                 : entry.getTextureId();
         if (textureId == null)
             return;
@@ -276,9 +276,9 @@ public final class UpgradeHudInlinePaint {
         if (drawH > ImageLoader.PREVIEW_HEIGHT)
             drawH = ImageLoader.PREVIEW_HEIGHT;
 
-        int color = ARGB.white(opacity);
+        int color = McColor.white(opacity);
         gfx.blit(
-                GuiPipelines.TEXTURED,
+                McPipelines.TEXTURED,
                 textureId,
                 0, messageY,
                 0.0f, 0.0f,
@@ -293,7 +293,7 @@ public final class UpgradeHudInlinePaint {
         return (a << 24) | (r << 16) | (g << 8) | b;
     }
 
-    private static void paintLoadingStrip(GuiGraphicsExtractor gfx, ImageEntry entry, int messageY, float opacity) {
+    private static void paintLoadingStrip(McGraphics gfx, ImageEntry entry, int messageY, float opacity) {
         int s = ImageLoader.PREVIEW_HEIGHT;
         int x0 = 0;
         int y0 = messageY;
@@ -302,18 +302,18 @@ public final class UpgradeHudInlinePaint {
 
         gfx.fill(x0, y0, x1, y1, argb(opacity * 0.85f, 28, 28, 32));
 
-        long t = Util.getMillis();
+        long t = McUtil.millis();
         int sweepW = Math.min(48, s - 16);
         int travel = Math.max(1, s - 16 - sweepW);
         int sweepX = x0 + 8 + (int) ((t / 35L) % travel);
 
         gfx.fill(sweepX, y1 - 7, sweepX + sweepW, y1 - 3, argb(opacity, 100, 180, 255));
 
-        Font font = Minecraft.getInstance().font;
+        McFont font = McClient.getInstance().font();
         String label = entry.getLoadPhase() == ImageEntry.LoadPhase.DECODE
-                ? I18n.get("chatupgrade.hud.image.processing")
-                : I18n.get("chatupgrade.hud.image.downloading");
+                ? McI18n.get("chatupgrade.hud.image.processing")
+                : McI18n.get("chatupgrade.hud.image.downloading");
         int textColor = argb(opacity, 200, 200, 210);
-        gfx.centeredText(font, label, x0 + s / 2, y0 + s / 2 - font.lineHeight / 2, textColor);
+        gfx.centeredText(font, label, x0 + s / 2, y0 + s / 2 - font.lineHeight() / 2, textColor);
     }
 }

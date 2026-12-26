@@ -1,6 +1,5 @@
 package com.chat.upgrade.server;
 
-import java.net.URI;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -26,16 +25,15 @@ import com.chat.upgrade.server.store.StoredMedia;
 
 import com.chat.upgrade.platform.net.Net;
 
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.players.PlayerList;
-import net.minecraft.world.scores.PlayerTeam;
+import com.chat.upgrade.mc.McClickEvent;
+import com.chat.upgrade.mc.McFormatting;
+import com.chat.upgrade.mc.McHoverEvent;
+import com.chat.upgrade.mc.McPlayerList;
+import com.chat.upgrade.mc.McServer;
+import com.chat.upgrade.mc.McServerPlayer;
+import com.chat.upgrade.mc.McStyle;
+import com.chat.upgrade.mc.McTeam;
+import com.chat.upgrade.mc.McText;
 
 public final class ServerChatRouteService {
     private static final int ROUTE_STRUCTURED_V2 = -1;
@@ -49,7 +47,7 @@ public final class ServerChatRouteService {
     private static final Map<String, RecentMessage> RECENT_MESSAGES = new LinkedHashMap<>();
     private static final Map<String, Long> RETRACTED_MESSAGES = new LinkedHashMap<>();
     private static final ServerChatHistoryStore CHAT_HISTORY = new ServerChatHistoryStore();
-    private static MinecraftServer activeServer;
+    private static McServer activeServer;
 
     private static final Pattern CHATUPGRADE_PAYLOAD = Pattern.compile(
             "\\[\\[(?:ChatUpgrade|CICode),(.*?)]]",
@@ -58,15 +56,15 @@ public final class ServerChatRouteService {
     private ServerChatRouteService() {
     }
 
-    public static boolean routeBracketProtocol(ServerPlayer senderPlayer, String raw) {
+    public static boolean routeBracketProtocol(McServerPlayer senderPlayer, String raw) {
         AttachmentRouteDescriptor descriptor = descriptorForBracketProtocol(raw);
         if (descriptor == null) {
             return false;
         }
         if (!externalAttachmentAllowed(descriptor.url())) {
             senderPlayer.sendSystemMessage(
-                    Component.literal("External media links are disabled by the server.")
-                            .withStyle(ChatFormatting.RED),
+                    McText.literal("External media links are disabled by the server.")
+                            .withStyle(McFormatting.RED),
                     false);
             return true;
         }
@@ -74,53 +72,53 @@ public final class ServerChatRouteService {
         return routeStructuredV2(senderPlayer, StructuredChatSubmission.fromLegacy(legacy));
     }
 
-    public static void routeStructured(ServerPlayer senderPlayer, StructuredChatMessage message) {
+    public static void routeStructured(McServerPlayer senderPlayer, StructuredChatMessage message) {
         if (message != null) {
             routeStructuredV2(senderPlayer, StructuredChatSubmission.fromLegacy(message));
         }
     }
 
-    public static boolean routeStructuredV2(ServerPlayer senderPlayer, StructuredChatSubmission submission) {
-        MinecraftServer server = senderPlayer.level().getServer();
+    public static boolean routeStructuredV2(McServerPlayer senderPlayer, StructuredChatSubmission submission) {
+        McServer server = senderPlayer.server();
         if (server == null || !StructuredChatProtocolLimits.accepts(submission)) {
             return false;
         }
         ensureServerScope(server);
         if (!ServerRequestLimiter.allow(
-                senderPlayer.getUUID(),
+                senderPlayer.uuid(),
                 ServerRequestLimiter.Kind.CHAT,
                 System.currentTimeMillis())) {
             senderPlayer.sendSystemMessage(
-                    Component.literal("Structured chat rate limit exceeded.").withStyle(ChatFormatting.RED),
+                    McText.literal("Structured chat rate limit exceeded.").withStyle(McFormatting.RED),
                     false);
             return false;
         }
         if (!attachmentsAllowed(senderPlayer, submission)) {
             senderPlayer.sendSystemMessage(
-                    Component.translatable("chatupgrade.message.attachment_unavailable").withStyle(ChatFormatting.RED),
+                    McText.translatable("chatupgrade.message.attachment_unavailable").withStyle(McFormatting.RED),
                     false);
             return false;
         }
         StructuredReplySummary reply = resolveReply(submission.replyToMessageId()).orElse(null);
         if (!submission.replyToMessageId().isBlank() && reply == null) {
             senderPlayer.sendSystemMessage(
-                    Component.translatable("chatupgrade.reply.target_unavailable").withStyle(ChatFormatting.RED),
+                    McText.translatable("chatupgrade.reply.target_unavailable").withStyle(McFormatting.RED),
                     false);
             return false;
         }
         StructuredChatEnvelope envelope = createEnvelope(senderPlayer, submission, reply);
-        grantAttachmentReads(server.getPlayerList(), envelope.attachments());
-        remember(envelope, senderPlayer.getUUID());
+        grantAttachmentReads(server.playerList(), envelope.attachments());
+        remember(envelope, senderPlayer.uuid());
         CHAT_HISTORY.append(server, envelope);
-        broadcast(server.getPlayerList(), envelope);
+        broadcast(server.playerList(), envelope);
         return true;
     }
 
-    public static void rememberVanillaChat(ServerPlayer senderPlayer, String raw) {
+    public static void rememberVanillaChat(McServerPlayer senderPlayer, String raw) {
         if (senderPlayer == null || raw == null || raw.isBlank()) {
             return;
         }
-        MinecraftServer server = senderPlayer.level().getServer();
+        McServer server = senderPlayer.server();
         if (server == null) {
             return;
         }
@@ -142,16 +140,16 @@ public final class ServerChatRouteService {
         if (!StructuredChatProtocolLimits.accepts(envelope)) {
             return;
         }
-        remember(envelope, senderPlayer.getUUID());
+        remember(envelope, senderPlayer.uuid());
         CHAT_HISTORY.append(server, envelope);
     }
 
-    public static boolean retract(ServerPlayer senderPlayer, String messageId) {
+    public static boolean retract(McServerPlayer senderPlayer, String messageId) {
         String normalizedId = messageId == null ? "" : messageId.trim();
         if (!StructuredChatProtocolLimits.validMessageId(normalizedId)) {
             return false;
         }
-        MinecraftServer server = senderPlayer.level().getServer();
+        McServer server = senderPlayer.server();
         if (server == null) {
             return false;
         }
@@ -159,7 +157,7 @@ public final class ServerChatRouteService {
         RecentMessage recent;
         synchronized (RECENT_MESSAGES) {
             recent = RECENT_MESSAGES.get(normalizedId);
-            if (recent == null || !recent.authorId().equals(senderPlayer.getUUID())) {
+            if (recent == null || !recent.authorId().equals(senderPlayer.uuid())) {
                 return false;
             }
             RECENT_MESSAGES.remove(normalizedId);
@@ -169,7 +167,7 @@ public final class ServerChatRouteService {
             rememberRetraction(normalizedId, mutation.serverTimestampMs());
         }
         CHAT_HISTORY.retract(server, normalizedId);
-        for (ServerPlayer target : server.getPlayerList().getPlayers()) {
+        for (McServerPlayer target : server.playerList().players()) {
             if (Net.canSendToClient(target, ServerMediaPayloads.S2CChatMutation.TYPE)) {
                 Net.sendToClient(target, ServerMediaPayloads.S2CChatMutation.fromMutation(mutation));
             }
@@ -177,11 +175,11 @@ public final class ServerChatRouteService {
         return true;
     }
 
-    public static void replayRecentMutations(ServerPlayer player) {
+    public static void replayRecentMutations(McServerPlayer player) {
         if (player == null || !Net.canSendToClient(player, ServerMediaPayloads.S2CChatMutation.TYPE)) {
             return;
         }
-        MinecraftServer server = player.level().getServer();
+        McServer server = player.server();
         if (server == null) {
             return;
         }
@@ -199,26 +197,26 @@ public final class ServerChatRouteService {
         ServerRequestLimiter.discard(playerId);
     }
 
-    public static List<StructuredChatEnvelope> historyAfter(ServerPlayer player, long afterTimestampMs, int limit) {
+    public static List<StructuredChatEnvelope> historyAfter(McServerPlayer player, long afterTimestampMs, int limit) {
         if (player == null || !ServerMediaServerConfig.get().chatHistoryEnabled) {
             return List.of();
         }
-        MinecraftServer server = player.level().getServer();
+        McServer server = player.server();
         if (server == null) {
             return List.of();
         }
         ensureServerScope(server);
         List<StructuredChatEnvelope> messages = CHAT_HISTORY.after(server, afterTimestampMs, limit);
         for (StructuredChatEnvelope message : messages) {
-            grantAttachmentReads(player.getUUID(), message.attachments());
+            grantAttachmentReads(player.uuid(), message.attachments());
         }
         return messages;
     }
 
-    private static void broadcast(PlayerList playerList, StructuredChatEnvelope envelope) {
+    private static void broadcast(McPlayerList playerList, StructuredChatEnvelope envelope) {
         StructuredChatMessage legacyMessage = legacyProjection(envelope);
         AttachmentRouteDescriptor firstAttachment = firstAttachmentDescriptor(legacyMessage);
-        for (ServerPlayer target : playerList.getPlayers()) {
+        for (McServerPlayer target : playerList.players()) {
             int route = routeFor(target);
             if (route == ROUTE_STRUCTURED_V2) {
                 Net.sendToClient(target, ServerMediaPayloads.S2CStructuredChatV2.fromEnvelope(envelope));
@@ -233,20 +231,20 @@ public final class ServerChatRouteService {
                     && sendStructuredAttachment(target, envelope.author().displayName(), firstAttachment)) {
                 continue;
             }
-            Component out = switch (route) {
+            McText out = switch (route) {
                 case ROUTE_STRUCTURED_V2, ROUTE_STRUCTURED_MESSAGE, ROUTE_STRUCTURED_ATTACHMENT, ROUTE_BRACKET_COMPAT ->
                     buildBracketProtocolMessage(
                             envelope.author().displayName(),
                             firstAttachment == null ? textFallback(legacyMessage) : firstAttachment.bracketMessage());
                 default -> firstAttachment == null
-                        ? Component.literal("<" + envelope.author().displayName() + "> " + legacyMessage.fallbackText())
+                        ? McText.literal("<" + envelope.author().displayName() + "> " + legacyMessage.fallbackText())
                         : buildVanillaMessage(envelope.author().displayName(), firstAttachment);
             };
             target.sendSystemMessage(out, false);
         }
     }
 
-    private static int routeFor(ServerPlayer target) {
+    private static int routeFor(McServerPlayer target) {
         if (Net.canSendToClient(target, ServerMediaPayloads.S2CStructuredChatV2.TYPE)) {
             return ROUTE_STRUCTURED_V2;
         }
@@ -263,7 +261,7 @@ public final class ServerChatRouteService {
     }
 
     private static StructuredChatEnvelope createEnvelope(
-            ServerPlayer sender,
+            McServerPlayer sender,
             StructuredChatSubmission submission,
             StructuredReplySummary reply) {
         long timestamp = System.currentTimeMillis();
@@ -286,25 +284,15 @@ public final class ServerChatRouteService {
                 reply);
     }
 
-    private static StructuredChatAuthor authorSnapshot(ServerPlayer sender) {
-        PlayerTeam team = sender.getTeam();
-        String teamName = team == null ? "" : team.getName();
-        String prefix = team == null ? "" : team.getPlayerPrefix().getString();
-        String suffix = team == null ? "" : team.getPlayerSuffix().getString();
-        //? if >=26.2 {
-        int color = team == null
-                ? StructuredChatAuthor.NO_TEAM_COLOR
-                : team.getColor()
-                        .map(net.minecraft.world.scores.TeamColor::rgb)
-                        .orElse(StructuredChatAuthor.NO_TEAM_COLOR);
-        //? } else {
-        /* int color = team == null || team.getColor().getColor() == null */
-        /*         ? StructuredChatAuthor.NO_TEAM_COLOR */
-        /*         : team.getColor().getColor(); */
-        //? }
+    private static StructuredChatAuthor authorSnapshot(McServerPlayer sender) {
+        McTeam team = sender.team();
+        String teamName = team == null ? "" : team.name();
+        String prefix = team == null ? "" : team.prefix().getString();
+        String suffix = team == null ? "" : team.suffix().getString();
+        int color = team == null ? StructuredChatAuthor.NO_TEAM_COLOR : team.colorRgb();
         return new StructuredChatAuthor(
-                sender.getUUID().toString(),
-                sender.getDisplayName().getString(),
+                sender.uuid().toString(),
+                sender.displayName().getString(),
                 teamName,
                 prefix,
                 suffix,
@@ -376,7 +364,7 @@ public final class ServerChatRouteService {
         }
     }
 
-    private static void ensureServerScope(MinecraftServer server) {
+    private static void ensureServerScope(McServer server) {
         synchronized (RECENT_MESSAGES) {
             if (activeServer == server) {
                 return;
@@ -389,13 +377,13 @@ public final class ServerChatRouteService {
         }
     }
 
-    private static boolean attachmentsAllowed(ServerPlayer sender, StructuredChatSubmission submission) {
+    private static boolean attachmentsAllowed(McServerPlayer sender, StructuredChatSubmission submission) {
         for (StructuredAttachment attachment : submission.attachments()) {
             if (attachment.hasMedia()) {
                 Optional<StoredMedia> stored = ServerMediaService.get(attachment.mediaId());
                 if (stored.isEmpty()
                         || !normalizeType(attachment.typeWire()).equals(stored.get().typeWire())
-                        || !ServerMediaService.isOwner(sender.getUUID(), attachment.mediaId())) {
+                        || !ServerMediaService.isOwner(sender.uuid(), attachment.mediaId())) {
                     return false;
                 }
             }
@@ -415,8 +403,8 @@ public final class ServerChatRouteService {
                         && ExternalMediaUrlPolicy.isAllowed(url));
     }
 
-    private static void grantAttachmentReads(PlayerList playerList, List<StructuredAttachment> attachments) {
-        List<UUID> playerIds = playerList.getPlayers().stream().map(ServerPlayer::getUUID).toList();
+    private static void grantAttachmentReads(McPlayerList playerList, List<StructuredAttachment> attachments) {
+        List<UUID> playerIds = playerList.players().stream().map(McServerPlayer::uuid).toList();
         for (StructuredAttachment attachment : attachments) {
             if (attachment.hasMedia()) {
                 ServerMediaService.grantReadAccess(attachment.mediaId(), playerIds);
@@ -446,13 +434,13 @@ public final class ServerChatRouteService {
         RETRACTED_MESSAGES.entrySet().removeIf(entry -> entry.getValue() < cutoff);
     }
 
-    private static boolean sendStructuredMessage(ServerPlayer target, StructuredChatMessage message) {
+    private static boolean sendStructuredMessage(McServerPlayer target, StructuredChatMessage message) {
         Net.sendToClient(target, ServerMediaPayloads.S2CStructuredChatMessage.fromMessage(message));
         return true;
     }
 
     private static boolean sendStructuredAttachment(
-            ServerPlayer target,
+            McServerPlayer target,
             String sender,
             AttachmentRouteDescriptor descriptor) {
         Optional<StructuredAttachment> structuredOpt = descriptor.structuredAttachment();
@@ -530,15 +518,15 @@ public final class ServerChatRouteService {
         return message.plainText() == null ? "" : message.plainText();
     }
 
-    private static Component buildBracketProtocolMessage(String sender, String raw) {
-        return Component.literal("<" + sender + "> " + (raw == null ? "" : raw));
+    private static McText buildBracketProtocolMessage(String sender, String raw) {
+        return McText.literal("<" + sender + "> " + (raw == null ? "" : raw));
     }
 
-    private static Component buildVanillaMessage(String sender, AttachmentRouteDescriptor descriptor) {
+    private static McText buildVanillaMessage(String sender, AttachmentRouteDescriptor descriptor) {
         String visibleText = descriptor.visibleText() == null ? "" : descriptor.visibleText().trim();
-        MutableComponent out = Component.literal("<" + sender + "> ");
+        McText out = McText.literal("<" + sender + "> ");
         if (!visibleText.isBlank()) {
-            out.append(Component.literal(visibleText + " "));
+            out.append(McText.literal(visibleText + " "));
         }
         return out.append(buildVanillaComponent(descriptor));
     }
@@ -557,7 +545,7 @@ public final class ServerChatRouteService {
         if (matcher.find()) {
             return null;
         }
-        String name = Component.translatable("chatupgrade.vanilla.default_name").getString();
+        String name = McText.translatable("chatupgrade.vanilla.default_name").getString();
         String type = "image";
         String url = null;
         boolean sawName = false;
@@ -624,40 +612,40 @@ public final class ServerChatRouteService {
 
     private static String typeLabel(String type) {
         return switch (type) {
-            case "audio" -> Component.translatable("chatupgrade.type.audio").getString();
-            case "video" -> Component.translatable("chatupgrade.type.video").getString();
-            default -> Component.translatable("chatupgrade.type.image").getString();
+            case "audio" -> McText.translatable("chatupgrade.type.audio").getString();
+            case "video" -> McText.translatable("chatupgrade.type.video").getString();
+            default -> McText.translatable("chatupgrade.type.image").getString();
         };
     }
 
-    private static Component buildVanillaComponent(AttachmentRouteDescriptor descriptor) {
+    private static McText buildVanillaComponent(AttachmentRouteDescriptor descriptor) {
         String labelText = "[" + descriptor.typeLabel() + "：" + descriptor.name() + "]";
-        Style labelStyle = Style.EMPTY
-                .withColor(ChatFormatting.AQUA)
+        McStyle labelStyle = McStyle.EMPTY
+                .withColor(McFormatting.AQUA)
                 .withUnderlined(true)
-                .withHoverEvent(new HoverEvent.ShowText(Component.literal(buildHoverText(descriptor))))
-                .withClickEvent(new ClickEvent.OpenUrl(URI.create("https://github.com/LoosePrince/chat-upgrade")));
+                .withHoverEvent(McHoverEvent.showText(McText.literal(buildHoverText(descriptor))))
+                .withClickEvent(McClickEvent.openUrl("https://github.com/LoosePrince/chat-upgrade"));
 
-        MutableComponent out = Component.literal(labelText).withStyle(labelStyle);
+        McText out = McText.literal(labelText).withStyle(labelStyle);
         if (descriptor.url().isBlank()) {
             return out;
         }
 
         boolean thirdParty = !ServerMediaUrl.isServerMediaUrl(descriptor.url());
-        Style urlStyle = Style.EMPTY
-                .withColor(ChatFormatting.GRAY)
+        McStyle urlStyle = McStyle.EMPTY
+                .withColor(McFormatting.GRAY)
                 .withUnderlined(thirdParty)
-                .withHoverEvent(new HoverEvent.ShowText(Component.literal(
+                .withHoverEvent(McHoverEvent.showText(McText.literal(
                         thirdParty
-                                ? Component.translatable("chatupgrade.vanilla.url.open_external").getString()
-                                : Component.translatable("chatupgrade.vanilla.url.internal_only").getString())));
+                                ? McText.translatable("chatupgrade.vanilla.url.open_external").getString()
+                                : McText.translatable("chatupgrade.vanilla.url.internal_only").getString())));
         if (thirdParty) {
             try {
-                urlStyle = urlStyle.withClickEvent(new ClickEvent.OpenUrl(URI.create(descriptor.url())));
+                urlStyle = urlStyle.withClickEvent(McClickEvent.openUrl(descriptor.url()));
             } catch (Exception ignored) {
             }
         }
-        return out.append(Component.literal(" [url]").withStyle(urlStyle));
+        return out.append(McText.literal(" [url]").withStyle(urlStyle));
     }
 
     private record RecentMessage(UUID authorId, String authorDisplayName, String excerpt) {
@@ -665,48 +653,48 @@ public final class ServerChatRouteService {
 
     private static String buildHoverText(AttachmentRouteDescriptor descriptor) {
         StringBuilder sb = new StringBuilder();
-        sb.append(Component.translatable("chatupgrade.hover.resource_type").getString()).append(": ")
+        sb.append(McText.translatable("chatupgrade.hover.resource_type").getString()).append(": ")
                 .append(descriptor.typeLabel()).append('\n');
-        sb.append(Component.translatable("chatupgrade.hover.display_name").getString()).append(": ")
+        sb.append(McText.translatable("chatupgrade.hover.display_name").getString()).append(": ")
                 .append(descriptor.name()).append('\n');
-        sb.append(Component.translatable("chatupgrade.hover.url").getString()).append(": ")
-                .append(descriptor.url().isBlank() ? Component.translatable("chatupgrade.common.na").getString() : descriptor.url()).append('\n');
+        sb.append(McText.translatable("chatupgrade.hover.url").getString()).append(": ")
+                .append(descriptor.url().isBlank() ? McText.translatable("chatupgrade.common.na").getString() : descriptor.url()).append('\n');
 
         if (descriptor.url().isBlank()) {
-            sb.append(Component.translatable("chatupgrade.vanilla.source.no_link").getString());
+            sb.append(McText.translatable("chatupgrade.vanilla.source.no_link").getString());
             return sb.toString();
         }
 
         Optional<ServerMediaUrl.Parsed> parsed = ServerMediaUrl.parse(descriptor.url());
         if (parsed.isEmpty()) {
-            sb.append(Component.translatable("chatupgrade.vanilla.source.third_party").getString());
+            sb.append(McText.translatable("chatupgrade.vanilla.source.third_party").getString());
             return sb.toString();
         }
 
         ServerMediaUrl.Parsed p = parsed.get();
-        sb.append(Component.translatable("chatupgrade.vanilla.source.server_internal").getString()).append('\n');
-        sb.append(Component.translatable("chatupgrade.vanilla.media_id").getString()).append(": ").append(p.mediaId()).append('\n');
-        sb.append(Component.translatable("chatupgrade.vanilla.declared_type").getString()).append(": ").append(p.typeWire());
+        sb.append(McText.translatable("chatupgrade.vanilla.source.server_internal").getString()).append('\n');
+        sb.append(McText.translatable("chatupgrade.vanilla.media_id").getString()).append(": ").append(p.mediaId()).append('\n');
+        sb.append(McText.translatable("chatupgrade.vanilla.declared_type").getString()).append(": ").append(p.typeWire());
 
         Optional<StoredMedia> mediaOpt = ServerMediaService.get(p.mediaId());
         if (mediaOpt.isEmpty()) {
-            sb.append('\n').append(Component.translatable("chatupgrade.vanilla.server_status.miss_or_expired").getString());
+            sb.append('\n').append(McText.translatable("chatupgrade.vanilla.server_status.miss_or_expired").getString());
             return sb.toString();
         }
 
         StoredMedia media = mediaOpt.get();
-        sb.append('\n').append(Component.translatable("chatupgrade.vanilla.server_status.available").getString());
+        sb.append('\n').append(McText.translatable("chatupgrade.vanilla.server_status.available").getString());
         if (media.contentType() != null && !media.contentType().isBlank()) {
-            sb.append('\n').append(Component.translatable("chatupgrade.vanilla.content_type").getString()).append(": ").append(media.contentType());
+            sb.append('\n').append(McText.translatable("chatupgrade.vanilla.content_type").getString()).append(": ").append(media.contentType());
         }
-        sb.append('\n').append(Component.translatable("chatupgrade.vanilla.file_size").getString()).append(": ").append(media.byteLength()).append(" B");
+        sb.append('\n').append(McText.translatable("chatupgrade.vanilla.file_size").getString()).append(": ").append(media.byteLength()).append(" B");
         if (media.fingerprint() != null && !media.fingerprint().isBlank()) {
-            sb.append('\n').append(Component.translatable("chatupgrade.vanilla.fingerprint_md5").getString()).append(": ").append(media.fingerprint());
+            sb.append('\n').append(McText.translatable("chatupgrade.vanilla.fingerprint_md5").getString()).append(": ").append(media.fingerprint());
         }
         if (media.expiresAtMs() > 0L) {
-            sb.append('\n').append(Component.translatable("chatupgrade.vanilla.expires_at_ms").getString()).append(": ").append(media.expiresAtMs());
+            sb.append('\n').append(McText.translatable("chatupgrade.vanilla.expires_at_ms").getString()).append(": ").append(media.expiresAtMs());
         } else {
-            sb.append('\n').append(Component.translatable("chatupgrade.vanilla.never_expires").getString());
+            sb.append('\n').append(McText.translatable("chatupgrade.vanilla.never_expires").getString());
         }
         return sb.toString();
     }

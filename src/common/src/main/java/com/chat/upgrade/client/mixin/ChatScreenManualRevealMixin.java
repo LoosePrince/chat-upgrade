@@ -30,7 +30,9 @@ import com.chat.upgrade.client.ui.screen.VideoPreviewScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.ChatScreen;
-import net.minecraft.network.chat.ClickEvent;
+import com.chat.upgrade.mc.McClickEvent;
+import com.chat.upgrade.mc.McFont;
+
 import net.minecraft.network.chat.Style;
 
 /**
@@ -50,7 +52,7 @@ public abstract class ChatScreenManualRevealMixin {
         if (style == null) {
             return;
         }
-        ClickEvent clickEvent = style.getClickEvent();
+        McClickEvent clickEvent = McClickEvent.of(style.getClickEvent());
         if (clickEvent == null) {
             return;
         }
@@ -87,7 +89,7 @@ public abstract class ChatScreenManualRevealMixin {
                         parsed.name(),
                         parsed.anchorX(),
                         parsed.anchorY(),
-                        minecraft.font,
+                        McFont.of(minecraft.font),
                         minecraft.getWindow().getGuiScaledWidth(),
                         minecraft.getWindow().getGuiScaledHeight());
             }

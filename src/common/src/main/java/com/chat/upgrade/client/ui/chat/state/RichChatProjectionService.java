@@ -4,9 +4,7 @@ import java.util.List;
 
 import com.chat.upgrade.client.ChatUpgradeConfig;
 import com.chat.upgrade.client.media.model.RichAttachment;
-
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
+import com.chat.upgrade.mc.McText;
 
 public final class RichChatProjectionService {
     private RichChatProjectionService() {
@@ -19,17 +17,17 @@ public final class RichChatProjectionService {
         return new RichChatProjection(message, mode, textProjection(message), message.firstRenderableAttachment());
     }
 
-    private static Component textProjection(RichChatMessage message) {
+    private static McText textProjection(RichChatMessage message) {
         if (message.source() != RichChatMessageSource.STRUCTURED_PACKET) {
             return message.originalComponent();
         }
-        MutableComponent projected = Component.empty();
+        McText projected = McText.empty();
         if (message.replyTo() != null) {
             String author = message.replyTo().author().visibleName();
-            projected.append(Component.literal("↪ " + author + ": " + message.replyTo().excerpt() + "\n"));
+            projected.append(McText.literal("↪ " + author + ": " + message.replyTo().excerpt() + "\n"));
         }
         if (message.kind().playerAuthored()) {
-            projected.append(Component.literal("<" + message.author().visibleName() + "> "));
+            projected.append(McText.literal("<" + message.author().visibleName() + "> "));
         }
         projected.append(message.component());
         for (RichAttachment attachment : message.attachments()) {
@@ -37,7 +35,7 @@ public final class RichChatProjectionService {
                 continue;
             }
             if (!projected.getString().isBlank() && !Character.isWhitespace(projected.getString().charAt(projected.getString().length() - 1))) {
-                projected.append(Component.literal(" "));
+                projected.append(McText.literal(" "));
             }
             projected.append(com.chat.upgrade.client.ui.chat.UpgradeBracketCodec.buildPlaceholderComponent(
                     attachment.type(),
@@ -50,7 +48,7 @@ public final class RichChatProjectionService {
     public static RichChatMessage record(
             String messageId,
             String senderName,
-            Component component,
+            McText component,
             String fallbackText,
             List<RichAttachment> attachments,
             RichChatMessageSource source) {
@@ -66,7 +64,7 @@ public final class RichChatProjectionService {
     public static RichChatProjection recordAndProject(
             String messageId,
             String senderName,
-            Component component,
+            McText component,
             String fallbackText,
             List<RichAttachment> attachments,
             RichChatMessageSource source) {

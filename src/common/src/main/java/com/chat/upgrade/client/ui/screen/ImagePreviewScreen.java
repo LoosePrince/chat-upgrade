@@ -1,6 +1,6 @@
 package com.chat.upgrade.client.ui.screen;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.chat.upgrade.mc.McInput;
 import org.jetbrains.annotations.Nullable;
 
 import com.chat.upgrade.client.ChatUpgradeFormatters;
@@ -13,16 +13,18 @@ import com.chat.upgrade.client.ui.animation.UiMotion;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatBounds;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatMediaLayout;
 
-import net.minecraft.client.Minecraft;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import com.chat.upgrade.client.ui.render.GuiPipelines;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.Util;
+import com.chat.upgrade.mc.McPipelines;
+import com.chat.upgrade.mc.McText;
+import com.chat.upgrade.mc.McResourceId;
+import com.chat.upgrade.mc.McI18n;
+import com.chat.upgrade.mc.McColor;
+import com.chat.upgrade.mc.McUtil;
 
 public final class ImagePreviewScreen extends Screen {
     private static final float ZOOM_STEP = 1.15f;
@@ -38,10 +40,10 @@ public final class ImagePreviewScreen extends Screen {
     private double panY = 0.0;
 
     public ImagePreviewScreen(String url, @Nullable String nameHint) {
-        super(Component.translatable("chatupgrade.screen.image_preview.title"));
+        super(McText.translatable("chatupgrade.screen.image_preview.title").unwrap());
         this.url = url;
         this.nameHint = nameHint;
-        this.parent = MinecraftGuiBridge.currentScreen(Minecraft.getInstance());
+        this.parent = MinecraftGuiBridge.currentScreen(McClient.getInstance());
         UiMotion.begin(UiMotion.IMAGE_PREVIEW);
     }
 
@@ -49,17 +51,17 @@ public final class ImagePreviewScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.extractRenderState(guiGraphics);
-        chatupgrade$extractRenderState(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY(), guiGraphics.partialTicks());
+        chatupgrade$extractRenderState(McGraphics.of(guiGraphics), guiGraphics.mouseX(), guiGraphics.mouseY(), guiGraphics.partialTicks());
     }
     //? } else {
      /* @Override */
     /* public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) { */
         /* super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick); */
-        /* chatupgrade$extractRenderState(guiGraphics, mouseX, mouseY, partialTick); */
+        /* chatupgrade$extractRenderState(McGraphics.of(guiGraphics), mouseX, mouseY, partialTick); */
     /* } */
     //? }
 
-    private void chatupgrade$extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    private void chatupgrade$extractRenderState(McGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         ImageEntry entry = ImageLoader.getOrLoad(url);
         ChatAppearanceSnapshot appearance = ChatAppearanceRuntime.current();
         ChatAppearanceSnapshot.Media tokens = appearance.media();
@@ -74,17 +76,17 @@ public final class ImagePreviewScreen extends Screen {
         if (entry.getState() != ImageEntry.State.LOADED) {
             MediaPreviewChrome.paintCenteredState(
                     guiGraphics,
-                    font,
+                    mcFont(),
                     frame.media(),
-                    I18n.get("chatupgrade.screen.image_preview.loading"),
+                    McI18n.get("chatupgrade.screen.image_preview.loading"),
                     tokens.muted());
             renderControls(guiGraphics, frame, tokens, cornerRadius);
             motionPose.popMatrix();
             return;
         }
 
-        @Nullable Identifier textureId = entry.isAnimated()
-                ? entry.textureIdAtMillis(Util.getMillis())
+        @Nullable McResourceId textureId = entry.isAnimated()
+                ? entry.textureIdAtMillis(McUtil.millis())
                 : entry.getFullTextureId();
         if (!entry.isAnimated() && textureId == null) {
             textureId = entry.getTextureId();
@@ -92,9 +94,9 @@ public final class ImagePreviewScreen extends Screen {
         if (textureId == null) {
             MediaPreviewChrome.paintCenteredState(
                     guiGraphics,
-                    font,
+                    mcFont(),
                     frame.media(),
-                    I18n.get("chatupgrade.screen.image_preview.texture_unavailable"),
+                    McI18n.get("chatupgrade.screen.image_preview.texture_unavailable"),
                     tokens.failureText());
             renderControls(guiGraphics, frame, tokens, cornerRadius);
             motionPose.popMatrix();
@@ -110,9 +112,9 @@ public final class ImagePreviewScreen extends Screen {
         if (texW <= 0 || texH <= 0) {
             MediaPreviewChrome.paintCenteredState(
                     guiGraphics,
-                    font,
+                    mcFont(),
                     frame.media(),
-                    I18n.get("chatupgrade.screen.image_preview.invalid_size"),
+                    McI18n.get("chatupgrade.screen.image_preview.invalid_size"),
                     tokens.failureText());
             renderControls(guiGraphics, frame, tokens, cornerRadius);
             motionPose.popMatrix();
@@ -139,7 +141,7 @@ public final class ImagePreviewScreen extends Screen {
             pose.rotate((float) Math.toRadians(rotationDeg));
             pose.scale(renderScale, renderScale);
             guiGraphics.blit(
-                    GuiPipelines.TEXTURED,
+                    McPipelines.TEXTURED,
                     textureId,
                     -texW / 2,
                     -texH / 2,
@@ -151,7 +153,7 @@ public final class ImagePreviewScreen extends Screen {
                     texH,
                     texW,
                     texH,
-                    ARGB.white(1.0f));
+                    McColor.white(1.0f));
             pose.popMatrix();
         } finally {
             guiGraphics.disableScissor();
@@ -163,18 +165,18 @@ public final class ImagePreviewScreen extends Screen {
     //? if >=26.4 {
     @Override
     public void extractBackground(GuiGraphicsExtractor guiGraphics) {
-        guiGraphics.fill(0, 0, width, height, ChatAppearanceRuntime.current().media().scrim());
+        McGraphics.of(guiGraphics).fill(0, 0, width, height, ChatAppearanceRuntime.current().media().scrim());
     }
     //? } else {
      /* @Override */
     /* public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) { */
-        /* guiGraphics.fill(0, 0, width, height, ChatAppearanceRuntime.current().media().scrim()); */
+        /* McGraphics.of(guiGraphics).fill(0, 0, width, height, ChatAppearanceRuntime.current().media().scrim()); */
     /* } */
     //? }
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+        if (event.button() == McInput.MOUSE_BUTTON_LEFT) {
             panX += dragX;
             panY += dragY;
             return true;
@@ -197,7 +199,7 @@ public final class ImagePreviewScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
+        if (event.button() != McInput.MOUSE_BUTTON_LEFT) {
             return super.mouseClicked(event, doubleClick);
         }
         MediaPreviewLayout.Frame frame = MediaPreviewLayout.frame(width, height);
@@ -228,7 +230,7 @@ public final class ImagePreviewScreen extends Screen {
     @Override
     public void onClose() {
         UiMotion.end(UiMotion.IMAGE_PREVIEW);
-        MinecraftGuiBridge.setScreen(Minecraft.getInstance(), parent);
+        MinecraftGuiBridge.setScreen(McClient.getInstance(), parent);
     }
 
     @Override
@@ -237,7 +239,7 @@ public final class ImagePreviewScreen extends Screen {
     }
 
     public static void open(String url, @Nullable String nameHint) {
-        Minecraft mc = Minecraft.getInstance();
+        McClient mc = McClient.getInstance();
         if (mc == null) {
             return;
         }
@@ -257,37 +259,37 @@ public final class ImagePreviewScreen extends Screen {
     }
 
     private void paintChrome(
-            GuiGraphicsExtractor guiGraphics,
+            McGraphics guiGraphics,
             MediaPreviewLayout.Frame frame,
             String name,
             ImageEntry entry,
             ChatAppearanceSnapshot.Media tokens,
             int cornerRadius) {
-        String metadata = I18n.get(
+        String metadata = McI18n.get(
                 "chatupgrade.screen.preview.metadata",
                 ChatUpgradeFormatters.formatBytes(entry.getFetchedByteLength()),
                 url);
-        MediaPreviewChrome.paintFrame(guiGraphics, font, frame, name, metadata, tokens, cornerRadius);
+        MediaPreviewChrome.paintFrame(guiGraphics, mcFont(), frame, name, metadata, tokens, cornerRadius);
     }
 
     private void renderControls(
-            GuiGraphicsExtractor guiGraphics,
+            McGraphics guiGraphics,
             MediaPreviewLayout.Frame frame,
             ChatAppearanceSnapshot.Media tokens,
             int cornerRadius) {
         MediaPreviewLayout.ImageControls controls = MediaPreviewLayout.imageControls(frame);
-        MediaPreviewChrome.paintActionButton(guiGraphics, font, controls.zoomIn(),
-                I18n.get("chatupgrade.screen.image_preview.button.zoom_in"), tokens, cornerRadius);
-        MediaPreviewChrome.paintActionButton(guiGraphics, font, controls.zoomOut(),
-                I18n.get("chatupgrade.screen.image_preview.button.zoom_out"), tokens, cornerRadius);
-        MediaPreviewChrome.paintActionButton(guiGraphics, font, controls.rotate(),
-                I18n.get("chatupgrade.screen.image_preview.button.rotate"), tokens, cornerRadius);
-        MediaPreviewChrome.paintActionButton(guiGraphics, font, controls.reset(),
-                I18n.get("chatupgrade.screen.image_preview.button.reset"), tokens, cornerRadius);
-        String hint = I18n.get("chatupgrade.screen.image_preview.control_hint", Math.round(scale * 100.0f));
-        String visibleHint = font.plainSubstrByWidth(hint, Math.max(1, controls.hint().width()));
+        MediaPreviewChrome.paintActionButton(guiGraphics, mcFont(), controls.zoomIn(),
+                McI18n.get("chatupgrade.screen.image_preview.button.zoom_in"), tokens, cornerRadius);
+        MediaPreviewChrome.paintActionButton(guiGraphics, mcFont(), controls.zoomOut(),
+                McI18n.get("chatupgrade.screen.image_preview.button.zoom_out"), tokens, cornerRadius);
+        MediaPreviewChrome.paintActionButton(guiGraphics, mcFont(), controls.rotate(),
+                McI18n.get("chatupgrade.screen.image_preview.button.rotate"), tokens, cornerRadius);
+        MediaPreviewChrome.paintActionButton(guiGraphics, mcFont(), controls.reset(),
+                McI18n.get("chatupgrade.screen.image_preview.button.reset"), tokens, cornerRadius);
+        String hint = McI18n.get("chatupgrade.screen.image_preview.control_hint", Math.round(scale * 100.0f));
+        String visibleHint = mcFont().plainSubstrByWidth(hint, Math.max(1, controls.hint().width()));
         guiGraphics.text(
-                font,
+                mcFont(),
                 visibleHint,
                 controls.hint().left(),
                 controls.hint().top() + 8,
@@ -310,5 +312,9 @@ public final class ImagePreviewScreen extends Screen {
                 && x < bounds.right()
                 && y >= bounds.top()
                 && y < bounds.bottom();
+    }
+
+    private McFont mcFont() {
+        return McFont.of(font);
     }
 }

@@ -66,17 +66,17 @@ import org.bytedeco.ffmpeg.swscale.SwsContext;
 import org.bytedeco.javacpp.BytePointer;
 import org.bytedeco.javacpp.PointerPointer;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.system.MemoryUtil;
 
 import com.chat.upgrade.ChatUpgrade;
 import com.chat.upgrade.client.media.audio.OpenAlPcmPlayer;
 import com.chat.upgrade.client.media.audio.SingleActivePlaybackCoordinator;
-import com.chat.upgrade.client.ui.render.ClientTextures;
-import com.mojang.blaze3d.platform.NativeImage;
+import com.chat.upgrade.mc.McTexture;
+import com.chat.upgrade.mc.McTextures;
+import com.chat.upgrade.mc.McImage;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McResourceId;
+import com.chat.upgrade.mc.McUtil;
 
 public final class VideoPlayerService {
     private static final long FRAME_CACHE_AHEAD_MS = 1_500L;
@@ -170,7 +170,7 @@ public final class VideoPlayerService {
         ACTIVE_PLAYBACK.deactivateIfActive(url);
     }
 
-    public static Identifier textureIdAtMillis(String url, long nowMs) {
+    public static McResourceId textureIdAtMillis(String url, long nowMs) {
         VideoSession s = SESSIONS.get(url);
         if (s == null) {
             return null;
@@ -198,7 +198,7 @@ public final class VideoPlayerService {
         if (s == null) {
             return false;
         }
-        long now = Util.getMillis();
+        long now = McUtil.millis();
         synchronized (s) {
             if (s.playing) {
                 s.pausedPositionMs = positionMsLocked(s, now);
@@ -233,7 +233,7 @@ public final class VideoPlayerService {
             }
             s.playing = true;
             startAudioLocked(s, s.pausedPositionMs);
-            s.playStartedAtMs = Util.getMillis() - s.pausedPositionMs;
+            s.playStartedAtMs = McUtil.millis() - s.pausedPositionMs;
             return true;
         }
     }
@@ -243,7 +243,7 @@ public final class VideoPlayerService {
         if (s == null) {
             return;
         }
-        long now = Util.getMillis();
+        long now = McUtil.millis();
         synchronized (s) {
             double r = Math.clamp(ratio, 0.0, 1.0);
             s.pausedPositionMs = (long) (s.durationMs * r);
@@ -258,7 +258,7 @@ public final class VideoPlayerService {
                     cacheSummary(s));
             if (s.playing) {
                 restartAudioLocked(s, s.pausedPositionMs);
-                s.playStartedAtMs = Util.getMillis() - s.pausedPositionMs;
+                s.playStartedAtMs = McUtil.millis() - s.pausedPositionMs;
             }
             requestFramesAround(s, s.pausedPositionMs, true);
         }
@@ -275,7 +275,7 @@ public final class VideoPlayerService {
             return 0L;
         }
         synchronized (s) {
-            return positionMsLocked(s, Util.getMillis());
+            return positionMsLocked(s, McUtil.millis());
         }
     }
 
@@ -495,26 +495,17 @@ public final class VideoPlayerService {
     }
 
     private static VideoTexture registerTexture(byte[] rgbaPixels, int width, int height) {
-        Minecraft mc = Minecraft.getInstance();
         int id = TEXTURE_COUNTER.getAndIncrement();
-        Identifier location = Identifier.fromNamespaceAndPath(ChatUpgrade.MOD_ID, "upgrade_video_" + id);
-        NativeImage image = new NativeImage(NativeImage.Format.RGBA, width, height, false);
+        McResourceId location = McResourceId.of(ChatUpgrade.MOD_ID, "upgrade_video_" + id);
+        McImage image = McImage.createRgba(width, height);
         ByteBuffer uploadBuffer = ByteBuffer.allocateDirect(rgbaByteSize(width, height));
         copyRgbaToNativeImage(rgbaPixels, image, uploadBuffer);
-        //? if >=26.4 {
-        net.minecraft.client.renderer.texture.TextureResources resources =
-                ClientTextures.registerPrebuilt(location, () -> "upgrade_video_" + id, image);
-        return new VideoTexture(location, resources, image, uploadBuffer);
-        //? } else {
-         /* net.minecraft.client.renderer.texture.DynamicTexture texture = */
-                /* new net.minecraft.client.renderer.texture.DynamicTexture(() -> "upgrade_video_" + id, image); */
-        /* mc.getTextureManager().register(location, texture); */
-        /* return new VideoTexture(location, texture, image, uploadBuffer); */
-        //? }
+        McTexture texture = McTextures.registerPrebuilt(location, () -> "upgrade_video_" + id, image);
+        return new VideoTexture(location, texture, image, uploadBuffer);
     }
 
     private static VideoTexture registerTextureOnRenderThread(byte[] rgbaPixels, int width, int height) throws Exception {
-        Minecraft mc = Minecraft.getInstance();
+        McClient mc = McClient.getInstance();
         CompletableFuture<VideoTexture> future = new CompletableFuture<>();
         mc.execute(() -> {
             try {
@@ -526,12 +517,14 @@ public final class VideoPlayerService {
         return future.get(20, TimeUnit.SECONDS);
     }
 
-    private static void releaseTexture(Identifier textureId) {
+    private static void releaseTexture(McResourceId textureId) {
         if (textureId == null) {
             return;
         }
-        Minecraft mc = Minecraft.getInstance();
-        mc.execute(() -> mc.getTextureManager().release(textureId));
+        McClient mc = McClient.getInstance();
+        if (mc != null) {
+            mc.execute(() -> McTextures.release(textureId));
+        }
     }
 
     private record DecodedFrame(
@@ -800,31 +793,16 @@ public final class VideoPlayerService {
         }
     }
 
-    //? if >=26.4 {
     private record VideoTexture(
-            Identifier textureId,
-            net.minecraft.client.renderer.texture.TextureResources resources,
-            NativeImage pixels,
+            McResourceId textureId,
+            McTexture texture,
+            McImage pixels,
             ByteBuffer uploadBuffer) {
         void upload(byte[] rgbaPixels) {
             copyRgbaToNativeImage(rgbaPixels, pixels, uploadBuffer);
-            pixels.writeToGpuTexture(
-                    com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder(),
-                    resources.texture());
+            texture.upload(pixels);
         }
     }
-    //? } else {
-     /* private record VideoTexture( */
-            /* Identifier textureId, */
-            /* net.minecraft.client.renderer.texture.DynamicTexture texture, */
-            /* NativeImage pixels, */
-            /* ByteBuffer uploadBuffer) { */
-        /* void upload(byte[] rgbaPixels) { */
-            /* copyRgbaToNativeImage(rgbaPixels, pixels, uploadBuffer); */
-            /* texture.upload(); */
-        /* } */
-    /* } */
-    //? }
 
     private record CachedFrame(long presentationMs, byte[] rgbaPixels, int byteSize) {
     }
@@ -1206,7 +1184,7 @@ public final class VideoPlayerService {
         }
     }
 
-    private static void copyRgbaToNativeImage(byte[] rgbaPixels, NativeImage image, ByteBuffer uploadBuffer) {
+    private static void copyRgbaToNativeImage(byte[] rgbaPixels, McImage image, ByteBuffer uploadBuffer) {
         int byteSize = rgbaByteSize(image.getWidth(), image.getHeight());
         if (rgbaPixels.length != byteSize || uploadBuffer.capacity() != byteSize) {
             throw new IllegalArgumentException("video frame dimensions changed");
@@ -1214,6 +1192,6 @@ public final class VideoPlayerService {
         uploadBuffer.clear();
         uploadBuffer.put(rgbaPixels);
         uploadBuffer.flip();
-        MemoryUtil.memCopy(MemoryUtil.memAddress(uploadBuffer), image.getPointer(), byteSize);
+        image.copyFromBuffer(uploadBuffer);
     }
 }

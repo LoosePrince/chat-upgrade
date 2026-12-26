@@ -4,15 +4,15 @@ import com.chat.upgrade.client.ui.chat.viewport.RichChatBounds;
 import com.chat.upgrade.client.ui.render.UiPrimitives;
 import com.chat.upgrade.client.ui.render.UiTextureAtlas;
 
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.resources.language.I18n;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
+import com.chat.upgrade.mc.McI18n;
 
 public final class ChatSurfaceRenderer {
     private ChatSurfaceRenderer() {
     }
 
-    public static void paintPanel(GuiGraphicsExtractor graphics, Font font, ChatSurfaceFrame frame) {
+    public static void paintPanel(McGraphics graphics, McFont font, ChatSurfaceFrame frame) {
         if (graphics == null || font == null || frame == null || !frame.isOpenPanel()) {
             return;
         }
@@ -39,8 +39,8 @@ public final class ChatSurfaceRenderer {
     }
 
     private static void paintPanelContents(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             ChatSurfaceFrame frame,
             ChatAppearanceSnapshot.Surface tokens,
             RichChatBounds panel,
@@ -73,7 +73,7 @@ public final class ChatSurfaceRenderer {
         paintMessageGroupToggleButton(graphics, frame);
         graphics.text(
                 font,
-                I18n.get("chatupgrade.surface.title"),
+                McI18n.get("chatupgrade.surface.title"),
                 settingsButton.right() + 4,
                 content.top() + 5,
                 tokens.title(),
@@ -82,7 +82,7 @@ public final class ChatSurfaceRenderer {
     }
 
     public static void paintSettingsButton(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             ChatSurfaceFrame frame) {
         if (graphics == null || frame == null || !frame.isOpenPanel()) {
             return;
@@ -113,7 +113,7 @@ public final class ChatSurfaceRenderer {
     }
 
     private static void paintMessageGroupToggleButton(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             ChatSurfaceFrame frame) {
         if (!frame.messageGroupingEnabled()) {
             return;
@@ -139,8 +139,8 @@ public final class ChatSurfaceRenderer {
     }
 
     public static void paintTimelineState(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             ChatSurfaceFrame frame,
             boolean empty) {
         if (graphics == null || font == null || frame == null) {
@@ -157,21 +157,21 @@ public final class ChatSurfaceRenderer {
             return;
         }
         RichChatBounds viewport = frame.messageViewportBounds();
-        String text = I18n.get(frame.restricted()
+        String text = McI18n.get(frame.restricted()
                 ? "chatupgrade.surface.restricted"
                 : "chatupgrade.surface.empty");
         int color = frame.restricted() ? tokens.restricted() : tokens.muted();
         int textX = viewport.left() + Math.max(6, (viewport.width() - font.width(text)) / 2);
-        int textY = viewport.top() + Math.max(6, (viewport.height() - font.lineHeight) / 2);
+        int textY = viewport.top() + Math.max(6, (viewport.height() - font.lineHeight()) / 2);
         graphics.text(font, text, textX, textY, color, false);
     }
 
     private static void paintClosedRestrictedHud(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             ChatPanelGeometry panelGeometry,
             ChatAppearanceSnapshot.Surface tokens) {
-        String text = I18n.get("chatupgrade.surface.restricted");
+        String text = McI18n.get("chatupgrade.surface.restricted");
         int width = font.width(text) + 12;
         int x = panelGeometry.x();
         int y = Math.max(ChatPanelGeometry.SCREEN_MARGIN, panelGeometry.bottom() - 20);
@@ -181,7 +181,7 @@ public final class ChatSurfaceRenderer {
     }
 
     private static void paintRightBorder(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             RichChatBounds panel,
             int width,
             int color) {
@@ -192,7 +192,7 @@ public final class ChatSurfaceRenderer {
     }
 
     private static void paintResizeGrip(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             RichChatBounds panel,
             int color,
             boolean screenMarginsEnabled) {

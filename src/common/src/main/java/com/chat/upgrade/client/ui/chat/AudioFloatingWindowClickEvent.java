@@ -1,38 +1,34 @@
 package com.chat.upgrade.client.ui.chat;
+
 import java.util.Optional;
 
 import com.chat.upgrade.ChatUpgrade;
-
-import net.minecraft.nbt.StringTag;
-import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.resources.Identifier;
+import com.chat.upgrade.mc.McClickEvent;
+import com.chat.upgrade.mc.McResourceId;
 
 /**
  * Client-side click event to toggle the floating audio player.
  */
 public final class AudioFloatingWindowClickEvent {
-    public static final Identifier ID = Identifier.fromNamespaceAndPath(ChatUpgrade.MOD_ID, "audio_floating_window");
+    public static final McResourceId ID = McResourceId.of(ChatUpgrade.MOD_ID, "audio_floating_window");
     private static final char SEP = '\u001f';
 
     private AudioFloatingWindowClickEvent() {
     }
 
-    public static ClickEvent forToggle(String url, String name) {
+    public static McClickEvent forToggle(String url, String name) {
         String safeName = name == null ? "" : name;
-        return new ClickEvent.Custom(ID, Optional.of(StringTag.valueOf(safeName + SEP + url)));
+        return McClickEvent.custom(ID, safeName + SEP + url);
     }
 
     public record Parsed(String url, String name) {
     }
 
-    public static Optional<Parsed> parse(ClickEvent event) {
-        if (!(event instanceof ClickEvent.Custom custom)) {
+    public static Optional<Parsed> parse(McClickEvent event) {
+        if (event == null || !event.isCustom(ID)) {
             return Optional.empty();
         }
-        if (!ID.equals(custom.id()) || custom.payload().isEmpty()) {
-            return Optional.empty();
-        }
-        String raw = custom.payload().get().asString().orElse("");
+        String raw = event.customPayload().orElse("");
         if (raw.isBlank()) {
             return Optional.empty();
         }

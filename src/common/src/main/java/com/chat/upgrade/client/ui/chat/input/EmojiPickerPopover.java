@@ -1,6 +1,6 @@
 package com.chat.upgrade.client.ui.chat.input;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.chat.upgrade.mc.McInput;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -19,15 +19,15 @@ import com.chat.upgrade.client.ui.animation.UiMotion;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatBounds;
 import com.chat.upgrade.client.ui.render.UiPrimitives;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.input.MouseButtonEvent;
-import com.chat.upgrade.client.ui.render.GuiPipelines;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.Util;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
+import com.chat.upgrade.mc.McMouseEvent;
+import com.chat.upgrade.mc.McPipelines;
+import com.chat.upgrade.mc.McI18n;
+import com.chat.upgrade.mc.McResourceId;
+import com.chat.upgrade.mc.McColor;
+import com.chat.upgrade.mc.McUtil;
 
 public final class EmojiPickerPopover {
     private static final int SCREEN_MARGIN = 4;
@@ -145,8 +145,8 @@ public final class EmojiPickerPopover {
     }
 
     public void render(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             int mouseX,
             int mouseY,
             int screenWidth,
@@ -184,9 +184,9 @@ public final class EmojiPickerPopover {
         if (catalog.isEmpty()) {
             graphics.centeredText(
                     font,
-                    I18n.get("chatupgrade.emoji.picker.loading_or_empty"),
+                    McI18n.get("chatupgrade.emoji.picker.loading_or_empty"),
                     layout.panelBounds().left() + layout.panelBounds().width() / 2,
-                    layout.panelBounds().top() + layout.panelBounds().height() / 2 - font.lineHeight / 2,
+                    layout.panelBounds().top() + layout.panelBounds().height() / 2 - font.lineHeight() / 2,
                     appearance.surface().muted());
             pose.popMatrix();
             return;
@@ -203,13 +203,13 @@ public final class EmojiPickerPopover {
     }
 
     public ClickResult mouseClicked(
-            MouseButtonEvent event,
+            McMouseEvent event,
             int screenWidth,
             int screenHeight,
             int anchorX,
             int anchorY,
             int anchorWidth) {
-        if (!visible || event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
+        if (!visible || event.button() != McInput.MOUSE_BUTTON_LEFT) {
             return ClickResult.unhandled();
         }
         if (UiMotion.isEntering(UiMotion.EMOJI_PICKER)) {
@@ -286,8 +286,8 @@ public final class EmojiPickerPopover {
     }
 
     private void renderGroups(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             List<EmojiCatalog.Group> groups,
             EmojiCatalog.Group selected,
             int mouseX,
@@ -323,7 +323,7 @@ public final class EmojiPickerPopover {
                         font,
                         name,
                         tab.left() + density.tabTextPadding(),
-                        tab.top() + Math.max(1, (tab.height() - font.lineHeight) / 2),
+                        tab.top() + Math.max(1, (tab.height() - font.lineHeight()) / 2),
                         active ? appearance.surface().title() : appearance.surface().muted(),
                         false);
             }
@@ -333,8 +333,8 @@ public final class EmojiPickerPopover {
     }
 
     private void renderGrid(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             EmojiCatalog.Group group,
             int mouseX,
             int mouseY,
@@ -351,9 +351,9 @@ public final class EmojiPickerPopover {
         if (items.isEmpty()) {
             graphics.centeredText(
                     font,
-                    I18n.get("chatupgrade.emoji.picker.empty_group"),
+                    McI18n.get("chatupgrade.emoji.picker.empty_group"),
                     grid.left() + grid.width() / 2,
-                    grid.top() + grid.height() / 2 - font.lineHeight / 2,
+                    grid.top() + grid.height() / 2 - font.lineHeight() / 2,
                     appearance.surface().muted());
             return;
         }
@@ -399,8 +399,8 @@ public final class EmojiPickerPopover {
     }
 
     private void renderItem(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             EmojiCatalog.Item item,
             RichChatBounds bounds,
             boolean hover,
@@ -427,7 +427,7 @@ public final class EmojiPickerPopover {
                     font,
                     "?",
                     bounds.left() + bounds.width() / 2,
-                    bounds.top() + Math.max(1, (bounds.height() - font.lineHeight) / 2),
+                    bounds.top() + Math.max(1, (bounds.height() - font.lineHeight()) / 2),
                     appearance.media().failureText());
             case LOADING -> UiPrimitives.fillRounded(
                     graphics,
@@ -443,8 +443,8 @@ public final class EmojiPickerPopover {
     }
 
     private void renderPreview(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             EmojiCatalog.Item item,
             Layout layout) {
         ChatAppearanceSnapshot appearance = layout.appearance();
@@ -464,7 +464,7 @@ public final class EmojiPickerPopover {
                         density.previewImageSize(),
                         Math.min(
                                 preview.width() - density.padding() * 2,
-                                preview.height() - density.padding() * 2 - font.lineHeight)));
+                                preview.height() - density.padding() * 2 - font.lineHeight())));
         RichChatBounds imageBounds = RichChatBounds.ofSize(
                 preview.left() + (preview.width() - imageSize) / 2,
                 preview.top() + density.padding(),
@@ -474,9 +474,9 @@ public final class EmojiPickerPopover {
         switch (entry.getState()) {
             case FAILED -> graphics.centeredText(
                     font,
-                    I18n.get("chatupgrade.emoji.picker.failed"),
+                    McI18n.get("chatupgrade.emoji.picker.failed"),
                     preview.left() + preview.width() / 2,
-                    imageBounds.top() + Math.max(1, (imageBounds.height() - font.lineHeight) / 2),
+                    imageBounds.top() + Math.max(1, (imageBounds.height() - font.lineHeight()) / 2),
                     appearance.media().failureText());
             case LOADING -> {
                 UiPrimitives.fillRounded(
@@ -488,7 +488,7 @@ public final class EmojiPickerPopover {
                         font,
                         "...",
                         preview.left() + preview.width() / 2,
-                        imageBounds.top() + Math.max(1, (imageBounds.height() - font.lineHeight) / 2),
+                        imageBounds.top() + Math.max(1, (imageBounds.height() - font.lineHeight()) / 2),
                         appearance.surface().muted());
             }
             case LOADED -> UiPrimitives.withRoundedClip(
@@ -501,12 +501,12 @@ public final class EmojiPickerPopover {
                 font,
                 trim(font, item.token(), Math.max(1, preview.width() - density.padding() * 2)),
                 preview.left() + preview.width() / 2,
-                preview.bottom() - density.padding() - font.lineHeight,
+                preview.bottom() - density.padding() - font.lineHeight(),
                 appearance.surface().title());
     }
 
     private void renderScrollBar(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             EmojiCatalog.Group group,
             Layout layout) {
         double maxScroll = maxGridScroll(group, layout);
@@ -543,7 +543,7 @@ public final class EmojiPickerPopover {
         if (!tabs.contains((int) Math.round(mouseX), (int) Math.round(mouseY))) {
             return null;
         }
-        Font font = Minecraft.getInstance().font;
+        McFont font = McClient.getInstance().font();
         int cursor = tabs.left() - (int) Math.round(groupScrollX);
         for (EmojiCatalog.Group group : groups) {
             int width = tabWidth(font, group, layout.density());
@@ -610,7 +610,7 @@ public final class EmojiPickerPopover {
                     .toList();
             return List.of(new EmojiCatalog.Group(
                     "search",
-                    I18n.get("chatupgrade.emoji.picker.search"),
+                    McI18n.get("chatupgrade.emoji.picker.search"),
                     matches));
         }
         List<EmojiCatalog.Group> groups = new ArrayList<>();
@@ -622,7 +622,7 @@ public final class EmojiPickerPopover {
             if (!recent.isEmpty()) {
                 groups.add(new EmojiCatalog.Group(
                         "recent",
-                        I18n.get("chatupgrade.emoji.picker.recent"),
+                        McI18n.get("chatupgrade.emoji.picker.recent"),
                         recent));
             }
         }
@@ -631,20 +631,20 @@ public final class EmojiPickerPopover {
     }
 
     private void blitImage(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             ImageEntry entry,
             int x,
             int y,
             int size,
             float opacity) {
-        Identifier textureId = entry.isAnimated()
-                ? entry.textureIdAtMillis(Util.getMillis())
+        McResourceId textureId = entry.isAnimated()
+                ? entry.textureIdAtMillis(McUtil.millis())
                 : entry.getTextureId();
         if (textureId == null) {
             return;
         }
         graphics.blit(
-                GuiPipelines.TEXTURED,
+                McPipelines.TEXTURED,
                 textureId,
                 x,
                 y,
@@ -656,7 +656,7 @@ public final class EmojiPickerPopover {
                 entry.getTextureHeight(),
                 entry.getTextureWidth(),
                 entry.getTextureHeight(),
-                ARGB.white(opacity));
+                McColor.white(opacity));
     }
 
     private Layout layout(
@@ -763,7 +763,7 @@ public final class EmojiPickerPopover {
     }
 
     private double maxGroupScroll(List<EmojiCatalog.Group> groups, Layout layout) {
-        Font font = Minecraft.getInstance().font;
+        McFont font = McClient.getInstance().font();
         int width = 0;
         for (EmojiCatalog.Group group : groups) {
             width += tabWidth(font, group, layout.density()) + layout.density().gap();
@@ -772,14 +772,14 @@ public final class EmojiPickerPopover {
         return Math.max(0.0D, width - layout.tabBounds().width());
     }
 
-    private int tabWidth(Font font, EmojiCatalog.Group group, Density density) {
+    private int tabWidth(McFont font, EmojiCatalog.Group group, Density density) {
         return Math.clamp(
                 font.width(group.name()) + density.tabTextPadding() * 2,
                 density.minimumTabWidth(),
                 density.maximumTabWidth());
     }
 
-    private String trim(Font font, String text, int width) {
+    private String trim(McFont font, String text, int width) {
         if (font.width(text) <= width) {
             return text;
         }

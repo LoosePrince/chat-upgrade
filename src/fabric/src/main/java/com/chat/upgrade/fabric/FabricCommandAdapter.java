@@ -4,20 +4,20 @@ import com.chat.upgrade.platform.command.CommandAdapter;
 import com.chat.upgrade.platform.command.CommandSink;
 
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.network.chat.Component;
+import com.chat.upgrade.mc.McText;
 
 public final class FabricCommandAdapter implements CommandAdapter<FabricClientCommandSource> {
     @Override
     public CommandSink sink(FabricClientCommandSource source) {
         return new CommandSink() {
             @Override
-            public void feedback(Component message) {
-                source.sendFeedback(message);
+            public void feedback(McText message) {
+                source.sendFeedback(message.unwrap());
             }
 
             @Override
-            public void error(Component message) {
-                source.sendError(message);
+            public void error(McText message) {
+                source.sendError(message.unwrap());
             }
         };
     }

@@ -11,12 +11,12 @@ import com.chat.upgrade.client.ui.chat.state.RichChatMessage;
 import com.chat.upgrade.client.ui.chat.state.RichChatMessageSource;
 import com.chat.upgrade.client.ui.chat.state.RichChatMessageStatus;
 
-import net.minecraft.network.chat.Component;
+import com.chat.upgrade.mc.McText;
 
 public final class ChatMessageActionCatalog {
     private static final int MAX_REPLY_EXCERPT_CHARS = 96;
 
-    public record Item(Component label, ChatAction action, boolean destructive) {
+    public record Item(McText label, ChatAction action, boolean destructive) {
         public Item {
             if (label == null || action == null) {
                 throw new IllegalArgumentException("label and action must not be null");
@@ -38,20 +38,20 @@ public final class ChatMessageActionCatalog {
         List<Item> actions = new ArrayList<>();
         if (targetAttachment != null) {
             actions.add(new Item(
-                    Component.translatable("chatupgrade.action.file_details"),
+                    McText.translatable("chatupgrade.action.file_details"),
                     new ChatAction.ShowAttachmentDetails(targetAttachment.urlOrNull()),
                     false));
         }
         if (hasTrustedServerIdentity(message)) {
             actions.add(new Item(
-                    Component.translatable("chatupgrade.action.reply"),
+                    McText.translatable("chatupgrade.action.reply"),
                     new ChatAction.Reply(message.messageId()),
                     false));
         }
         String copyText = copyText(message);
         if (!copyText.isBlank()) {
             actions.add(new Item(
-                    Component.translatable("chatupgrade.action.copy"),
+                    McText.translatable("chatupgrade.action.copy"),
                     new ChatAction.CopyText(copyText),
                     false));
         }
@@ -59,7 +59,7 @@ public final class ChatMessageActionCatalog {
         String authorKey = message.author().identityKey();
         if (message.kind().playerAuthored() && !authorName.isBlank()) {
             actions.add(new Item(
-                    Component.translatable("chatupgrade.action.mention"),
+                    McText.translatable("chatupgrade.action.mention"),
                     new ChatAction.Mention(authorName),
                     false));
             java.util.UUID peerId = message.conversationPeerId();
@@ -73,13 +73,13 @@ public final class ChatMessageActionCatalog {
                     && peerId != null
                     && Boolean.TRUE.equals(ChatUpgradeConfig.get().messageGroupingEnabled)) {
                 actions.add(new Item(
-                        Component.translatable("chatupgrade.action.private_message"),
+                        McText.translatable("chatupgrade.action.private_message"),
                         new ChatAction.OpenPrivateConversation(peerId, peerPlayerId),
                         false));
             }
             if (targetAttachment == null) {
                 actions.add(new Item(
-                        Component.translatable("chatupgrade.action.profile"),
+                        McText.translatable("chatupgrade.action.profile"),
                         new ChatAction.ShowProfile(authorKey),
                         false));
             }
@@ -87,25 +87,25 @@ public final class ChatMessageActionCatalog {
         if (message.kind().playerAuthored() && !authorKey.isBlank() && !message.authoredByLocalPlayer()) {
             boolean blocked = ChatMessageVisibilityStore.isAuthorBlocked(message.author());
             actions.add(new Item(
-                    Component.translatable(blocked
+                    McText.translatable(blocked
                             ? "chatupgrade.action.unblock"
                             : "chatupgrade.action.block"),
                     new ChatAction.ToggleBlockAuthor(authorKey),
                     !blocked));
         }
         actions.add(new Item(
-                Component.translatable("chatupgrade.action.hide"),
+                McText.translatable("chatupgrade.action.hide"),
                 new ChatAction.HideMessage(message.messageId()),
                 true));
         if (hasTrustedServerIdentity(message) && message.authoredByLocalPlayer()) {
             actions.add(new Item(
-                    Component.translatable("chatupgrade.action.retract"),
+                    McText.translatable("chatupgrade.action.retract"),
                     new ChatAction.Retract(message.messageId()),
                     true));
         }
         if (ChatUpgradeConfig.get().debugChatActions) {
             actions.add(new Item(
-                    Component.translatable("chatupgrade.action.debug"),
+                    McText.translatable("chatupgrade.action.debug"),
                     new ChatAction.DebugInfo(message.messageId()),
                     false));
         }

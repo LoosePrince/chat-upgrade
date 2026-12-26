@@ -4,8 +4,7 @@ import org.jetbrains.annotations.Nullable;
 
 import com.chat.upgrade.client.media.model.RichAttachment;
 import com.chat.upgrade.client.ui.chat.interaction.ChatHitTarget;
-
-import net.minecraft.network.chat.Style;
+import com.chat.upgrade.mc.McStyle;
 
 public record RichChatHitBox(
         RichChatHitBoxKind kind,
@@ -37,7 +36,7 @@ public record RichChatHitBox(
         return null;
     }
 
-    public @Nullable Style style() {
+    public @Nullable McStyle style() {
         return target instanceof ChatHitTarget.StyledText styledText ? styledText.style() : null;
     }
 

@@ -22,7 +22,9 @@ import com.chat.upgrade.client.media.video.VideoEntry;
 import com.chat.upgrade.client.media.video.VideoLoader;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatMediaLayout;
 
-import net.minecraft.client.Minecraft;
+import com.chat.upgrade.mc.McFormattedText;
+
+import com.chat.upgrade.mc.McClient;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.util.FormattedCharSequence;
@@ -94,7 +96,7 @@ public final class UpgradePhantomHudLayout {
     }
 
     public static void notifyUrlEntryChanged(String url) {
-        Minecraft mc = Minecraft.getInstance();
+        McClient mc = McClient.getInstance();
         if (mc == null) {
             return;
         }
@@ -105,7 +107,7 @@ public final class UpgradePhantomHudLayout {
     }
 
     public static void notifyAudioEntryChanged(String url) {
-        Minecraft mc = Minecraft.getInstance();
+        McClient mc = McClient.getInstance();
         if (mc == null) {
             return;
         }
@@ -116,7 +118,7 @@ public final class UpgradePhantomHudLayout {
     }
 
     public static void notifyVideoEntryChanged(String url) {
-        Minecraft mc = Minecraft.getInstance();
+        McClient mc = McClient.getInstance();
         if (mc == null) {
             return;
         }
@@ -346,14 +348,14 @@ public final class UpgradePhantomHudLayout {
                 continue;
             }
             GuiMessageLineReadable readable = (GuiMessageLineReadable) (Object) line;
-            FormattedCharSequence updated = switch (failureKind) {
+            McFormattedText updated = switch (failureKind) {
                 case RESPONSE_BODY_TOO_LARGE ->
-                    UpgradeBracketCodec.replaceVisiblePlaceholderWithOversize(readable.chatupgrade$content());
+                    UpgradeBracketCodec.replaceVisiblePlaceholderWithOversize(McFormattedText.of(readable.chatupgrade$content()));
                 default ->
-                    UpgradeBracketCodec.replaceVisiblePlaceholderWithLoadFailed(readable.chatupgrade$content());
+                    UpgradeBracketCodec.replaceVisiblePlaceholderWithLoadFailed(McFormattedText.of(readable.chatupgrade$content()));
             };
             if (updated != null) {
-                trim.set(j, new GuiMessage.Line(parent, updated, readable.chatupgrade$endOfEntry()));
+                trim.set(j, new GuiMessage.Line(parent, updated.unwrap(), readable.chatupgrade$endOfEntry()));
             }
         }
     }
@@ -369,14 +371,14 @@ public final class UpgradePhantomHudLayout {
                 continue;
             }
             GuiMessageLineReadable readable = (GuiMessageLineReadable) (Object) line;
-            FormattedCharSequence updated = switch (failureKind) {
+            McFormattedText updated = switch (failureKind) {
                 case RESPONSE_BODY_TOO_LARGE ->
-                    UpgradeBracketCodec.replaceVisibleAudioPlaceholderWithOversize(readable.chatupgrade$content());
+                    UpgradeBracketCodec.replaceVisibleAudioPlaceholderWithOversize(McFormattedText.of(readable.chatupgrade$content()));
                 default ->
-                    UpgradeBracketCodec.replaceVisibleAudioPlaceholderWithLoadFailed(readable.chatupgrade$content());
+                    UpgradeBracketCodec.replaceVisibleAudioPlaceholderWithLoadFailed(McFormattedText.of(readable.chatupgrade$content()));
             };
             if (updated != null) {
-                trim.set(j, new GuiMessage.Line(parent, updated, readable.chatupgrade$endOfEntry()));
+                trim.set(j, new GuiMessage.Line(parent, updated.unwrap(), readable.chatupgrade$endOfEntry()));
             }
         }
     }
@@ -392,10 +394,10 @@ public final class UpgradePhantomHudLayout {
                 continue;
             }
             GuiMessageLineReadable readable = (GuiMessageLineReadable) (Object) line;
-            FormattedCharSequence updated = UpgradeBracketCodec.replaceVisibleVideoPlaceholderWithFailure(
-                    readable.chatupgrade$content(), failureKind);
+            McFormattedText updated = UpgradeBracketCodec.replaceVisibleVideoPlaceholderWithFailure(
+                    McFormattedText.of(readable.chatupgrade$content()), failureKind);
             if (updated != null) {
-                trim.set(j, new GuiMessage.Line(parent, updated, readable.chatupgrade$endOfEntry()));
+                trim.set(j, new GuiMessage.Line(parent, updated.unwrap(), readable.chatupgrade$endOfEntry()));
             }
         }
     }
@@ -411,13 +413,13 @@ public final class UpgradePhantomHudLayout {
                 continue;
             }
             ImageAttachable attachable = (ImageAttachable) (Object) line;
-            FormattedCharSequence updated = UpgradeBracketCodec.refreshVisiblePlaceholderHover(
-                    ((GuiMessageLineReadable) (Object) line).chatupgrade$content(),
+            McFormattedText updated = UpgradeBracketCodec.refreshVisiblePlaceholderHover(
+                    McFormattedText.of(((GuiMessageLineReadable) (Object) line).chatupgrade$content()),
                     type,
                     url,
                     attachable.chatupgrade$getResourceName());
             if (updated != null) {
-                trim.set(j, new GuiMessage.Line(parent, updated,
+                trim.set(j, new GuiMessage.Line(parent, updated.unwrap(),
                         ((GuiMessageLineReadable) (Object) line).chatupgrade$endOfEntry()));
             }
         }

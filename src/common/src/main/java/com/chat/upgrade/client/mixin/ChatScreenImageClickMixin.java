@@ -4,6 +4,7 @@ import com.chat.upgrade.client.ui.chat.ChatUpgradeChatPipelineGate;
 import com.chat.upgrade.client.ui.chat.ChatUpgradeInlineImageInteraction;
 import com.chat.upgrade.client.ui.chat.interaction.ChatTextSelectionState;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatInteractionRouter;
+import com.chat.upgrade.mc.McStyle;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -30,10 +31,10 @@ public abstract class ChatScreenImageClickMixin {
             @Local(argsOnly = true) MouseButtonEvent event
     ) {
         if (ChatUpgradeChatPipelineGate.shouldUseRichViewportInteractions()) {
-            Style richViewportStyle = RichChatInteractionRouter.styleForScreenClick((int) event.x(), (int) event.y());
+            McStyle richViewportStyle = RichChatInteractionRouter.styleForScreenClick((int) event.x(), (int) event.y());
             if (richViewportStyle != null) {
                 ChatTextSelectionState.clear();
-                return richViewportStyle;
+                return richViewportStyle.unwrap();
             }
             return null;
         }
@@ -44,6 +45,7 @@ public abstract class ChatScreenImageClickMixin {
         if (!ChatUpgradeChatPipelineGate.shouldResolveInlineChatClick()) {
             return null;
         }
-        return ChatUpgradeInlineImageInteraction.styleForScreenClick((int) event.x(), (int) event.y());
+        McStyle inlineStyle = ChatUpgradeInlineImageInteraction.styleForScreenClick((int) event.x(), (int) event.y());
+        return inlineStyle == null ? null : inlineStyle.unwrap();
     }
 }

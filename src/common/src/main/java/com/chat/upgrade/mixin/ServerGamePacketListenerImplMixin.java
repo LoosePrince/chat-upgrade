@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import com.chat.upgrade.mc.McServerPlayer;
 import com.chat.upgrade.server.ServerChatRouteService;
 
 import net.minecraft.network.protocol.game.ServerboundChatPacket;
@@ -19,10 +20,10 @@ public abstract class ServerGamePacketListenerImplMixin {
 
     @Inject(method = "handleChat", at = @At("HEAD"), cancellable = true)
     private void chatupgrade$routeBracketProtocol(ServerboundChatPacket packet, CallbackInfo ci) {
-        if (ServerChatRouteService.routeBracketProtocol(player, packet.message())) {
+        if (ServerChatRouteService.routeBracketProtocol(McServerPlayer.of(player), packet.message())) {
             ci.cancel();
             return;
         }
-        ServerChatRouteService.rememberVanillaChat(player, packet.message());
+        ServerChatRouteService.rememberVanillaChat(McServerPlayer.of(player), packet.message());
     }
 }

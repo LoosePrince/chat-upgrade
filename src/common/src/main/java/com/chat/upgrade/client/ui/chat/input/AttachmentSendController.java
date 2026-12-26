@@ -24,10 +24,10 @@ import com.chat.upgrade.net.StructuredChatSubmission;
 
 import com.chat.upgrade.platform.net.Net;
 
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.network.chat.Component;
+import com.chat.upgrade.mc.McFormatting;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McClientConnection;
+import com.chat.upgrade.mc.McText;
 
 public final class AttachmentSendController {
     public enum SendStartResult {
@@ -54,7 +54,7 @@ public final class AttachmentSendController {
 
     @FunctionalInterface
     public interface ResultSink {
-        void accept(SendFinishResult result, Optional<Component> message);
+        void accept(SendFinishResult result, Optional<McText> message);
     }
 
     private AttachmentSendController() {
@@ -93,7 +93,7 @@ public final class AttachmentSendController {
         if (drafts.stream().anyMatch(draft -> draft.sizeBytes() > ChatUpgradeConfig.get().maxUploadBytes)) {
             for (AttachmentDraft draft : drafts) {
                 if (draft.sizeBytes() > ChatUpgradeConfig.get().maxUploadBytes) {
-                    state.replaceIfCurrent(draft, draft.failed(Component.translatable(
+                    state.replaceIfCurrent(draft, draft.failed(McText.translatable(
                             "chatupgrade.upload.too_large",
                             ChatUpgradeConfig.formatBytesHuman(ChatUpgradeConfig.get().maxUploadBytes),
                             ChatUpgradeConfig.formatBytesHuman(draft.sizeBytes())).getString()));
@@ -179,30 +179,30 @@ public final class AttachmentSendController {
         return payload.toString();
     }
 
-    public static Component uploadHint() {
+    public static McText uploadHint() {
         ChatUpgradeConfig.UploadMode mode = ChatUpgradeConfig.get().uploadMode;
         boolean serverCap = ServerMediaClient.capability().enabled();
         return switch (mode) {
-            case THIRD_PARTY -> Component.translatable("chatupgrade.upload.hint.third_party");
-            case SERVER -> Component.translatable("chatupgrade.upload.hint.server");
+            case THIRD_PARTY -> McText.translatable("chatupgrade.upload.hint.third_party");
+            case SERVER -> McText.translatable("chatupgrade.upload.hint.server");
             case AUTO -> serverCap
-                    ? Component.translatable("chatupgrade.upload.hint.server")
-                    : Component.translatable("chatupgrade.upload.hint.third_party");
+                    ? McText.translatable("chatupgrade.upload.hint.server")
+                    : McText.translatable("chatupgrade.upload.hint.third_party");
         };
     }
 
-    public static Component uploadFailedMessage() {
+    public static McText uploadFailedMessage() {
         ChatUpgradeConfig.UploadMode mode = ChatUpgradeConfig.get().uploadMode;
         boolean serverAttempted = switch (mode) {
             case SERVER -> true;
             case AUTO -> ServerMediaClient.capability().enabled();
             case THIRD_PARTY -> false;
         };
-        Component action = Component.translatable("chatupgrade.upload.action.upload");
+        McText action = McText.translatable("chatupgrade.upload.action.upload");
         if (serverAttempted) {
-            return Component.translatable("chatupgrade.upload.failed.server", action).withStyle(ChatFormatting.RED);
+            return McText.translatable("chatupgrade.upload.failed.server", action).withStyle(McFormatting.RED);
         }
-        return Component.translatable("chatupgrade.upload.failed.third_party", action).withStyle(ChatFormatting.RED);
+        return McText.translatable("chatupgrade.upload.failed.third_party", action).withStyle(McFormatting.RED);
     }
 
     private static void finishUploads(
@@ -250,9 +250,9 @@ public final class AttachmentSendController {
                 AttachmentDraft current = uploadingDrafts.get(i);
                 state.replaceIfCurrent(current, current.uploaded(urls.get(i)));
             }
-            Component failure = sendResult == SendFinishResult.UNSUPPORTED
-                    ? Component.translatable("chatupgrade.input.error.structured_required").withStyle(ChatFormatting.RED)
-                    : Component.translatable("chatupgrade.error.not_connected").withStyle(ChatFormatting.RED);
+            McText failure = sendResult == SendFinishResult.UNSUPPORTED
+                    ? McText.translatable("chatupgrade.input.error.structured_required").withStyle(McFormatting.RED)
+                    : McText.translatable("chatupgrade.error.not_connected").withStyle(McFormatting.RED);
             state.endUploadBatch();
             resultSink.accept(sendResult, Optional.of(failure));
             return;
@@ -459,7 +459,7 @@ public final class AttachmentSendController {
     }
 
     private static boolean sendChat(String message) {
-        ClientPacketListener connection = connection();
+        McClientConnection connection = connection();
         if (connection == null) {
             return false;
         }
@@ -471,16 +471,16 @@ public final class AttachmentSendController {
         return connection() != null;
     }
 
-    private static ClientPacketListener connection() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc == null || mc.player == null) {
+    private static McClientConnection connection() {
+        McClient mc = McClient.getInstance();
+        if (mc == null || mc.player() == null) {
             return null;
         }
-        return mc.player.connection;
+        return mc.connection();
     }
 
     private static void runOnClient(Runnable action) {
-        Minecraft mc = Minecraft.getInstance();
+        McClient mc = McClient.getInstance();
         if (mc == null) {
             return;
         }

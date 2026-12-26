@@ -1,6 +1,6 @@
 package com.chat.upgrade.client.media.image;
 import com.chat.upgrade.ChatUpgrade;
-import com.mojang.blaze3d.platform.NativeImage;
+import com.chat.upgrade.mc.McImage;
 import org.apache.commons.imaging.Imaging;
 
 import javax.imageio.ImageIO;
@@ -16,18 +16,18 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * Decodes image bytes for chat preview: tries {@link NativeImage} (fast path for PNG), then {@link ImageIO}
+ * Decodes image bytes for chat preview: tries {@link McImage} (fast path for PNG), then {@link ImageIO}
  * (JPEG, GIF first frame, BMP, TIFF, WebP when SPI is present). Animated WebP / APNG are handled by
  * {@link WebpAnimatedDecoder} / {@link ApngAnimatedDecoder} before this path.
  */
 public final class RasterImageDecoder {
     private RasterImageDecoder() {}
 
-    public static NativeImage decode(InputStream rawStream) throws IOException {
+    public static McImage decode(InputStream rawStream) throws IOException {
         return decode(rawStream.readAllBytes());
     }
 
-    public static NativeImage decode(byte[] bytes) throws IOException {
+    public static McImage decode(byte[] bytes) throws IOException {
         boolean isJpeg = looksLikeJpeg(bytes);
         if (isJpeg) {
             ChatUpgrade.LOGGER.info("ChatUpgrade: JPEG detected, using Commons Imaging path");
@@ -36,17 +36,17 @@ public final class RasterImageDecoder {
                 return fromBufferedImage(jpeg);
             } catch (IOException commonsFailure) {
                 // Commons Imaging does not support all progressive/non-baseline JPEGs.
-                // Fall back to the normal decode chain (NativeImage/ImageIO readers).
+                // Fall back to the normal decode chain (McImage/ImageIO readers).
                 ChatUpgrade.LOGGER.warn(
                         "ChatUpgrade: Commons JPEG path failed, fallback to ImageIO chain: {}",
                         commonsFailure.getMessage());
             }
         }
         try {
-            return NativeImage.read(bytes);
+            return McImage.read(bytes);
         } catch (Throwable t) {
             ChatUpgrade.LOGGER.debug(
-                    "ChatUpgrade: NativeImage.read failed, trying ImageIO: type={} msg={}",
+                    "ChatUpgrade: McImage.read failed, trying ImageIO: type={} msg={}",
                     t.getClass().getName(),
                     t.getMessage());
         }
@@ -142,9 +142,9 @@ public final class RasterImageDecoder {
     }
 
     /**
-     * Converts an AWT {@link BufferedImage} to RGBA {@link NativeImage} (used for GIF frames and ImageIO paths).
+     * Converts an AWT {@link BufferedImage} to RGBA {@link McImage} (used for GIF frames and ImageIO paths).
      */
-    public static NativeImage fromBufferedImage(BufferedImage src) {
+    public static McImage fromBufferedImage(BufferedImage src) {
         int w = src.getWidth();
         int h = src.getHeight();
         BufferedImage argb = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
@@ -154,7 +154,7 @@ public final class RasterImageDecoder {
         } finally {
             g.dispose();
         }
-        NativeImage ni = new NativeImage(NativeImage.Format.RGBA, w, h, false);
+        McImage ni = McImage.createRgba(w, h);
         for (int y = 0; y < h; y++) {
             for (int x = 0; x < w; x++) {
                 int argbPixel = argb.getRGB(x, y);

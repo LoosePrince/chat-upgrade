@@ -1,44 +1,43 @@
-package com.chat.upgrade.client.ui.render;
+package com.chat.upgrade.mc;
 
 import java.util.function.Supplier;
 
-import com.mojang.blaze3d.platform.NativeImage;
-
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
 
-/**
- * Version bridge for registering dynamic textures. Minecraft 26.4 replaced
- * {@code DynamicTexture} with {@code TextureResources} + {@code TextureProvider}.
- */
-public final class ClientTextures {
-    private ClientTextures() {
+public final class McTextures {
+    private McTextures() {
     }
 
-    public static void register(Identifier id, Supplier<String> label, NativeImage image) {
+    public static void register(McResourceId id, Supplier<String> label, McImage image) {
+        registerPrebuilt(id, label, image);
+    }
+
+    public static McTexture registerPrebuilt(McResourceId id, Supplier<String> label, McImage image) {
         Minecraft minecraft = Minecraft.getInstance();
         //? if >=26.4 {
         net.minecraft.client.renderer.texture.TextureResources resources =
-                net.minecraft.client.renderer.texture.TextureResources.from2dImage(label, image);
-        minecraft.getTextureManager().registerProvider(id, new PrebuiltTextureProvider(resources));
+                net.minecraft.client.renderer.texture.TextureResources.from2dImage(label, image.unwrap());
+        minecraft.getTextureManager().registerProvider(id.unwrap(), new PrebuiltTextureProvider(resources));
+        return new McTexture(resources, image);
         //? } else {
-         /* net.minecraft.client.renderer.texture.DynamicTexture texture = */
-                /* new net.minecraft.client.renderer.texture.DynamicTexture(label, image); */
-        /* minecraft.getTextureManager().register(id, texture); */
+        /* net.minecraft.client.renderer.texture.DynamicTexture texture = */
+                /* new net.minecraft.client.renderer.texture.DynamicTexture(label, image.unwrap()); */
+        /* minecraft.getTextureManager().register(id.unwrap(), texture); */
+        /* return new McTexture(texture, image); */
         //? }
     }
 
-    //? if >=26.4 {
-    public static net.minecraft.client.renderer.texture.TextureResources registerPrebuilt(
-            Identifier id,
-            Supplier<String> label,
-            NativeImage image) {
-        net.minecraft.client.renderer.texture.TextureResources resources =
-                net.minecraft.client.renderer.texture.TextureResources.from2dImage(label, image);
-        Minecraft.getInstance().getTextureManager().registerProvider(id, new PrebuiltTextureProvider(resources));
-        return resources;
+    public static void release(McResourceId id) {
+        if (id == null) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft != null) {
+            minecraft.getTextureManager().release(id.unwrap());
+        }
     }
 
+    //? if >=26.4 {
     private static final class PrebuiltTextureProvider implements
             net.minecraft.client.renderer.texture.TextureProvider<
                     net.minecraft.client.renderer.texture.TextureContents,
@@ -52,7 +51,7 @@ public final class ClientTextures {
         @Override
         public net.minecraft.client.renderer.texture.TextureContents prepareState(
                 net.minecraft.server.packs.resources.ResourceManager resourceManager,
-                Identifier id) {
+                net.minecraft.resources.Identifier id) {
             return net.minecraft.client.renderer.texture.TextureContents.createMissing();
         }
 
@@ -64,13 +63,13 @@ public final class ClientTextures {
         @Override
         public net.minecraft.client.renderer.texture.TextureResources createTexture(
                 net.minecraft.client.renderer.texture.TextureContents contents,
-                Identifier id) {
+                net.minecraft.resources.Identifier id) {
             return resources;
         }
 
         @Override
         public void dumpContents(
-                Identifier id,
+                net.minecraft.resources.Identifier id,
                 java.nio.file.Path path,
                 net.minecraft.client.renderer.texture.TextureResources resources) {
             resources.dumpContents(id, path);

@@ -4,13 +4,11 @@ import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
 
-import com.chat.upgrade.client.MinecraftGuiBridge;
 import com.chat.upgrade.client.media.model.RichAttachment;
 import com.chat.upgrade.client.ui.chat.InlineEmojiSlot;
-
-import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MessageSignature;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McMessageSignature;
+import com.chat.upgrade.mc.McText;
 
 public final class RichChatIngress {
     private RichChatIngress() {
@@ -19,7 +17,7 @@ public final class RichChatIngress {
     public static RichChatMessage record(
             String messageId,
             String senderName,
-            Component component,
+            McText component,
             String fallbackText,
             List<RichAttachment> attachments,
             RichChatMessageSource source) {
@@ -41,7 +39,7 @@ public final class RichChatIngress {
     public static RichChatMessage record(
             String messageId,
             String senderName,
-            Component component,
+            McText component,
             String fallbackText,
             List<RichAttachment> attachments,
             List<InlineEmojiSlot> inlineEmojiSlots,
@@ -65,14 +63,14 @@ public final class RichChatIngress {
             String messageId,
             String senderName,
             int addedTime,
-            Component component,
-            Component originalComponent,
+            McText component,
+            McText originalComponent,
             String plainText,
             String fallbackText,
             List<RichAttachment> attachments,
             List<InlineEmojiSlot> inlineEmojiSlots,
             RichChatMessageSource source,
-            @Nullable MessageSignature signature,
+            @Nullable McMessageSignature signature,
             RichChatMessageStatus status) {
         ChatMessageKind classified = ChatMessageClassifier.classify(component, null, source);
         ChatAuthor author = ChatIdentityResolver.resolve(
@@ -108,7 +106,7 @@ public final class RichChatIngress {
     public static RichChatMessage recordLegacy(
             String messageId,
             ChatMessageKind kind,
-            Component component,
+            McText component,
             String fallbackText,
             List<RichAttachment> attachments,
             List<InlineEmojiSlot> inlineEmojiSlots,
@@ -128,7 +126,7 @@ public final class RichChatIngress {
             String messageId,
             String senderName,
             ChatMessageKind kind,
-            Component component,
+            McText component,
             String fallbackText,
             List<RichAttachment> attachments,
             List<InlineEmojiSlot> inlineEmojiSlots,
@@ -149,7 +147,7 @@ public final class RichChatIngress {
             String messageId,
             String senderName,
             ChatMessageKind kind,
-            Component component,
+            McText component,
             String fallbackText,
             List<RichAttachment> attachments,
             List<InlineEmojiSlot> inlineEmojiSlots,
@@ -197,7 +195,7 @@ public final class RichChatIngress {
             ChatMessageKind kind,
             long serverTimestampMs,
             @Nullable ChatReplySummary replyTo,
-            Component component,
+            McText component,
             String plainText,
             String fallbackText,
             List<RichAttachment> attachments,
@@ -224,10 +222,10 @@ public final class RichChatIngress {
             ChatAuthor author,
             ChatMessageKind kind,
             @Nullable java.util.UUID privatePeerId,
-            @Nullable Component privateBodyComponent,
+            @Nullable McText privateBodyComponent,
             long serverTimestampMs,
             @Nullable ChatReplySummary replyTo,
-            Component component,
+            McText component,
             String plainText,
             String fallbackText,
             List<RichAttachment> attachments,
@@ -264,8 +262,8 @@ public final class RichChatIngress {
     }
 
     public static RichChatMessage recordVanilla(
-            Component component,
-            @Nullable MessageSignature signature,
+            McText component,
+            @Nullable McMessageSignature signature,
             int addedTime) {
         return record(
                 "",
@@ -291,7 +289,7 @@ public final class RichChatIngress {
     }
 
     private static int currentGuiTicks() {
-        Minecraft minecraft = Minecraft.getInstance();
-        return MinecraftGuiBridge.guiTicks(minecraft);
+        McClient client = McClient.getInstance();
+        return client == null ? 0 : client.guiTicks();
     }
 }

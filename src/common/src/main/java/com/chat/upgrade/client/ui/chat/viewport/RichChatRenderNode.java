@@ -7,16 +7,16 @@ import org.jetbrains.annotations.Nullable;
 import com.chat.upgrade.client.media.model.RichAttachment;
 import com.chat.upgrade.client.ui.chat.InlineEmojiSlot;
 
-import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
+import com.chat.upgrade.mc.McText;
+import com.chat.upgrade.mc.McFormattedText;
 
 public record RichChatRenderNode(
         RichChatRenderNodeKind kind,
         String messageId,
         RichChatBounds bounds,
         int order,
-        @Nullable FormattedCharSequence text,
-        @Nullable Component component,
+        @Nullable McFormattedText text,
+        @Nullable McText component,
         @Nullable RichAttachment attachment,
         List<InlineEmojiSlot> inlineEmojiSlots) {
     public RichChatRenderNode {
@@ -36,8 +36,8 @@ public record RichChatRenderNode(
             String messageId,
             RichChatBounds bounds,
             int order,
-            FormattedCharSequence text,
-            Component component) {
+            McFormattedText text,
+            McText component) {
         return new RichChatRenderNode(
                 RichChatRenderNodeKind.DELETED,
                 messageId,
@@ -53,8 +53,8 @@ public record RichChatRenderNode(
             String messageId,
             RichChatBounds bounds,
             int order,
-            FormattedCharSequence text,
-            Component component) {
+            McFormattedText text,
+            McText component) {
         return new RichChatRenderNode(
                 RichChatRenderNodeKind.REPLY,
                 messageId,
@@ -70,8 +70,8 @@ public record RichChatRenderNode(
             String messageId,
             RichChatBounds bounds,
             int order,
-            FormattedCharSequence text,
-            Component component) {
+            McFormattedText text,
+            McText component) {
         return text(messageId, bounds, order, text, component, List.of());
     }
 
@@ -79,8 +79,8 @@ public record RichChatRenderNode(
             String messageId,
             RichChatBounds bounds,
             int order,
-            FormattedCharSequence text,
-            Component component,
+            McFormattedText text,
+            McText component,
             List<InlineEmojiSlot> inlineEmojiSlots) {
         return new RichChatRenderNode(
                 RichChatRenderNodeKind.TEXT,
@@ -97,8 +97,8 @@ public record RichChatRenderNode(
             String messageId,
             RichChatBounds bounds,
             int order,
-            FormattedCharSequence text,
-            Component component) {
+            McFormattedText text,
+            McText component) {
         return system(messageId, bounds, order, text, component, List.of());
     }
 
@@ -106,8 +106,8 @@ public record RichChatRenderNode(
             String messageId,
             RichChatBounds bounds,
             int order,
-            FormattedCharSequence text,
-            Component component,
+            McFormattedText text,
+            McText component,
             List<InlineEmojiSlot> inlineEmojiSlots) {
         return new RichChatRenderNode(
                 RichChatRenderNodeKind.SYSTEM,

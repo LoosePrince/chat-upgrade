@@ -6,7 +6,7 @@ import java.util.Collections;
 import java.util.Deque;
 import java.util.List;
 
-import net.minecraft.util.FormattedCharSequence;
+import com.chat.upgrade.mc.McFormattedText;
 
 public final class InlineEmojiCoordinator {
     private static final ThreadLocal<ArrayDeque<InlineEmojiSlot>> PENDING_SLOTS = ThreadLocal
@@ -25,12 +25,12 @@ public final class InlineEmojiCoordinator {
         PENDING_SLOTS.get().clear();
     }
 
-    public static List<InlineEmojiSlot> consumeForLine(FormattedCharSequence lineContent) {
+    public static List<InlineEmojiSlot> consumeForLine(McFormattedText lineContent) {
         return consumeForLine(lineContent, PENDING_SLOTS.get());
     }
 
     public static List<InlineEmojiSlot> consumeForLine(
-            FormattedCharSequence lineContent,
+            McFormattedText lineContent,
             Deque<InlineEmojiSlot> queue) {
         List<Integer> placeholderIndexes = findPlaceholderIndexes(lineContent);
         if (placeholderIndexes.isEmpty() || queue == null || queue.isEmpty()) {
@@ -47,7 +47,7 @@ public final class InlineEmojiCoordinator {
         return out.isEmpty() ? List.of() : Collections.unmodifiableList(out);
     }
 
-    private static List<Integer> findPlaceholderIndexes(FormattedCharSequence seq) {
+    private static List<Integer> findPlaceholderIndexes(McFormattedText seq) {
         List<Integer> out = new ArrayList<>();
         final int[] logicalIndex = new int[] { 0 };
         seq.accept((index, style, codePoint) -> {
@@ -59,5 +59,4 @@ public final class InlineEmojiCoordinator {
         });
         return out;
     }
-
 }

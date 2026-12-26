@@ -1,6 +1,6 @@
 package com.chat.upgrade.client.ui.screen;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.chat.upgrade.mc.McInput;
 import org.jetbrains.annotations.Nullable;
 
 import com.chat.upgrade.client.ChatUpgradeFormatters;
@@ -15,16 +15,18 @@ import com.chat.upgrade.client.ui.chat.viewport.RichChatBounds;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatMediaLayout;
 import com.chat.upgrade.client.ui.render.UiTextureAtlas;
 
-import net.minecraft.client.Minecraft;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import com.chat.upgrade.client.ui.render.GuiPipelines;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.Util;
+import com.chat.upgrade.mc.McPipelines;
+import com.chat.upgrade.mc.McI18n;
+import com.chat.upgrade.mc.McText;
+import com.chat.upgrade.mc.McResourceId;
+import com.chat.upgrade.mc.McColor;
+import com.chat.upgrade.mc.McUtil;
 
 public final class VideoPreviewScreen extends Screen {
 
@@ -33,22 +35,22 @@ public final class VideoPreviewScreen extends Screen {
     private final @Nullable Screen parent;
 
     public VideoPreviewScreen(String url, @Nullable String nameHint) {
-        super(Component.translatable("chatupgrade.screen.video_preview.title"));
+        super(McText.translatable("chatupgrade.screen.video_preview.title").unwrap());
         this.url = url;
         this.nameHint = nameHint;
-        this.parent = MinecraftGuiBridge.currentScreen(Minecraft.getInstance());
+        this.parent = MinecraftGuiBridge.currentScreen(McClient.getInstance());
         UiMotion.begin(UiMotion.VIDEO_PREVIEW);
     }
 
     //? if >=26.4 {
     @Override
     public void extractBackground(GuiGraphicsExtractor guiGraphics) {
-        guiGraphics.fill(0, 0, width, height, ChatAppearanceRuntime.current().media().scrim());
+        McGraphics.of(guiGraphics).fill(0, 0, width, height, ChatAppearanceRuntime.current().media().scrim());
     }
     //? } else {
      /* @Override */
     /* public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) { */
-        /* guiGraphics.fill(0, 0, width, height, ChatAppearanceRuntime.current().media().scrim()); */
+        /* McGraphics.of(guiGraphics).fill(0, 0, width, height, ChatAppearanceRuntime.current().media().scrim()); */
     /* } */
     //? }
 
@@ -56,38 +58,38 @@ public final class VideoPreviewScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.extractRenderState(guiGraphics);
-        chatupgrade$extractRenderState(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY(), guiGraphics.partialTicks());
+        chatupgrade$extractRenderState(McGraphics.of(guiGraphics), guiGraphics.mouseX(), guiGraphics.mouseY(), guiGraphics.partialTicks());
     }
     //? } else {
      /* @Override */
     /* public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) { */
         /* super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick); */
-        /* chatupgrade$extractRenderState(guiGraphics, mouseX, mouseY, partialTick); */
+        /* chatupgrade$extractRenderState(McGraphics.of(guiGraphics), mouseX, mouseY, partialTick); */
     /* } */
     //? }
 
-    private void chatupgrade$extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    private void chatupgrade$extractRenderState(McGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         VideoEntry entry = VideoLoader.getOrLoad(url);
         ChatAppearanceSnapshot appearance = ChatAppearanceRuntime.current();
         ChatAppearanceSnapshot.Media tokens = appearance.media();
         int cornerRadius = Math.max(2, appearance.cornerRadius());
         MediaPreviewLayout.Frame frame = MediaPreviewLayout.frame(width, height);
         String name = RichChatMediaLayout.displayName(nameHint, url);
-        String metadata = I18n.get(
+        String metadata = McI18n.get(
                 "chatupgrade.screen.preview.metadata",
                 ChatUpgradeFormatters.formatBytes(entry.getFetchedByteLength()),
                 url);
         var motionPose = guiGraphics.pose();
         motionPose.pushMatrix();
         motionPose.translate(0, UiMotion.enterFromBottom(UiMotion.VIDEO_PREVIEW, 16));
-        MediaPreviewChrome.paintFrame(guiGraphics, font, frame, name, metadata, tokens, cornerRadius);
+        MediaPreviewChrome.paintFrame(guiGraphics, mcFont(), frame, name, metadata, tokens, cornerRadius);
 
         if (entry.getState() == VideoEntry.State.LOADING) {
             MediaPreviewChrome.paintCenteredState(
                     guiGraphics,
-                    font,
+                    mcFont(),
                     frame.media(),
-                    I18n.get("chatupgrade.screen.video_preview.loading"),
+                    McI18n.get("chatupgrade.screen.video_preview.loading"),
                     tokens.muted());
             renderControls(guiGraphics, frame, tokens, cornerRadius, entry);
             motionPose.popMatrix();
@@ -96,23 +98,23 @@ public final class VideoPreviewScreen extends Screen {
         if (entry.getState() == VideoEntry.State.FAILED) {
             MediaPreviewChrome.paintCenteredState(
                     guiGraphics,
-                    font,
+                    mcFont(),
                     frame.media(),
-                    I18n.get("chatupgrade.screen.video_preview.failed"),
+                    McI18n.get("chatupgrade.screen.video_preview.failed"),
                     tokens.failureText());
             renderControls(guiGraphics, frame, tokens, cornerRadius, entry);
             motionPose.popMatrix();
             return;
         }
 
-        @Nullable Identifier textureId = VideoPlayerService.textureIdAtMillis(url, Util.getMillis());
+        @Nullable McResourceId textureId = VideoPlayerService.textureIdAtMillis(url, McUtil.millis());
         if (textureId != null) {
             RichChatBounds videoBounds = MediaPreviewLayout.fitMedia(
                     frame.media(),
                     entry.getRawWidth(),
                     entry.getRawHeight());
             guiGraphics.blit(
-                    GuiPipelines.TEXTURED,
+                    McPipelines.TEXTURED,
                     textureId,
                     videoBounds.left(),
                     videoBounds.top(),
@@ -124,13 +126,13 @@ public final class VideoPreviewScreen extends Screen {
                     entry.getRawHeight() > 0 ? entry.getRawHeight() : videoBounds.height(),
                     entry.getRawWidth() > 0 ? entry.getRawWidth() : videoBounds.width(),
                     entry.getRawHeight() > 0 ? entry.getRawHeight() : videoBounds.height(),
-                    ARGB.white(1.0f));
+                    McColor.white(1.0f));
         } else {
             MediaPreviewChrome.paintCenteredState(
                     guiGraphics,
-                    font,
+                    mcFont(),
                     frame.media(),
-                    I18n.get("chatupgrade.screen.video_preview.no_frame"),
+                    McI18n.get("chatupgrade.screen.video_preview.no_frame"),
                     tokens.failureText());
         }
 
@@ -140,7 +142,7 @@ public final class VideoPreviewScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
+        if (event.button() != McInput.MOUSE_BUTTON_LEFT) {
             return super.mouseClicked(event, doubleClick);
         }
         VideoEntry entry = VideoLoader.getOrLoad(url);
@@ -173,7 +175,7 @@ public final class VideoPreviewScreen extends Screen {
     @Override
     public void onClose() {
         UiMotion.end(UiMotion.VIDEO_PREVIEW);
-        MinecraftGuiBridge.setScreen(Minecraft.getInstance(), parent);
+        MinecraftGuiBridge.setScreen(McClient.getInstance(), parent);
     }
 
     @Override
@@ -182,7 +184,7 @@ public final class VideoPreviewScreen extends Screen {
     }
 
     public static void open(String url, @Nullable String nameHint) {
-        Minecraft mc = Minecraft.getInstance();
+        McClient mc = McClient.getInstance();
         if (mc == null) {
             return;
         }
@@ -191,7 +193,7 @@ public final class VideoPreviewScreen extends Screen {
     }
 
     private void renderControls(
-            GuiGraphicsExtractor guiGraphics,
+            McGraphics guiGraphics,
             MediaPreviewLayout.Frame frame,
             ChatAppearanceSnapshot.Media tokens,
             int cornerRadius,
@@ -200,7 +202,7 @@ public final class VideoPreviewScreen extends Screen {
         long durationMs = durationMs(entry);
         MediaPreviewLayout.VideoControls controls = MediaPreviewLayout.videoControls(
                 frame,
-                font,
+                mcFont(),
                 positionMs,
                 durationMs);
         MediaPreviewChrome.paintIconButton(
@@ -210,14 +212,14 @@ public final class VideoPreviewScreen extends Screen {
                 tokens,
                 cornerRadius);
         guiGraphics.text(
-                font,
+                mcFont(),
                 ChatUpgradeFormatters.formatMs(positionMs),
                 controls.leftTime().left(),
                 controls.leftTime().top(),
                 tokens.muted(),
                 false);
         guiGraphics.text(
-                font,
+                mcFont(),
                 ChatUpgradeFormatters.formatMs(durationMs),
                 controls.rightTime().left(),
                 controls.rightTime().top(),
@@ -229,7 +231,7 @@ public final class VideoPreviewScreen extends Screen {
     private MediaPreviewLayout.VideoControls controls(MediaPreviewLayout.Frame frame, VideoEntry entry) {
         return MediaPreviewLayout.videoControls(
                 frame,
-                font,
+                mcFont(),
                 Math.max(0L, VideoPlayerService.positionMs(url)),
                 durationMs(entry));
     }
@@ -248,5 +250,9 @@ public final class VideoPreviewScreen extends Screen {
                 && x < bounds.right()
                 && y >= bounds.top()
                 && y < bounds.bottom();
+    }
+
+    private McFont mcFont() {
+        return McFont.of(font);
     }
 }

@@ -51,10 +51,9 @@ import com.chat.upgrade.net.StructuredReplySummary;
 import com.chat.upgrade.platform.net.Net;
 import com.chat.upgrade.platform.net.NetworkRegistrar;
 
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.ChatComponent;
-import net.minecraft.network.chat.Component;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McFormatting;
+import com.chat.upgrade.mc.McText;
 
 public final class ServerMediaNetworking {
     private static final int MAX_CONCURRENT_INCOMING_MEDIA = 4;
@@ -106,7 +105,7 @@ public final class ServerMediaNetworking {
         clearHistoryRecovery();
         String sessionKey = historySessionKey;
         if (sessionKey.isBlank()) {
-            sessionKey = ChatHistorySession.resolve(Minecraft.getInstance());
+            sessionKey = ChatHistorySession.resolve(McClient.getInstance());
         }
         ChatHistoryStore.clear(sessionKey);
         historyAfterTimestampMs = System.currentTimeMillis();
@@ -131,9 +130,10 @@ public final class ServerMediaNetworking {
                 boolean uploadReady = payload.enabled() && payload.maxSingleBytes() > 0 && payload.maxChunkBytes() > 0;
                 if (uploadReady && !capabilityAnnounced) {
                     capabilityAnnounced = true;
-                    if (Minecraft.getInstance().player != null) {
-                        Minecraft.getInstance().player.sendSystemMessage(
-                                Component.translatable("chatupgrade.server_media.upload_ready").withStyle(ChatFormatting.GREEN));
+                    McClient minecraft = McClient.getInstance();
+                    if (minecraft != null && minecraft.player() != null) {
+                        minecraft.player().sendSystemMessage(
+                                McText.translatable("chatupgrade.server_media.upload_ready").withStyle(McFormatting.GREEN));
                     }
                 }
             });
@@ -324,7 +324,7 @@ public final class ServerMediaNetworking {
                 .map(RichAttachment::fromStructured)
                 .filter(RichAttachment::hasRenderableUrl)
                 .toList();
-        InlineEmojiCodec.DecodedEmoji emojiDecoded = InlineEmojiCodec.decodeIncoming(Component.literal(envelope.plainText()));
+        InlineEmojiCodec.DecodedEmoji emojiDecoded = InlineEmojiCodec.decodeIncoming(McText.literal(envelope.plainText()));
         RichChatMessage restored = new RichChatMessage(
                 envelope.messageId(),
                 toClientAuthor(envelope.author()),
@@ -355,13 +355,13 @@ public final class ServerMediaNetworking {
         int recovered = historyRecoveredCount;
         clearHistoryRecovery();
         if (recovered > 0) {
-            displayHistoryMarker(Component.translatable("chatupgrade.history.server_restored", recovered));
+            displayHistoryMarker(McText.translatable("chatupgrade.history.server_restored", recovered));
         }
     }
 
     private static void restoreClientHistory() {
         clearHistoryRecovery();
-        historySessionKey = ChatHistorySession.resolve(Minecraft.getInstance());
+        historySessionKey = ChatHistorySession.resolve(McClient.getInstance());
         if (Boolean.FALSE.equals(ChatUpgradeConfig.get().chatHistoryEnabled)) {
             return;
         }
@@ -377,7 +377,7 @@ public final class ServerMediaNetworking {
         if (!restored.isEmpty() && historyAfterTimestampMs > 0L) {
             String leftAt = HISTORY_TIME_FORMAT.format(Instant.ofEpochMilli(historyAfterTimestampMs)
                     .atZone(ZoneId.systemDefault()));
-            displayHistoryMarker(Component.translatable("chatupgrade.history.left_at", leftAt));
+            displayHistoryMarker(McText.translatable("chatupgrade.history.left_at", leftAt));
         }
         if (Net.canSendToServer(ServerMediaPayloads.C2SRequestChatHistory.TYPE)) {
             historyRecoveryPending = true;
@@ -398,7 +398,7 @@ public final class ServerMediaNetworking {
                 ChatUpgradeConfig.get().chatHistoryMaxMessages);
     }
 
-    private static void displayHistoryMarker(Component text) {
+    private static void displayHistoryMarker(McText text) {
         RichChatMessage marker = new RichChatMessage(
                 "",
                 ChatAuthor.system(),
@@ -481,7 +481,7 @@ public final class ServerMediaNetworking {
                 .map(RichAttachment::fromStructured)
                 .filter(RichAttachment::hasRenderableUrl)
                 .toList();
-        Component component = Component.literal(envelope.plainText());
+        McText component = McText.literal(envelope.plainText());
         InlineEmojiCodec.DecodedEmoji emojiDecoded = InlineEmojiCodec.decodeIncoming(component);
         RichChatMessage stored = RichChatIngress.recordStructured(
                 envelope.messageId(),
@@ -507,14 +507,14 @@ public final class ServerMediaNetworking {
             }
         } catch (IllegalArgumentException ignored) {
         }
-        Minecraft minecraft = Minecraft.getInstance();
+        McClient minecraft = McClient.getInstance();
         boolean localPlayer = playerId != null
                 && minecraft != null
-                && minecraft.player != null
-                && playerId.equals(minecraft.player.getUUID());
+                && minecraft.player() != null
+                && playerId.equals(minecraft.player().uuid());
         return new ChatAuthor(
                 playerId,
-                Component.literal(safeAuthor.displayName()),
+                McText.literal(safeAuthor.displayName()),
                 safeAuthor.displayName(),
                 new ChatTeamSnapshot(
                         safeAuthor.teamName(),
@@ -556,7 +556,7 @@ public final class ServerMediaNetworking {
         String visibleSender = senderName == null || senderName.isBlank() ? "?" : senderName;
         String body = plainText == null ? "" : plainText;
         InlineEmojiCodec.DecodedEmoji emojiDecoded = InlineEmojiCodec.decodeIncoming(
-                Component.literal("<" + visibleSender + "> " + body));
+                McText.literal("<" + visibleSender + "> " + body));
         return RichChatIngress.recordLegacy(
                 messageId,
                 senderName,
@@ -572,9 +572,8 @@ public final class ServerMediaNetworking {
         message.attachments().stream()
                 .filter(RichAttachment::hasRenderableUrl)
                 .forEach(ServerMediaNetworking::preloadStructuredAttachmentMedia);
-        Minecraft minecraft = Minecraft.getInstance();
-        ChatComponent chat = MinecraftGuiBridge.chat(minecraft);
-        if (chat == null) {
+        McClient minecraft = McClient.getInstance();
+        if (MinecraftGuiBridge.chat(minecraft) == null) {
             return;
         }
         RichChatProjection projection = RichChatProjectionService.project(message);
@@ -583,7 +582,7 @@ public final class ServerMediaNetworking {
         if (projection.hasMediaBlock()) {
             UpgradePhantomCoordinator.setPendingDecoded(projection.mediaAttachment());
         }
-        chat.addServerSystemMessage(projection.textProjection());
+        MinecraftGuiBridge.addServerSystemMessage(minecraft, projection.textProjection());
     }
 
     private static void preloadStructuredAttachmentMedia(RichAttachment attachment) {

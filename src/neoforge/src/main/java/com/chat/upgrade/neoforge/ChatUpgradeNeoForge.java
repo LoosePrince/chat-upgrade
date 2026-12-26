@@ -5,6 +5,8 @@ import com.chat.upgrade.net.ServerMediaPayloads;
 import com.chat.upgrade.platform.Platform;
 import com.chat.upgrade.platform.net.Net;
 import com.chat.upgrade.server.ServerMediaServerNetworking;
+import com.chat.upgrade.mc.McServer;
+import com.chat.upgrade.mc.McServerPlayer;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.api.distmarker.Dist;
@@ -33,15 +35,15 @@ public final class ChatUpgradeNeoForge {
         });
 
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class,
-                event -> ServerMediaServerNetworking.onServerTick(event.getServer()));
+                event -> ServerMediaServerNetworking.onServerTick(McServer.of(event.getServer())));
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, event -> {
             if (event.getEntity() instanceof ServerPlayer player) {
-                ServerMediaServerNetworking.onPlayerJoin(player);
+                ServerMediaServerNetworking.onPlayerJoin(McServerPlayer.of(player));
             }
         });
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, event -> {
             if (event.getEntity() instanceof ServerPlayer player) {
-                ServerMediaServerNetworking.onPlayerDisconnect(player);
+                ServerMediaServerNetworking.onPlayerDisconnect(McServerPlayer.of(player));
             }
         });
 

@@ -10,9 +10,9 @@ import com.chat.upgrade.client.ui.chat.surface.ChatAppearanceSnapshot;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatBounds;
 import com.chat.upgrade.client.ui.render.UiPrimitives;
 
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.network.chat.Component;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
+import com.chat.upgrade.mc.McText;
 
 public final class ChatComposerRenderer {
     private static final int CHIP_HEIGHT = 16;
@@ -28,12 +28,12 @@ public final class ChatComposerRenderer {
     }
 
     public static void paintInputPlaceholder(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             ChatAppearanceSnapshot appearance,
             RichChatBounds inputBounds,
             String currentValue,
-            Component placeholder) {
+            McText placeholder) {
         if (graphics == null || font == null || appearance == null || inputBounds == null
                 || currentValue == null || !currentValue.isEmpty() || placeholder == null) {
             return;
@@ -54,8 +54,8 @@ public final class ChatComposerRenderer {
     }
 
     public static void paintReplyPreview(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             ChatAppearanceSnapshot appearance,
             RichChatBounds composerBounds,
             ChatReplySummary target) {
@@ -71,7 +71,7 @@ public final class ChatComposerRenderer {
                 1,
                 tokens.replyBackground(),
                 tokens.replyBorder());
-        String label = Component.translatable(
+        String label = McText.translatable(
                 "chatupgrade.reply.composer_preview",
                 target.author().visibleName(),
                 target.excerpt()).getString();
@@ -84,7 +84,7 @@ public final class ChatComposerRenderer {
     }
 
     public static boolean isReplyCancelClick(
-            Font font,
+            McFont font,
             RichChatBounds composerBounds,
             double mouseX,
             double mouseY) {
@@ -102,8 +102,8 @@ public final class ChatComposerRenderer {
     }
 
     public static void paintAttachmentChips(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             ChatAppearanceSnapshot appearance,
             List<AttachmentDraft> drafts,
             int left,
@@ -118,7 +118,7 @@ public final class ChatComposerRenderer {
     }
 
     public static Optional<AttachmentDraft> attachmentAt(
-            Font font,
+            McFont font,
             List<AttachmentDraft> drafts,
             int left,
             int right,
@@ -129,7 +129,7 @@ public final class ChatComposerRenderer {
     }
 
     public static Optional<AttachmentDraft> attachmentChipAt(
-            Font font,
+            McFont font,
             List<AttachmentDraft> drafts,
             int left,
             int right,
@@ -140,7 +140,7 @@ public final class ChatComposerRenderer {
     }
 
     private static Optional<AttachmentDraft> attachmentAt(
-            Font font,
+            McFont font,
             List<AttachmentDraft> drafts,
             int left,
             int right,
@@ -160,7 +160,7 @@ public final class ChatComposerRenderer {
     }
 
     public static List<AttachmentChip> attachmentChips(
-            Font font,
+            McFont font,
             List<AttachmentDraft> drafts,
             int left,
             int right,
@@ -191,11 +191,11 @@ public final class ChatComposerRenderer {
         return List.copyOf(chips);
     }
 
-    public static Component typeName(InlineResourceType type) {
+    public static McText typeName(InlineResourceType type) {
         return switch (type) {
-            case IMAGE -> Component.translatable("chatupgrade.type.image");
-            case AUDIO -> Component.translatable("chatupgrade.type.audio");
-            case VIDEO -> Component.translatable("chatupgrade.type.video");
+            case IMAGE -> McText.translatable("chatupgrade.type.image");
+            case AUDIO -> McText.translatable("chatupgrade.type.audio");
+            case VIDEO -> McText.translatable("chatupgrade.type.video");
         };
     }
 
@@ -208,8 +208,8 @@ public final class ChatComposerRenderer {
     }
 
     private static void paintAttachmentChip(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             ChatAppearanceSnapshot appearance,
             AttachmentChip chip) {
         AttachmentDraft draft = chip.draft();
@@ -247,13 +247,13 @@ public final class ChatComposerRenderer {
 
     private static String chipLabel(AttachmentDraft draft) {
         String status = switch (draft.status()) {
-            case READY -> Component.translatable("chatupgrade.input.status.ready").getString();
-            case UPLOADING -> Component.translatable("chatupgrade.input.status.uploading").getString();
-            case UPLOADED -> Component.translatable("chatupgrade.input.status.uploaded").getString();
+            case READY -> McText.translatable("chatupgrade.input.status.ready").getString();
+            case UPLOADING -> McText.translatable("chatupgrade.input.status.uploading").getString();
+            case UPLOADED -> McText.translatable("chatupgrade.input.status.uploaded").getString();
             case FAILED -> draft.failureMessage()
-                    .orElseGet(() -> Component.translatable("chatupgrade.input.status.failed").getString());
+                    .orElseGet(() -> McText.translatable("chatupgrade.input.status.failed").getString());
         };
-        return Component.translatable(
+        return McText.translatable(
                 "chatupgrade.input.chip",
                 typeName(draft.type()),
                 draft.displayName(),

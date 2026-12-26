@@ -17,6 +17,7 @@ import com.chat.upgrade.client.ui.chat.InlineEmojiCoordinator;
 import com.chat.upgrade.client.ui.chat.InlineEmojiSlot;
 import com.chat.upgrade.client.mixininterface.GuiMessageLineReadable;
 import com.chat.upgrade.client.mixininterface.ImageAttachable;
+import com.chat.upgrade.mc.McFormattedText;
 
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.util.FormattedCharSequence;
@@ -54,7 +55,7 @@ public abstract class GuiMessageLineMixin implements ImageAttachable, GuiMessage
         this.chatupgrade$imageUrl = hints.topUrl();
         this.chatupgrade$imageIsPhantomTop = hints.phantomTop();
         this.chatupgrade$imageIsContinuation = hints.continuation();
-        this.chatupgrade$inlineEmojiSlots = InlineEmojiCoordinator.consumeForLine(content());
+        this.chatupgrade$inlineEmojiSlots = InlineEmojiCoordinator.consumeForLine(McFormattedText.of(content()));
     }
 
     @Override

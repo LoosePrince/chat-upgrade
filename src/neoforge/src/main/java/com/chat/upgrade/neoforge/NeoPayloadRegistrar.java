@@ -7,6 +7,8 @@ import com.chat.upgrade.platform.net.ClientReceiver;
 import com.chat.upgrade.platform.net.NetworkRegistrar;
 import com.chat.upgrade.platform.net.ServerPlayContext;
 import com.chat.upgrade.platform.net.ServerReceiver;
+import com.chat.upgrade.mc.McServer;
+import com.chat.upgrade.mc.McServerPlayer;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -56,13 +58,13 @@ public final class NeoPayloadRegistrar implements NetworkRegistrar {
             }
 
             @Override
-            public ServerPlayer player() {
-                return (ServerPlayer) ctx.player();
+            public McServerPlayer player() {
+                return McServerPlayer.of((ServerPlayer) ctx.player());
             }
 
             @Override
-            public MinecraftServer server() {
-                return ((ServerPlayer) ctx.player()).level().getServer();
+            public McServer server() {
+                return McServer.of(((ServerPlayer) ctx.player()).level().getServer());
             }
         }));
     }

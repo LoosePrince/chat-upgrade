@@ -29,18 +29,18 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
+import com.chat.upgrade.mc.McClickEvent;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McClientPlayer;
+import com.chat.upgrade.mc.McFormatting;
+import com.chat.upgrade.mc.McHoverEvent;
+import com.chat.upgrade.mc.McStyle;
+import com.chat.upgrade.mc.McText;
 
 /**
  * Loader-agnostic {@code /chatupgrade} command tree. The tree is built generically over the
  * brigadier source type {@code S}; each loader supplies a {@link CommandAdapter} that turns its
- * native command source into a {@link CommandSink}. Player access uses {@link Minecraft} directly
+ * native command source into a {@link CommandSink}. Player access uses {@link McClient} directly
  * since these are client commands.
  */
 public final class ChatUpgradeCommands {
@@ -77,7 +77,7 @@ public final class ChatUpgradeCommands {
                             .then(arg("url", StringArgumentType.string())
                                     .executes(ctx -> sendImageUrl(sink(ctx),
                                             StringArgumentType.getString(ctx, "url"),
-                                            Component.translatable("chatupgrade.type.image").getString()))
+                                            McText.translatable("chatupgrade.type.image").getString()))
                                     .then(arg("name", StringArgumentType.greedyString())
                                             .executes(ctx -> sendImageUrl(sink(ctx),
                                                     StringArgumentType.getString(ctx, "url"),
@@ -86,7 +86,7 @@ public final class ChatUpgradeCommands {
                             .then(arg("url", StringArgumentType.string())
                                     .executes(ctx -> sendAudioUrl(sink(ctx),
                                             StringArgumentType.getString(ctx, "url"),
-                                            Component.translatable("chatupgrade.type.audio").getString()))
+                                            McText.translatable("chatupgrade.type.audio").getString()))
                                     .then(arg("name", StringArgumentType.greedyString())
                                             .executes(ctx -> sendAudioUrl(sink(ctx),
                                                     StringArgumentType.getString(ctx, "url"),
@@ -95,7 +95,7 @@ public final class ChatUpgradeCommands {
                             .then(arg("url", StringArgumentType.string())
                                     .executes(ctx -> sendVideoUrl(sink(ctx),
                                             StringArgumentType.getString(ctx, "url"),
-                                            Component.translatable("chatupgrade.type.video").getString()))
+                                            McText.translatable("chatupgrade.type.video").getString()))
                                     .then(arg("name", StringArgumentType.greedyString())
                                             .executes(ctx -> sendVideoUrl(sink(ctx),
                                                     StringArgumentType.getString(ctx, "url"),
@@ -232,14 +232,14 @@ public final class ChatUpgradeCommands {
         }
     }
 
-    private static @Nullable net.minecraft.client.player.LocalPlayer player() {
-        Minecraft mc = Minecraft.getInstance();
-        return mc == null ? null : mc.player;
+    private static @Nullable McClientPlayer player() {
+        McClient mc = McClient.getInstance();
+        return mc == null ? null : mc.player();
     }
 
     private static boolean notConnected(CommandSink sink) {
         if (player() == null) {
-            sink.error(Component.translatable("chatupgrade.error.not_connected").withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.not_connected").withStyle(McFormatting.RED));
             return true;
         }
         return false;
@@ -247,46 +247,46 @@ public final class ChatUpgradeCommands {
 
     private static int unblockAuthor(CommandSink sink, String authorKey) {
         if (!ChatMessageVisibilityStore.unblockAuthor(authorKey)) {
-            sink.error(Component.translatable("chatupgrade.visibility.author_not_blocked")
-                    .withStyle(ChatFormatting.YELLOW));
+            sink.error(McText.translatable("chatupgrade.visibility.author_not_blocked")
+                    .withStyle(McFormatting.YELLOW));
             return 0;
         }
-        sink.feedback(Component.translatable("chatupgrade.action.unblock.done")
-                .withStyle(ChatFormatting.GREEN));
+        sink.feedback(McText.translatable("chatupgrade.action.unblock.done")
+                .withStyle(McFormatting.GREEN));
         return 1;
     }
 
     private static int pluginStatus(CommandSink sink) {
         FfmpegNativeBootstrap.Status ff = FfmpegNativeBootstrap.status();
         String ffState = ff.ready()
-                ? Component.translatable("chatupgrade.plugin.status.ready").getString()
+                ? McText.translatable("chatupgrade.plugin.status.ready").getString()
                 : (ff.attempted()
-                        ? Component.translatable("chatupgrade.plugin.status.attempted_not_ready").getString()
-                        : Component.translatable("chatupgrade.plugin.status.not_attempted").getString());
-        String ffJars = Component.translatable("chatupgrade.plugin.status.ffmpeg.jars",
+                        ? McText.translatable("chatupgrade.plugin.status.attempted_not_ready").getString()
+                        : McText.translatable("chatupgrade.plugin.status.not_attempted").getString());
+        String ffJars = McText.translatable("chatupgrade.plugin.status.ffmpeg.jars",
                 ff.javacppPresent()
-                        ? Component.translatable("chatupgrade.common.present")
-                        : Component.translatable("chatupgrade.common.missing"),
+                        ? McText.translatable("chatupgrade.common.present")
+                        : McText.translatable("chatupgrade.common.missing"),
                 ff.ffmpegPresent()
-                        ? Component.translatable("chatupgrade.common.present")
-                        : Component.translatable("chatupgrade.common.missing")).getString();
+                        ? McText.translatable("chatupgrade.common.present")
+                        : McText.translatable("chatupgrade.common.missing")).getString();
         boolean apngLoaded = ExternalImageIoPluginLoader.isLoaded();
         boolean apngJar = ExternalImageIoPluginLoader.hasApngJar();
-        sink.feedback(Component.translatable(
+        sink.feedback(McText.translatable(
                 "chatupgrade.plugin.status.ffmpeg",
                 ffState,
                 ff.platform(),
                 ffJars)
-                .withStyle(ChatFormatting.AQUA));
-        sink.feedback(Component.translatable(
+                .withStyle(McFormatting.AQUA));
+        sink.feedback(McText.translatable(
                 "chatupgrade.plugin.status.apng",
                 apngLoaded
-                        ? Component.translatable("chatupgrade.common.loaded")
-                        : Component.translatable("chatupgrade.common.not_loaded"),
+                        ? McText.translatable("chatupgrade.common.loaded")
+                        : McText.translatable("chatupgrade.common.not_loaded"),
                 apngJar
-                        ? Component.translatable("chatupgrade.common.present")
-                        : Component.translatable("chatupgrade.common.missing"))
-                .withStyle(ChatFormatting.AQUA));
+                        ? McText.translatable("chatupgrade.common.present")
+                        : McText.translatable("chatupgrade.common.missing"))
+                .withStyle(McFormatting.AQUA));
         return 1;
     }
 
@@ -304,31 +304,31 @@ public final class ChatUpgradeCommands {
                 return;
             }
             lastPercent.set(percent);
-            Minecraft minecraft = Minecraft.getInstance();
+            McClient minecraft = McClient.getInstance();
             if (minecraft != null) {
-                minecraft.execute(() -> sink.feedback(Component.translatable(
+                minecraft.execute(() -> sink.feedback(McText.translatable(
                         "chatupgrade.plugin.download.progress",
                         artifact,
                         ChatUpgradeConfig.formatBytesHuman(downloadedBytes),
                         ChatUpgradeConfig.formatBytesHuman(totalBytes),
-                        percent).withStyle(ChatFormatting.GRAY)));
+                        percent).withStyle(McFormatting.GRAY)));
             }
         };
     }
 
     private static int pluginLoadFfmpeg(CommandSink sink, boolean forceDownload) {
-        sink.feedback(Component.translatable(
+        sink.feedback(McText.translatable(
                 forceDownload ? "chatupgrade.plugin.ffmpeg.loading_force" : "chatupgrade.plugin.ffmpeg.loading")
-                .withStyle(ChatFormatting.GRAY));
+                .withStyle(McFormatting.GRAY));
         CompletableFuture.runAsync(() -> {
             boolean ok = FfmpegNativeBootstrap.reload(forceDownload, pluginDownloadProgress(sink));
-            Minecraft mc = Minecraft.getInstance();
+            McClient mc = McClient.getInstance();
             if (mc != null) {
                 mc.execute(() -> {
                     if (ok) {
-                        sink.feedback(Component.translatable("chatupgrade.plugin.ffmpeg.ready").withStyle(ChatFormatting.GREEN));
+                        sink.feedback(McText.translatable("chatupgrade.plugin.ffmpeg.ready").withStyle(McFormatting.GREEN));
                     } else {
-                        sink.error(Component.translatable("chatupgrade.plugin.ffmpeg.not_ready").withStyle(ChatFormatting.RED));
+                        sink.error(McText.translatable("chatupgrade.plugin.ffmpeg.not_ready").withStyle(McFormatting.RED));
                     }
                 });
             }
@@ -337,19 +337,19 @@ public final class ChatUpgradeCommands {
     }
 
     private static int pluginLoadApng(CommandSink sink, boolean forceDownload) {
-        sink.feedback(Component.translatable(
+        sink.feedback(McText.translatable(
                 forceDownload ? "chatupgrade.plugin.apng.loading_force" : "chatupgrade.plugin.apng.loading")
-                .withStyle(ChatFormatting.GRAY));
+                .withStyle(McFormatting.GRAY));
         CompletableFuture.runAsync(() -> {
             ExternalImageIoPluginLoader.reload(forceDownload, pluginDownloadProgress(sink));
             boolean ok = ExternalImageIoPluginLoader.isLoaded();
-            Minecraft mc = Minecraft.getInstance();
+            McClient mc = McClient.getInstance();
             if (mc != null) {
                 mc.execute(() -> {
                     if (ok) {
-                        sink.feedback(Component.translatable("chatupgrade.plugin.apng.done").withStyle(ChatFormatting.GREEN));
+                        sink.feedback(McText.translatable("chatupgrade.plugin.apng.done").withStyle(McFormatting.GREEN));
                     } else {
-                        sink.error(Component.translatable("chatupgrade.plugin.apng.failed").withStyle(ChatFormatting.RED));
+                        sink.error(McText.translatable("chatupgrade.plugin.apng.failed").withStyle(McFormatting.RED));
                     }
                 });
             }
@@ -358,25 +358,25 @@ public final class ChatUpgradeCommands {
     }
 
     private static int pluginLoadAll(CommandSink sink, boolean forceDownload) {
-        sink.feedback(Component.translatable(
+        sink.feedback(McText.translatable(
                 forceDownload ? "chatupgrade.plugin.all.loading_force" : "chatupgrade.plugin.all.loading")
-                .withStyle(ChatFormatting.GRAY));
+                .withStyle(McFormatting.GRAY));
         CompletableFuture.runAsync(() -> {
             PluginDownloadProgress progress = pluginDownloadProgress(sink);
             boolean ffOk = FfmpegNativeBootstrap.reload(forceDownload, progress);
             ExternalImageIoPluginLoader.reload(forceDownload, progress);
             boolean apngOk = ExternalImageIoPluginLoader.isLoaded();
-            Minecraft mc = Minecraft.getInstance();
+            McClient mc = McClient.getInstance();
             if (mc != null) {
-                mc.execute(() -> sink.feedback(Component.translatable(
+                mc.execute(() -> sink.feedback(McText.translatable(
                         "chatupgrade.plugin.all.result",
                         ffOk
-                                ? Component.translatable("chatupgrade.plugin.status.ready")
-                                : Component.translatable("chatupgrade.plugin.status.not_ready"),
+                                ? McText.translatable("chatupgrade.plugin.status.ready")
+                                : McText.translatable("chatupgrade.plugin.status.not_ready"),
                         apngOk
-                                ? Component.translatable("chatupgrade.common.done")
-                                : Component.translatable("chatupgrade.common.failed"))
-                        .withStyle((ffOk && apngOk) ? ChatFormatting.GREEN : ChatFormatting.YELLOW)));
+                                ? McText.translatable("chatupgrade.common.done")
+                                : McText.translatable("chatupgrade.common.failed"))
+                        .withStyle((ffOk && apngOk) ? McFormatting.GREEN : McFormatting.YELLOW)));
             }
         });
         return 1;
@@ -385,14 +385,14 @@ public final class ChatUpgradeCommands {
     private static int setCiCompatibility(CommandSink sink, boolean enabled) {
         try {
             ChatClientConfigRuntime.updateAndSave(config -> config.ciCompatibility = enabled);
-            sink.feedback(Component.translatable(
+            sink.feedback(McText.translatable(
                     "chatupgrade.config.ci.updated",
-                    enabled ? Component.literal(UpgradeBracketCodec.WIRE_TAG_CI_COMPAT)
-                            : Component.literal(UpgradeBracketCodec.WIRE_TAG_NATIVE))
-                    .withStyle(ChatFormatting.GREEN));
+                    enabled ? McText.literal(UpgradeBracketCodec.WIRE_TAG_CI_COMPAT)
+                            : McText.literal(UpgradeBracketCodec.WIRE_TAG_NATIVE))
+                    .withStyle(McFormatting.GREEN));
             return 1;
         } catch (IOException e) {
-            sink.error(Component.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
             return 0;
         }
     }
@@ -400,16 +400,16 @@ public final class ChatUpgradeCommands {
     private static int setUploadMode(CommandSink sink, String modeRaw) {
         ChatUpgradeConfig.UploadMode mode = parseUploadMode(modeRaw);
         if (mode == null) {
-            sink.error(Component.translatable("chatupgrade.config.upload_mode.invalid", modeRaw).withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.config.upload_mode.invalid", modeRaw).withStyle(McFormatting.RED));
             return 0;
         }
         try {
             ChatClientConfigRuntime.updateAndSave(config -> config.uploadMode = mode);
-            sink.feedback(Component.translatable("chatupgrade.config.upload_mode.updated", mode.name())
-                    .withStyle(ChatFormatting.GREEN));
+            sink.feedback(McText.translatable("chatupgrade.config.upload_mode.updated", mode.name())
+                    .withStyle(McFormatting.GREEN));
             return 1;
         } catch (IOException e) {
-            sink.error(Component.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
             return 0;
         }
     }
@@ -417,21 +417,21 @@ public final class ChatUpgradeCommands {
     private static int setChatInputMode(CommandSink sink, ChatUpgradeConfig.ChatInputMode mode) {
         try {
             ChatClientConfigRuntime.updateAndSave(config -> config.chatInputMode = mode);
-            sink.feedback(Component.translatable(
+            sink.feedback(McText.translatable(
                     "chatupgrade.config.input_mode.updated",
                     chatInputModeLabel(mode))
-                    .withStyle(ChatFormatting.GREEN));
+                    .withStyle(McFormatting.GREEN));
             return 1;
         } catch (IOException e) {
-            sink.error(Component.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
             return 0;
         }
     }
 
-    private static Component chatInputModeLabel(ChatUpgradeConfig.ChatInputMode mode) {
+    private static McText chatInputModeLabel(ChatUpgradeConfig.ChatInputMode mode) {
         return switch (mode) {
-            case TAKEOVER -> Component.translatable("chatupgrade.config.input_mode.takeover");
-            case COMPAT_TEXT_VANILLA -> Component.translatable("chatupgrade.config.input_mode.compat");
+            case TAKEOVER -> McText.translatable("chatupgrade.config.input_mode.takeover");
+            case COMPAT_TEXT_VANILLA -> McText.translatable("chatupgrade.config.input_mode.compat");
         };
     }
 
@@ -451,19 +451,19 @@ public final class ChatUpgradeCommands {
     private static int reloadConfig(CommandSink sink) {
         ChatClientConfigRuntime.reload();
         ChatUpgradeConfig cfg = ChatUpgradeConfig.get();
-        sink.feedback(Component.translatable(
+        sink.feedback(McText.translatable(
                 "chatupgrade.config.reload.done",
-                cfg.ciCompatibility ? Component.literal(UpgradeBracketCodec.WIRE_TAG_CI_COMPAT)
-                        : Component.literal(UpgradeBracketCodec.WIRE_TAG_NATIVE),
-                cfg.manualImageReveal ? Component.translatable("chatupgrade.common.on") : Component.translatable("chatupgrade.common.off"),
-                cfg.manualAudioReveal ? Component.translatable("chatupgrade.common.on") : Component.translatable("chatupgrade.common.off"),
-                cfg.manualVideoReveal ? Component.translatable("chatupgrade.common.on") : Component.translatable("chatupgrade.common.off"),
+                cfg.ciCompatibility ? McText.literal(UpgradeBracketCodec.WIRE_TAG_CI_COMPAT)
+                        : McText.literal(UpgradeBracketCodec.WIRE_TAG_NATIVE),
+                cfg.manualImageReveal ? McText.translatable("chatupgrade.common.on") : McText.translatable("chatupgrade.common.off"),
+                cfg.manualAudioReveal ? McText.translatable("chatupgrade.common.on") : McText.translatable("chatupgrade.common.off"),
+                cfg.manualVideoReveal ? McText.translatable("chatupgrade.common.on") : McText.translatable("chatupgrade.common.off"),
                 cfg.audioVolumePercent,
                 cfg.videoVolumePercent,
                 ChatUpgradeConfig.formatBytesHuman(cfg.maxReceiveBytes),
                 ChatUpgradeConfig.formatBytesHuman(cfg.maxUploadBytes),
                 chatInputModeLabel(cfg.chatInputMode))
-                .withStyle(ChatFormatting.GREEN));
+                .withStyle(McFormatting.GREEN));
         return 1;
     }
 
@@ -471,17 +471,17 @@ public final class ChatUpgradeCommands {
         try {
             int bytes = Math.multiplyExact(mebibytes, 1024 * 1024);
             ChatClientConfigRuntime.updateAndSave(config -> config.maxReceiveBytes = bytes);
-            sink.feedback(Component.translatable(
+            sink.feedback(McText.translatable(
                     "chatupgrade.config.max_receive.updated",
                     mebibytes,
                     ChatUpgradeConfig.formatBytesHuman(bytes))
-                    .withStyle(ChatFormatting.GREEN));
+                    .withStyle(McFormatting.GREEN));
             return 1;
         } catch (ArithmeticException e) {
-            sink.error(Component.translatable("chatupgrade.error.value_too_large").withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.value_too_large").withStyle(McFormatting.RED));
             return 0;
         } catch (IOException e) {
-            sink.error(Component.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
             return 0;
         }
     }
@@ -490,17 +490,17 @@ public final class ChatUpgradeCommands {
         try {
             int bytes = Math.multiplyExact(mebibytes, 1024 * 1024);
             ChatClientConfigRuntime.updateAndSave(config -> config.maxUploadBytes = bytes);
-            sink.feedback(Component.translatable(
+            sink.feedback(McText.translatable(
                     "chatupgrade.config.max_upload.updated",
                     mebibytes,
                     ChatUpgradeConfig.formatBytesHuman(bytes))
-                    .withStyle(ChatFormatting.GREEN));
+                    .withStyle(McFormatting.GREEN));
             return 1;
         } catch (ArithmeticException e) {
-            sink.error(Component.translatable("chatupgrade.error.value_too_large").withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.value_too_large").withStyle(McFormatting.RED));
             return 0;
         } catch (IOException e) {
-            sink.error(Component.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
             return 0;
         }
     }
@@ -508,13 +508,13 @@ public final class ChatUpgradeCommands {
     private static int setManualImageReveal(CommandSink sink, boolean enabled) {
         try {
             ChatClientConfigRuntime.updateAndSave(config -> config.manualImageReveal = enabled);
-            sink.feedback(Component.translatable(
+            sink.feedback(McText.translatable(
                     "chatupgrade.config.manual_image.updated",
-                    enabled ? Component.translatable("chatupgrade.common.on") : Component.translatable("chatupgrade.common.off"))
-                    .withStyle(ChatFormatting.GREEN));
+                    enabled ? McText.translatable("chatupgrade.common.on") : McText.translatable("chatupgrade.common.off"))
+                    .withStyle(McFormatting.GREEN));
             return 1;
         } catch (IOException e) {
-            sink.error(Component.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
             return 0;
         }
     }
@@ -522,13 +522,13 @@ public final class ChatUpgradeCommands {
     private static int setManualAudioReveal(CommandSink sink, boolean enabled) {
         try {
             ChatClientConfigRuntime.updateAndSave(config -> config.manualAudioReveal = enabled);
-            sink.feedback(Component.translatable(
+            sink.feedback(McText.translatable(
                     "chatupgrade.config.manual_audio.updated",
-                    enabled ? Component.translatable("chatupgrade.common.on") : Component.translatable("chatupgrade.common.off"))
-                    .withStyle(ChatFormatting.GREEN));
+                    enabled ? McText.translatable("chatupgrade.common.on") : McText.translatable("chatupgrade.common.off"))
+                    .withStyle(McFormatting.GREEN));
             return 1;
         } catch (IOException e) {
-            sink.error(Component.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
             return 0;
         }
     }
@@ -536,13 +536,13 @@ public final class ChatUpgradeCommands {
     private static int setManualVideoReveal(CommandSink sink, boolean enabled) {
         try {
             ChatClientConfigRuntime.updateAndSave(config -> config.manualVideoReveal = enabled);
-            sink.feedback(Component.translatable(
+            sink.feedback(McText.translatable(
                     "chatupgrade.config.manual_video.updated",
-                    enabled ? Component.translatable("chatupgrade.common.on") : Component.translatable("chatupgrade.common.off"))
-                    .withStyle(ChatFormatting.GREEN));
+                    enabled ? McText.translatable("chatupgrade.common.on") : McText.translatable("chatupgrade.common.off"))
+                    .withStyle(McFormatting.GREEN));
             return 1;
         } catch (IOException e) {
-            sink.error(Component.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
             return 0;
         }
     }
@@ -550,13 +550,13 @@ public final class ChatUpgradeCommands {
     private static int setSmoothScrollEnabled(CommandSink sink, boolean enabled) {
         try {
             ChatClientConfigRuntime.updateAndSave(config -> config.smoothScrollEnabled = enabled);
-            sink.feedback(Component.translatable(
+            sink.feedback(McText.translatable(
                     "chatupgrade.config.smooth_scroll.updated",
-                    enabled ? Component.translatable("chatupgrade.common.on") : Component.translatable("chatupgrade.common.off"))
-                    .withStyle(ChatFormatting.GREEN));
+                    enabled ? McText.translatable("chatupgrade.common.on") : McText.translatable("chatupgrade.common.off"))
+                    .withStyle(McFormatting.GREEN));
             return 1;
         } catch (IOException e) {
-            sink.error(Component.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
             return 0;
         }
     }
@@ -564,13 +564,13 @@ public final class ChatUpgradeCommands {
     private static int setDebugChatActions(CommandSink sink, boolean enabled) {
         try {
             ChatClientConfigRuntime.updateAndSave(config -> config.debugChatActions = enabled);
-            sink.feedback(Component.translatable(
+            sink.feedback(McText.translatable(
                     "chatupgrade.config.debug_actions.updated",
-                    enabled ? Component.translatable("chatupgrade.common.on") : Component.translatable("chatupgrade.common.off"))
-                    .withStyle(ChatFormatting.GREEN));
+                    enabled ? McText.translatable("chatupgrade.common.on") : McText.translatable("chatupgrade.common.off"))
+                    .withStyle(McFormatting.GREEN));
             return 1;
         } catch (IOException e) {
-            sink.error(Component.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
             return 0;
         }
     }
@@ -578,11 +578,11 @@ public final class ChatUpgradeCommands {
     private static int setAudioVolumePercent(CommandSink sink, int percent) {
         try {
             ChatClientConfigRuntime.updateAndSave(config -> config.audioVolumePercent = percent);
-            sink.feedback(Component.translatable("chatupgrade.config.audio_volume.updated", Math.clamp(percent, 1, 100))
-                    .withStyle(ChatFormatting.GREEN));
+            sink.feedback(McText.translatable("chatupgrade.config.audio_volume.updated", Math.clamp(percent, 1, 100))
+                    .withStyle(McFormatting.GREEN));
             return 1;
         } catch (IOException e) {
-            sink.error(Component.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
             return 0;
         }
     }
@@ -590,11 +590,11 @@ public final class ChatUpgradeCommands {
     private static int setVideoVolumePercent(CommandSink sink, int percent) {
         try {
             ChatClientConfigRuntime.updateAndSave(config -> config.videoVolumePercent = percent);
-            sink.feedback(Component.translatable("chatupgrade.config.video_volume.updated", Math.clamp(percent, 1, 100))
-                    .withStyle(ChatFormatting.GREEN));
+            sink.feedback(McText.translatable("chatupgrade.config.video_volume.updated", Math.clamp(percent, 1, 100))
+                    .withStyle(McFormatting.GREEN));
             return 1;
         } catch (IOException e) {
-            sink.error(Component.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
             return 0;
         }
     }
@@ -603,7 +603,7 @@ public final class ChatUpgradeCommands {
         if (notConnected(sink)) {
             return 0;
         }
-        player().connection.sendChat(UpgradeBracketCodec.buildSendPayload(url, name));
+        player().sendChat(UpgradeBracketCodec.buildSendPayload(url, name));
         return 1;
     }
 
@@ -611,7 +611,7 @@ public final class ChatUpgradeCommands {
         if (notConnected(sink)) {
             return 0;
         }
-        player().connection.sendChat(UpgradeBracketCodec.buildSendPayload(url, name, InlineResourceType.AUDIO));
+        player().sendChat(UpgradeBracketCodec.buildSendPayload(url, name, InlineResourceType.AUDIO));
         return 1;
     }
 
@@ -619,7 +619,7 @@ public final class ChatUpgradeCommands {
         if (notConnected(sink)) {
             return 0;
         }
-        player().connection.sendChat(UpgradeBracketCodec.buildSendPayload(url, name, InlineResourceType.VIDEO));
+        player().sendChat(UpgradeBracketCodec.buildSendPayload(url, name, InlineResourceType.VIDEO));
         return 1;
     }
 
@@ -629,13 +629,13 @@ public final class ChatUpgradeCommands {
         }
         String innerPath = path.trim();
         if (innerPath.isEmpty()) {
-            sink.error(Component.translatable("chatupgrade.error.empty_path").withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.empty_path").withStyle(McFormatting.RED));
             return 0;
         }
         Optional<Path> image = LocalImageSources.resolveFolderOrFile(Path.of(innerPath));
         if (image.isEmpty()) {
-            sink.error(Component.literal(Component.translatable("chatupgrade.error.image_not_found").getString())
-                    .withStyle(ChatFormatting.RED));
+            sink.error(McText.literal(McText.translatable("chatupgrade.error.image_not_found").getString())
+                    .withStyle(McFormatting.RED));
             return 0;
         }
         Path file = image.get();
@@ -644,16 +644,16 @@ public final class ChatUpgradeCommands {
                 return 0;
             }
         } catch (IOException e) {
-            sink.error(Component.translatable("chatupgrade.error.read_file_size", e.getMessage()).withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.read_file_size", e.getMessage()).withStyle(McFormatting.RED));
             return 0;
         }
         String displayName = displayNameArg.filter(s -> !s.isBlank()).orElseGet(() -> displayNameFromPath(file));
         byte[] bytes = readFileBytesQuiet(file);
         if (bytes == null) {
-            sink.error(Component.translatable("chatupgrade.error.read_file_content").withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.read_file_content").withStyle(McFormatting.RED));
             return 0;
         }
-        sink.feedback(Component.literal(uploadHint()).withStyle(ChatFormatting.GRAY));
+        sink.feedback(McText.literal(uploadHint()).withStyle(McFormatting.GRAY));
         finishUploadAndSend(sink, UploadRouter.uploadBytes(
                 InlineResourceType.IMAGE, bytes, file.getFileName().toString(), "application/octet-stream"), displayName);
         return 1;
@@ -663,14 +663,14 @@ public final class ChatUpgradeCommands {
         if (notConnected(sink)) {
             return 0;
         }
-        sink.feedback(Component.translatable("chatupgrade.upload.open_image_picker").withStyle(ChatFormatting.GRAY));
+        sink.feedback(McText.translatable("chatupgrade.upload.open_image_picker").withStyle(McFormatting.GRAY));
         CompletableFuture.supplyAsync(LocalImageSources::pickImageWithFileChooser)
-                .thenAccept(picked -> Minecraft.getInstance().execute(() -> {
+                .thenAccept(picked -> McClient.getInstance().execute(() -> {
                     if (player() == null) {
                         return;
                     }
                     if (picked.isEmpty()) {
-                        sink.feedback(Component.translatable("chatupgrade.upload.no_file_picked").withStyle(ChatFormatting.GRAY));
+                        sink.feedback(McText.translatable("chatupgrade.upload.no_file_picked").withStyle(McFormatting.GRAY));
                         return;
                     }
                     Path file = picked.get();
@@ -679,16 +679,16 @@ public final class ChatUpgradeCommands {
                             return;
                         }
                     } catch (IOException e) {
-                        sink.error(Component.translatable("chatupgrade.error.read_file_size", e.getMessage()).withStyle(ChatFormatting.RED));
+                        sink.error(McText.translatable("chatupgrade.error.read_file_size", e.getMessage()).withStyle(McFormatting.RED));
                         return;
                     }
                     String displayName = displayNameArg.orElseGet(() -> displayNameFromPath(file));
                     byte[] bytes = readFileBytesQuiet(file);
                     if (bytes == null) {
-                        sink.error(Component.translatable("chatupgrade.error.read_file_content").withStyle(ChatFormatting.RED));
+                        sink.error(McText.translatable("chatupgrade.error.read_file_content").withStyle(McFormatting.RED));
                         return;
                     }
-                    sink.feedback(Component.literal(uploadHint()).withStyle(ChatFormatting.GRAY));
+                    sink.feedback(McText.literal(uploadHint()).withStyle(McFormatting.GRAY));
                     finishUploadAndSend(sink, UploadRouter.uploadBytes(
                             InlineResourceType.IMAGE, bytes, file.getFileName().toString(), "application/octet-stream"), displayName);
                 }));
@@ -701,12 +701,12 @@ public final class ChatUpgradeCommands {
         }
         String innerPath = path.trim();
         if (innerPath.isEmpty()) {
-            sink.error(Component.translatable("chatupgrade.error.empty_path").withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.empty_path").withStyle(McFormatting.RED));
             return 0;
         }
         Optional<Path> audio = LocalImageSources.resolveAudioFolderOrFile(Path.of(innerPath));
         if (audio.isEmpty()) {
-            sink.error(Component.translatable("chatupgrade.error.audio_not_found").withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.audio_not_found").withStyle(McFormatting.RED));
             return 0;
         }
         Path file = audio.get();
@@ -715,16 +715,16 @@ public final class ChatUpgradeCommands {
                 return 0;
             }
         } catch (IOException e) {
-            sink.error(Component.translatable("chatupgrade.error.read_file_size", e.getMessage()).withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.read_file_size", e.getMessage()).withStyle(McFormatting.RED));
             return 0;
         }
         String displayName = displayNameArg.filter(s -> !s.isBlank()).orElseGet(() -> displayNameFromPath(file));
         byte[] bytes = readFileBytesQuiet(file);
         if (bytes == null) {
-            sink.error(Component.translatable("chatupgrade.error.read_file_content").withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.read_file_content").withStyle(McFormatting.RED));
             return 0;
         }
-        sink.feedback(Component.literal(uploadHint()).withStyle(ChatFormatting.GRAY));
+        sink.feedback(McText.literal(uploadHint()).withStyle(McFormatting.GRAY));
         finishUploadAndSendAudio(sink, UploadRouter.uploadBytes(
                 InlineResourceType.AUDIO, bytes, file.getFileName().toString(), "application/octet-stream"), displayName);
         return 1;
@@ -734,14 +734,14 @@ public final class ChatUpgradeCommands {
         if (notConnected(sink)) {
             return 0;
         }
-        sink.feedback(Component.translatable("chatupgrade.upload.open_audio_picker").withStyle(ChatFormatting.GRAY));
+        sink.feedback(McText.translatable("chatupgrade.upload.open_audio_picker").withStyle(McFormatting.GRAY));
         CompletableFuture.supplyAsync(LocalImageSources::pickAudioWithFileChooser)
-                .thenAccept(picked -> Minecraft.getInstance().execute(() -> {
+                .thenAccept(picked -> McClient.getInstance().execute(() -> {
                     if (player() == null) {
                         return;
                     }
                     if (picked.isEmpty()) {
-                        sink.feedback(Component.translatable("chatupgrade.upload.no_file_picked").withStyle(ChatFormatting.GRAY));
+                        sink.feedback(McText.translatable("chatupgrade.upload.no_file_picked").withStyle(McFormatting.GRAY));
                         return;
                     }
                     Path file = picked.get();
@@ -750,16 +750,16 @@ public final class ChatUpgradeCommands {
                             return;
                         }
                     } catch (IOException e) {
-                        sink.error(Component.translatable("chatupgrade.error.read_file_size", e.getMessage()).withStyle(ChatFormatting.RED));
+                        sink.error(McText.translatable("chatupgrade.error.read_file_size", e.getMessage()).withStyle(McFormatting.RED));
                         return;
                     }
                     String displayName = displayNameArg.orElseGet(() -> displayNameFromPath(file));
                     byte[] bytes = readFileBytesQuiet(file);
                     if (bytes == null) {
-                        sink.error(Component.translatable("chatupgrade.error.read_file_content").withStyle(ChatFormatting.RED));
+                        sink.error(McText.translatable("chatupgrade.error.read_file_content").withStyle(McFormatting.RED));
                         return;
                     }
-                    sink.feedback(Component.literal(uploadHint()).withStyle(ChatFormatting.GRAY));
+                    sink.feedback(McText.literal(uploadHint()).withStyle(McFormatting.GRAY));
                     finishUploadAndSendAudio(sink, UploadRouter.uploadBytes(
                             InlineResourceType.AUDIO, bytes, file.getFileName().toString(), "application/octet-stream"), displayName);
                 }));
@@ -772,12 +772,12 @@ public final class ChatUpgradeCommands {
         }
         String innerPath = path.trim();
         if (innerPath.isEmpty()) {
-            sink.error(Component.translatable("chatupgrade.error.empty_path").withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.empty_path").withStyle(McFormatting.RED));
             return 0;
         }
         Optional<Path> video = LocalImageSources.resolveVideoFolderOrFile(Path.of(innerPath));
         if (video.isEmpty()) {
-            sink.error(Component.translatable("chatupgrade.error.video_not_found").withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.video_not_found").withStyle(McFormatting.RED));
             return 0;
         }
         Path file = video.get();
@@ -786,16 +786,16 @@ public final class ChatUpgradeCommands {
                 return 0;
             }
         } catch (IOException e) {
-            sink.error(Component.translatable("chatupgrade.error.read_file_size", e.getMessage()).withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.read_file_size", e.getMessage()).withStyle(McFormatting.RED));
             return 0;
         }
         String displayName = displayNameArg.filter(s -> !s.isBlank()).orElseGet(() -> displayNameFromPath(file));
         byte[] bytes = readFileBytesQuiet(file);
         if (bytes == null) {
-            sink.error(Component.translatable("chatupgrade.error.read_file_content").withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.read_file_content").withStyle(McFormatting.RED));
             return 0;
         }
-        sink.feedback(Component.literal(uploadHint()).withStyle(ChatFormatting.GRAY));
+        sink.feedback(McText.literal(uploadHint()).withStyle(McFormatting.GRAY));
         finishUploadAndSendVideo(sink, UploadRouter.uploadBytes(
                 InlineResourceType.VIDEO, bytes, file.getFileName().toString(), "application/octet-stream"), displayName);
         return 1;
@@ -805,14 +805,14 @@ public final class ChatUpgradeCommands {
         if (notConnected(sink)) {
             return 0;
         }
-        sink.feedback(Component.translatable("chatupgrade.upload.open_video_picker").withStyle(ChatFormatting.GRAY));
+        sink.feedback(McText.translatable("chatupgrade.upload.open_video_picker").withStyle(McFormatting.GRAY));
         CompletableFuture.supplyAsync(LocalImageSources::pickVideoWithFileChooser)
-                .thenAccept(picked -> Minecraft.getInstance().execute(() -> {
+                .thenAccept(picked -> McClient.getInstance().execute(() -> {
                     if (player() == null) {
                         return;
                     }
                     if (picked.isEmpty()) {
-                        sink.feedback(Component.translatable("chatupgrade.upload.no_file_picked").withStyle(ChatFormatting.GRAY));
+                        sink.feedback(McText.translatable("chatupgrade.upload.no_file_picked").withStyle(McFormatting.GRAY));
                         return;
                     }
                     Path file = picked.get();
@@ -821,16 +821,16 @@ public final class ChatUpgradeCommands {
                             return;
                         }
                     } catch (IOException e) {
-                        sink.error(Component.translatable("chatupgrade.error.read_file_size", e.getMessage()).withStyle(ChatFormatting.RED));
+                        sink.error(McText.translatable("chatupgrade.error.read_file_size", e.getMessage()).withStyle(McFormatting.RED));
                         return;
                     }
                     String displayName = displayNameArg.orElseGet(() -> displayNameFromPath(file));
                     byte[] bytes = readFileBytesQuiet(file);
                     if (bytes == null) {
-                        sink.error(Component.translatable("chatupgrade.error.read_file_content").withStyle(ChatFormatting.RED));
+                        sink.error(McText.translatable("chatupgrade.error.read_file_content").withStyle(McFormatting.RED));
                         return;
                     }
-                    sink.feedback(Component.literal(uploadHint()).withStyle(ChatFormatting.GRAY));
+                    sink.feedback(McText.literal(uploadHint()).withStyle(McFormatting.GRAY));
                     finishUploadAndSendVideo(sink, UploadRouter.uploadBytes(
                             InlineResourceType.VIDEO, bytes, file.getFileName().toString(), "application/octet-stream"), displayName);
                 }));
@@ -843,61 +843,61 @@ public final class ChatUpgradeCommands {
         }
         Optional<byte[]> png = LocalImageSources.readClipboardImagePngBytes();
         if (png.isEmpty()) {
-            sink.error(Component.translatable("chatupgrade.error.clipboard_no_image").withStyle(ChatFormatting.RED));
+            sink.error(McText.translatable("chatupgrade.error.clipboard_no_image").withStyle(McFormatting.RED));
             return 0;
         }
         if (rejectIfUploadTooLarge(sink, png.get().length)) {
             return 0;
         }
         String displayName = displayNameArg.filter(s -> !s.isBlank())
-                .orElse(Component.translatable("chatupgrade.upload.default_name.paste").getString());
-        sink.feedback(Component.literal(uploadHint()).withStyle(ChatFormatting.GRAY));
+                .orElse(McText.translatable("chatupgrade.upload.default_name.paste").getString());
+        sink.feedback(McText.literal(uploadHint()).withStyle(McFormatting.GRAY));
         finishUploadAndSend(sink, UploadRouter.uploadBytes(InlineResourceType.IMAGE, png.get(), "paste.png", "image/png"), displayName);
         return 1;
     }
 
     private static void finishUploadAndSend(CommandSink sink, CompletableFuture<Optional<String>> uploadFuture, String displayName) {
-        uploadFuture.thenAccept(urlOpt -> Minecraft.getInstance().execute(() -> {
+        uploadFuture.thenAccept(urlOpt -> McClient.getInstance().execute(() -> {
             if (player() == null) {
                 return;
             }
             if (urlOpt.isEmpty()) {
-                sink.error(uploadFailedMessage(Component.translatable("chatupgrade.upload.action.upload").getString()));
+                sink.error(uploadFailedMessage(McText.translatable("chatupgrade.upload.action.upload").getString()));
                 return;
             }
             String url = urlOpt.get();
-            player().connection.sendChat(UpgradeBracketCodec.buildSendPayload(url, displayName));
-            sink.feedback(Component.translatable("chatupgrade.upload.sent", url).withStyle(ChatFormatting.GREEN));
+            player().sendChat(UpgradeBracketCodec.buildSendPayload(url, displayName));
+            sink.feedback(McText.translatable("chatupgrade.upload.sent", url).withStyle(McFormatting.GREEN));
         }));
     }
 
     private static void finishUploadAndSendAudio(CommandSink sink, CompletableFuture<Optional<String>> uploadFuture, String displayName) {
-        uploadFuture.thenAccept(urlOpt -> Minecraft.getInstance().execute(() -> {
+        uploadFuture.thenAccept(urlOpt -> McClient.getInstance().execute(() -> {
             if (player() == null) {
                 return;
             }
             if (urlOpt.isEmpty()) {
-                sink.error(uploadFailedMessage(Component.translatable("chatupgrade.upload.action.audio_upload").getString()));
+                sink.error(uploadFailedMessage(McText.translatable("chatupgrade.upload.action.audio_upload").getString()));
                 return;
             }
             String url = urlOpt.get();
-            player().connection.sendChat(UpgradeBracketCodec.buildSendPayload(url, displayName, InlineResourceType.AUDIO));
-            sink.feedback(Component.translatable("chatupgrade.upload.audio_sent", url).withStyle(ChatFormatting.GREEN));
+            player().sendChat(UpgradeBracketCodec.buildSendPayload(url, displayName, InlineResourceType.AUDIO));
+            sink.feedback(McText.translatable("chatupgrade.upload.audio_sent", url).withStyle(McFormatting.GREEN));
         }));
     }
 
     private static void finishUploadAndSendVideo(CommandSink sink, CompletableFuture<Optional<String>> uploadFuture, String displayName) {
-        uploadFuture.thenAccept(urlOpt -> Minecraft.getInstance().execute(() -> {
+        uploadFuture.thenAccept(urlOpt -> McClient.getInstance().execute(() -> {
             if (player() == null) {
                 return;
             }
             if (urlOpt.isEmpty()) {
-                sink.error(uploadFailedMessage(Component.translatable("chatupgrade.upload.action.video_upload").getString()));
+                sink.error(uploadFailedMessage(McText.translatable("chatupgrade.upload.action.video_upload").getString()));
                 return;
             }
             String url = urlOpt.get();
-            player().connection.sendChat(UpgradeBracketCodec.buildSendPayload(url, displayName, InlineResourceType.VIDEO));
-            sink.feedback(Component.translatable("chatupgrade.upload.video_sent", url).withStyle(ChatFormatting.GREEN));
+            player().sendChat(UpgradeBracketCodec.buildSendPayload(url, displayName, InlineResourceType.VIDEO));
+            sink.feedback(McText.translatable("chatupgrade.upload.video_sent", url).withStyle(McFormatting.GREEN));
         }));
     }
 
@@ -912,11 +912,11 @@ public final class ChatUpgradeCommands {
         if (sizeBytes <= max) {
             return false;
         }
-        sink.error(Component.translatable(
+        sink.error(McText.translatable(
                 "chatupgrade.upload.too_large",
                 ChatUpgradeConfig.formatBytesHuman(max),
                 ChatUpgradeConfig.formatBytesHuman(sizeBytes))
-                .withStyle(ChatFormatting.RED));
+                .withStyle(McFormatting.RED));
         return true;
     }
 
@@ -924,15 +924,15 @@ public final class ChatUpgradeCommands {
         ChatUpgradeConfig.UploadMode mode = ChatUpgradeConfig.get().uploadMode;
         boolean serverCap = ServerMediaClient.capability().enabled();
         return switch (mode) {
-            case THIRD_PARTY -> Component.translatable("chatupgrade.upload.hint.third_party").getString();
-            case SERVER -> Component.translatable("chatupgrade.upload.hint.server").getString();
+            case THIRD_PARTY -> McText.translatable("chatupgrade.upload.hint.third_party").getString();
+            case SERVER -> McText.translatable("chatupgrade.upload.hint.server").getString();
             case AUTO -> serverCap
-                    ? Component.translatable("chatupgrade.upload.hint.server").getString()
-                    : Component.translatable("chatupgrade.upload.hint.third_party").getString();
+                    ? McText.translatable("chatupgrade.upload.hint.server").getString()
+                    : McText.translatable("chatupgrade.upload.hint.third_party").getString();
         };
     }
 
-    private static Component uploadFailedMessage(String actionLabel) {
+    private static McText uploadFailedMessage(String actionLabel) {
         ChatUpgradeConfig.UploadMode mode = ChatUpgradeConfig.get().uploadMode;
         boolean serverAttempted = switch (mode) {
             case SERVER -> true;
@@ -940,16 +940,16 @@ public final class ChatUpgradeCommands {
             case THIRD_PARTY -> false;
         };
         if (!serverAttempted) {
-            return Component.translatable("chatupgrade.upload.failed.third_party", actionLabel).withStyle(ChatFormatting.RED);
+            return McText.translatable("chatupgrade.upload.failed.third_party", actionLabel).withStyle(McFormatting.RED);
         }
-        MutableComponent tail = Component.translatable("chatupgrade.upload.switch_to_third")
-                .withStyle(Style.EMPTY
-                        .withColor(ChatFormatting.YELLOW)
+        McText tail = McText.translatable("chatupgrade.upload.switch_to_third")
+                .withStyle(McStyle.EMPTY
+                        .withColor(McFormatting.YELLOW)
                         .withUnderlined(true)
-                        .withClickEvent(new ClickEvent.SuggestCommand("/chatupgrade config uploadmode third"))
-                        .withHoverEvent(new HoverEvent.ShowText(Component.translatable("chatupgrade.upload.switch_to_third.hover"))));
-        return Component.translatable("chatupgrade.upload.failed.server", actionLabel)
-                .withStyle(ChatFormatting.RED)
+                        .withClickEvent(McClickEvent.suggestCommand("/chatupgrade config uploadmode third"))
+                        .withHoverEvent(McHoverEvent.showText(McText.translatable("chatupgrade.upload.switch_to_third.hover"))));
+        return McText.translatable("chatupgrade.upload.failed.server", actionLabel)
+                .withStyle(McFormatting.RED)
                 .append(tail);
     }
 

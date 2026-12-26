@@ -9,7 +9,7 @@
 
 兼容模式不是简化版 TAKEOVER，也不应读取 TAKEOVER 的布局指标。
 
-26.3 起输入事件使用 `InputConstants` 键码（SDL scancode），鼠标按钮编号也改为 `InputConstants.MOUSE_BUTTON_LEFT/RIGHT`（左键 1、右键 3），旧版本保存的 `voiceShortcutKey` 可能需要重新绑定；26.4 起纹理注册、GUI 渲染签名和组件遍历 API 通过 `ClientTextures`、`WidgetCompat`、`GuiPipelines` 和 `ComponentCompat` 做版本桥接。
+26.3 起输入事件使用 `McInput` 暴露的键码（SDL scancode），鼠标按钮编号也改为 `McInput.MOUSE_BUTTON_LEFT/RIGHT`（左键 1、右键 3），旧版本保存的 `voiceShortcutKey` 可能需要重新绑定；26.4 起纹理注册、GUI 渲染签名、编辑框可见性和组件遍历 API 分别由 `McTextures`、`McGraphics`、`McEditBox`、`McText` 等 `com.chat.upgrade.mc` 包装做版本桥接。公共业务代码不应直接引用 Minecraft 类型；版本差异只允许出现在 `com.chat.upgrade.mc` 和文档列出的适配边界中。
 
 ## 旧路径的定位
 

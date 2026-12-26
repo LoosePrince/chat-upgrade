@@ -1,6 +1,6 @@
 package com.chat.upgrade.client.ui.chat.surface;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.chat.upgrade.mc.McInput;
 import java.io.IOException;
 
 import com.chat.upgrade.ChatUpgrade;
@@ -102,7 +102,7 @@ public final class ChatSurfaceController {
     }
 
     public static boolean pointerPressed(double pointerX, double pointerY, int button) {
-        if (button != InputConstants.MOUSE_BUTTON_LEFT || STATE.presentationMode() != ChatPresentationMode.OPEN_PANEL
+        if (button != McInput.MOUSE_BUTTON_LEFT || STATE.presentationMode() != ChatPresentationMode.OPEN_PANEL
                 || pointerOperation != PointerOperation.NONE) {
             return false;
         }
@@ -177,7 +177,7 @@ public final class ChatSurfaceController {
     }
 
     public static boolean pointerReleased(int button) {
-        if (button != InputConstants.MOUSE_BUTTON_LEFT || pointerOperation == PointerOperation.NONE) {
+        if (button != McInput.MOUSE_BUTTON_LEFT || pointerOperation == PointerOperation.NONE) {
             return false;
         }
         boolean resizedHeight = pointerOperation == PointerOperation.RESIZE
@@ -210,7 +210,7 @@ public final class ChatSurfaceController {
     }
 
     public static boolean toggleMessageGroupSidebarAt(double pointerX, double pointerY, int button) {
-        if (button != InputConstants.MOUSE_BUTTON_LEFT || STATE.presentationMode() != ChatPresentationMode.OPEN_PANEL) {
+        if (button != McInput.MOUSE_BUTTON_LEFT || STATE.presentationMode() != ChatPresentationMode.OPEN_PANEL) {
             return false;
         }
         ChatSurfaceFrame frame = STATE.frame();

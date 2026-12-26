@@ -8,9 +8,8 @@ import java.util.regex.Pattern;
 
 import com.chat.upgrade.client.emoji.TwikooOwoRegistry;
 
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
+import com.chat.upgrade.mc.McText;
+import com.chat.upgrade.mc.McStyle;
 
 public final class InlineEmojiCodec {
     private static final Pattern INLINE_EMOJI = Pattern.compile("\\[:([^\\]\\r\\n]+)]");
@@ -19,14 +18,14 @@ public final class InlineEmojiCodec {
     private InlineEmojiCodec() {
     }
 
-    public record DecodedEmoji(Component modified, List<InlineEmojiSlot> slots) {
+    public record DecodedEmoji(McText modified, List<InlineEmojiSlot> slots) {
         public boolean hasSlots() {
             return slots != null && !slots.isEmpty();
         }
     }
 
-    public static DecodedEmoji decodeIncoming(Component original) {
-        List<StyledRun> runs = collectStyledRuns(original, Style.EMPTY);
+    public static DecodedEmoji decodeIncoming(McText original) {
+        List<StyledRun> runs = collectStyledRuns(original, McStyle.EMPTY);
         if (runs.isEmpty()) {
             return new DecodedEmoji(original, List.of());
         }
@@ -41,7 +40,7 @@ public final class InlineEmojiCodec {
             return new DecodedEmoji(original, List.of());
         }
 
-        MutableComponent out = Component.empty().withStyle(original.getStyle());
+        McText out = McText.empty().withStyle(original.getStyle());
         List<InlineEmojiSlot> slots = new ArrayList<>();
         int sourceCursor = 0;
         int outputCharIndex = 0;
@@ -57,7 +56,7 @@ public final class InlineEmojiCodec {
                 appendStyledText(out, styleAt(runs, fullText.length(), start), UNKNOWN_EMOJI_TEXT);
                 outputCharIndex += UNKNOWN_EMOJI_TEXT.length();
             } else {
-                Style markerStyle = InlineEmojiLayout.slotStyle(styleAt(runs, fullText.length(), start));
+                McStyle markerStyle = InlineEmojiLayout.slotStyle(styleAt(runs, fullText.length(), start));
                 appendStyledText(out, markerStyle, InlineEmojiLayout.slotText());
                 slots.add(new InlineEmojiSlot(outputCharIndex, icon, token));
                 outputCharIndex += InlineEmojiLayout.slotText().length();
@@ -70,7 +69,7 @@ public final class InlineEmojiCodec {
     }
 
     private static int appendOriginalRange(
-            MutableComponent out,
+            McText out,
             List<StyledRun> runs,
             int from,
             int to) {
@@ -98,18 +97,18 @@ public final class InlineEmojiCodec {
         return written;
     }
 
-    private static void appendStyledText(MutableComponent out, Style style, String fragment) {
+    private static void appendStyledText(McText out, McStyle style, String fragment) {
         if (fragment.isEmpty()) {
             return;
         }
-        MutableComponent bit = Component.literal(fragment);
+        McText bit = McText.literal(fragment);
         if (!style.isEmpty()) {
             bit.setStyle(style);
         }
         out.append(bit);
     }
 
-    private static Style styleAt(List<StyledRun> runs, int fullLength, int index) {
+    private static McStyle styleAt(List<StyledRun> runs, int fullLength, int index) {
         int clamped = Math.max(0, Math.min(index, Math.max(0, fullLength - 1)));
         int g = 0;
         for (StyledRun run : runs) {
@@ -119,27 +118,27 @@ public final class InlineEmojiCodec {
             }
             g = runEnd;
         }
-        return Style.EMPTY;
+        return McStyle.EMPTY;
     }
 
-    private record StyledRun(Style style, String text) {
+    private record StyledRun(McStyle style, String text) {
     }
 
-    private static List<StyledRun> collectStyledRuns(Component c, Style inherited) {
+    private static List<StyledRun> collectStyledRuns(McText c, McStyle inherited) {
         List<StyledRun> out = new ArrayList<>();
         collectStyledRunsInto(c, inherited, out);
         return out;
     }
 
-    private static void collectStyledRunsInto(Component c, Style inherited, List<StyledRun> out) {
-        Style here = inherited.applyTo(c.getStyle());
-        ComponentCompat.visit(c, (st, text) -> {
+    private static void collectStyledRunsInto(McText c, McStyle inherited, List<StyledRun> out) {
+        McStyle here = inherited.applyTo(c.getStyle());
+        c.visit( (st, text) -> {
             if (!text.isEmpty()) {
                 out.add(new StyledRun(here.applyTo(st), text));
             }
             return Optional.empty();
         }, here);
-        for (Component sibling : c.getSiblings()) {
+        for (McText sibling : c.getSiblings()) {
             collectStyledRunsInto(sibling, here, out);
         }
     }

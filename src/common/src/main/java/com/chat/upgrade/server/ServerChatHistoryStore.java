@@ -14,18 +14,17 @@ import com.chat.upgrade.net.StructuredChatEnvelope;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.level.storage.LevelResource;
+import com.chat.upgrade.mc.McServer;
 
 /** World-scoped, bounded persistent log for structured chat envelopes. */
 public final class ServerChatHistoryStore {
     private static final int CURRENT_SCHEMA_VERSION = 1;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-    private MinecraftServer server;
+    private McServer server;
     private final List<StructuredChatEnvelope> messages = new ArrayList<>();
 
-    public synchronized void bind(MinecraftServer nextServer) {
+    public synchronized void bind(McServer nextServer) {
         if (server == nextServer) {
             return;
         }
@@ -38,7 +37,7 @@ public final class ServerChatHistoryStore {
         trim();
     }
 
-    public synchronized void append(MinecraftServer activeServer, StructuredChatEnvelope envelope) {
+    public synchronized void append(McServer activeServer, StructuredChatEnvelope envelope) {
         bind(activeServer);
         if (!enabled() || envelope == null) {
             return;
@@ -49,7 +48,7 @@ public final class ServerChatHistoryStore {
         write();
     }
 
-    public synchronized void retract(MinecraftServer activeServer, String messageId) {
+    public synchronized void retract(McServer activeServer, String messageId) {
         bind(activeServer);
         if (!enabled() || messageId == null || messageId.isBlank()) {
             return;
@@ -60,7 +59,7 @@ public final class ServerChatHistoryStore {
         }
     }
 
-    public synchronized List<StructuredChatEnvelope> after(MinecraftServer activeServer, long afterTimestampMs, int requestedLimit) {
+    public synchronized List<StructuredChatEnvelope> after(McServer activeServer, long afterTimestampMs, int requestedLimit) {
         bind(activeServer);
         if (!enabled()) {
             return List.of();
@@ -128,8 +127,8 @@ public final class ServerChatHistoryStore {
         }
     }
 
-    private static Path pathFor(MinecraftServer server) {
-        return server.getWorldPath(LevelResource.ROOT)
+    private static Path pathFor(McServer server) {
+        return server.worldPath()
                 .resolve("chat-upgrade")
                 .resolve("chat-history.json");
     }

@@ -1,8 +1,8 @@
 package com.chat.upgrade.client.upload;
 import com.chat.upgrade.ChatUpgrade;
 import com.chat.upgrade.client.ui.chat.input.NativeFileDialogModal;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.language.I18n;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McI18n;
 
 import javax.imageio.ImageIO;
 import javax.swing.SwingUtilities;
@@ -94,7 +94,7 @@ public final class LocalImageSources {
 
     public static Optional<Path> pickAttachmentWithFileChooser() {
         if (GraphicsEnvironment.isHeadless()) {
-            ChatUpgrade.LOGGER.warn(I18n.get("chatupgrade.log.awt_headless_with_hint"));
+            ChatUpgrade.LOGGER.warn(McI18n.get("chatupgrade.log.awt_headless_with_hint"));
             return Optional.empty();
         }
         try {
@@ -103,13 +103,13 @@ public final class LocalImageSources {
             ChatUpgrade.LOGGER.warn("ChatUpgrade: AWT toolkit unavailable: {}", t.getMessage());
             return Optional.empty();
         }
-        return pickWithFileDialog(I18n.get("chatupgrade.file_chooser.attachment.title"), ATTACHMENT_EXTENSIONS);
+        return pickWithFileDialog(McI18n.get("chatupgrade.file_chooser.attachment.title"), ATTACHMENT_EXTENSIONS);
     }
 
     public static Optional<Path> pickAttachmentWithFileChooser(NativeFileDialogModal.Session session) {
         return pickWithFileDialog(
                 session,
-                I18n.get("chatupgrade.file_chooser.attachment.title"),
+                McI18n.get("chatupgrade.file_chooser.attachment.title"),
                 ATTACHMENT_EXTENSIONS);
     }
 
@@ -119,7 +119,7 @@ public final class LocalImageSources {
     public static Optional<Path> pickImageWithFileChooser() {
         if (GraphicsEnvironment.isHeadless()) {
             ChatUpgrade.LOGGER.warn(
-                    I18n.get("chatupgrade.log.awt_headless_with_hint"));
+                    McI18n.get("chatupgrade.log.awt_headless_with_hint"));
             return Optional.empty();
         }
         try {
@@ -128,12 +128,12 @@ public final class LocalImageSources {
             ChatUpgrade.LOGGER.warn("ChatUpgrade: AWT toolkit unavailable: {}", t.getMessage());
             return Optional.empty();
         }
-        return pickWithFileDialog(I18n.get("chatupgrade.file_chooser.image.title"), IMAGE_EXTENSIONS);
+        return pickWithFileDialog(McI18n.get("chatupgrade.file_chooser.image.title"), IMAGE_EXTENSIONS);
     }
 
     public static Optional<Path> pickAudioWithFileChooser() {
         if (GraphicsEnvironment.isHeadless()) {
-            ChatUpgrade.LOGGER.warn(I18n.get("chatupgrade.log.awt_headless"));
+            ChatUpgrade.LOGGER.warn(McI18n.get("chatupgrade.log.awt_headless"));
             return Optional.empty();
         }
         try {
@@ -142,12 +142,12 @@ public final class LocalImageSources {
             ChatUpgrade.LOGGER.warn("ChatUpgrade: AWT toolkit unavailable: {}", t.getMessage());
             return Optional.empty();
         }
-        return pickWithFileDialog(I18n.get("chatupgrade.file_chooser.audio.title"), AUDIO_EXTENSIONS);
+        return pickWithFileDialog(McI18n.get("chatupgrade.file_chooser.audio.title"), AUDIO_EXTENSIONS);
     }
 
     public static Optional<Path> pickVideoWithFileChooser() {
         if (GraphicsEnvironment.isHeadless()) {
-            ChatUpgrade.LOGGER.warn(I18n.get("chatupgrade.log.awt_headless"));
+            ChatUpgrade.LOGGER.warn(McI18n.get("chatupgrade.log.awt_headless"));
             return Optional.empty();
         }
         try {
@@ -156,16 +156,16 @@ public final class LocalImageSources {
             ChatUpgrade.LOGGER.warn("ChatUpgrade: AWT toolkit unavailable: {}", t.getMessage());
             return Optional.empty();
         }
-        return pickWithFileDialog(I18n.get("chatupgrade.file_chooser.video.title"), VIDEO_EXTENSIONS);
+        return pickWithFileDialog(McI18n.get("chatupgrade.file_chooser.video.title"), VIDEO_EXTENSIONS);
     }
 
     private static Optional<Path> pickWithFileDialog(String title, Set<String> extensions) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft == null || minecraft.getWindow() == null) {
+        McClient minecraft = McClient.getInstance();
+        if (minecraft == null || minecraft.window() == null) {
             return Optional.empty();
         }
         Optional<NativeFileDialogModal.Session> session = NativeFileDialogModal.tryOpen(
-                minecraft.getWindow().handle());
+                minecraft.window().handle());
         if (session.isEmpty()) {
             return Optional.empty();
         }

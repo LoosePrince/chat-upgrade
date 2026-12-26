@@ -1,7 +1,5 @@
 package com.chat.upgrade.client.ui.chat;
 
-import com.chat.upgrade.client.ui.render.GuiPipelines;
-import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,17 +29,21 @@ import com.chat.upgrade.client.ui.chat.viewport.RichChatMediaBox;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatMediaLayout;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatMediaSizing;
 
-import net.minecraft.client.Minecraft;
+import com.chat.upgrade.mc.McClickEvent;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McColor;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGeometry;
+import com.chat.upgrade.mc.McGraphics;
+import com.chat.upgrade.mc.McI18n;
+import com.chat.upgrade.mc.McPipelines;
+import com.chat.upgrade.mc.McResourceId;
+import com.chat.upgrade.mc.McStyle;
+import com.chat.upgrade.mc.McText;
+import com.chat.upgrade.mc.McUtil;
 import net.minecraft.client.gui.ActiveTextCollector;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
 
 /**
  * Registers screen-space hit parallelograms for inline chat images (same pose
@@ -178,11 +180,11 @@ public final class ChatUpgradeInlineImageInteraction {
         if (pose == null) {
             return;
         }
-        Font font = Minecraft.getInstance().font;
+        McFont font = McClient.getInstance().font();
         for (InlineEmojiSlot slot : slots) {
             InlineEmojiLayout.Placement placement = InlineEmojiLayout.place(
                     font,
-                    line.content(),
+                    com.chat.upgrade.mc.McFormattedText.of(line.content()),
                     slot.charIndex(),
                     0,
                     textTop);
@@ -220,10 +222,11 @@ public final class ChatUpgradeInlineImageInteraction {
             return;
         }
         Vector2f local = acc.chatupgrade$localMousePos();
-        if (!ActiveTextCollector.isPointInRectangle(local.x, local.y, emojiX, emojiY, emojiX + emojiSize, emojiY + emojiSize)) {
+        if (!McGeometry.pointInRect(local.x, local.y, emojiX, emojiY, emojiX + emojiSize, emojiY + emojiSize)) {
             return;
         }
-        GuiGraphicsExtractor gfx = acc.chatupgrade$graphics();
+        McGraphics gfx = McGraphics.of(acc.chatupgrade$graphics());
+        McFont font = McFont.of(acc.chatupgrade$font());
         ImageEntry entry = ImageLoader.getOrLoad(slot.iconUrl());
         int previewSize = Math.max(1, lineHeight * EMOJI_HOVER_LINES);
         int x = localMouseToLocalX(acc, acc.chatupgrade$globalMouseX()) + EMOJI_HOVER_OFFSET_X;
@@ -234,28 +237,28 @@ public final class ChatUpgradeInlineImageInteraction {
             gfx.fill(x - 1, y - 1, x1 + 1, y1 + 1, 0xCC0A0C10);
             switch (entry.getState()) {
                 case LOADED -> {
-                    Identifier textureId = entry.isAnimated() ? entry.textureIdAtMillis(net.minecraft.util.Util.getMillis())
+                    McResourceId textureId = entry.isAnimated() ? entry.textureIdAtMillis(McUtil.millis())
                             : entry.getTextureId();
                     if (textureId == null) {
                         return;
                     }
                     gfx.blit(
-                            GuiPipelines.TEXTURED,
+                            McPipelines.TEXTURED,
                             textureId,
                             x, y,
                             0.0f, 0.0f,
                             previewSize, previewSize,
                             entry.getTextureWidth(), entry.getTextureHeight(),
                             entry.getTextureWidth(), entry.getTextureHeight(),
-                            net.minecraft.util.ARGB.white(Math.min(1.0f, textOpacity + 0.1f)));
+                            McColor.white(Math.min(1.0f, textOpacity + 0.1f)));
                 }
                 case LOADING -> {
                     gfx.fill(x, y, x1, y1, 0xCC23262E);
-                    gfx.centeredText(acc.chatupgrade$font(), "…", x + previewSize / 2, y + previewSize / 2 - 4, 0xFFE6EAF2);
+                    gfx.centeredText(font, "…", x + previewSize / 2, y + previewSize / 2 - 4, 0xFFE6EAF2);
                 }
                 case FAILED -> {
                     gfx.fill(x, y, x1, y1, 0xCC3A1D1D);
-                    gfx.centeredText(acc.chatupgrade$font(), "x", x + previewSize / 2, y + previewSize / 2 - 4, 0xFFFFB0B0);
+                    gfx.centeredText(font, "x", x + previewSize / 2, y + previewSize / 2 - 4, 0xFFFFB0B0);
                 }
             }
         });
@@ -293,22 +296,22 @@ public final class ChatUpgradeInlineImageInteraction {
         Vector2f local = acc.chatupgrade$localMousePos();
         float lx = local.x;
         float ly = local.y;
-        if (!ActiveTextCollector.isPointInRectangle(lx, ly, 0, textTop, drawW, textTop + drawH)) {
+        if (!McGeometry.pointInRect(lx, ly, 0, textTop, drawW, textTop + drawH)) {
             return;
         }
-        Font font = acc.chatupgrade$font();
-        GuiGraphicsExtractor gfx = acc.chatupgrade$graphics();
+        McFont font = McFont.of(acc.chatupgrade$font());
+        McGraphics gfx = McGraphics.of(acc.chatupgrade$graphics());
         String state = switch (entry.getState()) {
-            case LOADING -> I18n.get("chatupgrade.inline.state.image_loading");
-            case LOADED -> I18n.get("chatupgrade.inline.state.image_loaded");
-            case FAILED -> I18n.get("chatupgrade.inline.state.image_failed");
+            case LOADING -> McI18n.get("chatupgrade.inline.state.image_loading");
+            case LOADED -> McI18n.get("chatupgrade.inline.state.image_loaded");
+            case FAILED -> McI18n.get("chatupgrade.inline.state.image_failed");
         };
-        Component tip = Component.literal(I18n.get("chatupgrade.inline.tip.preview_area", state));
+        McText tip = McText.literal(McI18n.get("chatupgrade.inline.tip.preview_area", state));
         gfx.setTooltipForNextFrame(font, font.split(tip, 210), acc.chatupgrade$globalMouseX(),
                 acc.chatupgrade$globalMouseY());
     }
 
-    public static @Nullable Style styleForScreenClick(int screenX, int screenY) {
+    public static @Nullable McStyle styleForScreenClick(int screenX, int screenY) {
         if (!ChatUpgradeChatRenderState.isInClipBounds(screenX, screenY)) {
             return null;
         }
@@ -321,14 +324,14 @@ public final class ChatUpgradeInlineImageInteraction {
             inv.invert();
             Vector2f local = inv.transformPosition(new Vector2f(screenX, screenY));
             if (p.resourceType == InlineResourceType.AUDIO) {
-                Style actionStyle = styleForAudioClick(p, local.x, local.y);
+                McStyle actionStyle = styleForAudioClick(p, local.x, local.y);
                 if (actionStyle != null) {
                     return actionStyle;
                 }
                 continue;
             }
             if (p.resourceType == InlineResourceType.VIDEO) {
-                Style actionStyle = styleForVideoClick(p, local.x, local.y);
+                McStyle actionStyle = styleForVideoClick(p, local.x, local.y);
                 if (actionStyle != null) {
                     return actionStyle;
                 }
@@ -336,49 +339,49 @@ public final class ChatUpgradeInlineImageInteraction {
             }
             if (p.resourceType == InlineResourceType.IMAGE) {
                 String name = p.resourceName == null ? "" : p.resourceName;
-                return Style.EMPTY.withClickEvent(ImagePreviewClickEvent.forUrlAndName(p.url, name));
+                return McStyle.EMPTY.withClickEvent(ImagePreviewClickEvent.forUrlAndName(p.url, name));
             }
             continue;
         }
         return null;
     }
 
-    private static @Nullable Style styleForAudioClick(Plane p, float localX, float localY) {
+    private static @Nullable McStyle styleForAudioClick(Plane p, float localX, float localY) {
         AudioAction action = resolveAudioAction(localX, localY, p.localLeft, p.localTop, p.localRight);
         return switch (action.kind()) {
-            case TOGGLE -> Style.EMPTY.withClickEvent(AudioControlClickEvent.forToggle(p.url));
-            case TOGGLE_LOOP -> Style.EMPTY.withClickEvent(AudioControlClickEvent.forToggleLoop(p.url));
+            case TOGGLE -> McStyle.EMPTY.withClickEvent(AudioControlClickEvent.forToggle(p.url));
+            case TOGGLE_LOOP -> McStyle.EMPTY.withClickEvent(AudioControlClickEvent.forToggleLoop(p.url));
             case OPEN_URL -> {
                 try {
-                    yield Style.EMPTY.withClickEvent(new ClickEvent.OpenUrl(URI.create(p.url)));
+                    yield McStyle.EMPTY.withClickEvent(McClickEvent.openUrl(p.url));
                 } catch (Exception e) {
                     yield null;
                 }
             }
-            case TOGGLE_FLOATING -> Style.EMPTY.withClickEvent(AudioFloatingWindowClickEvent.forToggle(p.url, p.resourceName));
+            case TOGGLE_FLOATING -> McStyle.EMPTY.withClickEvent(AudioFloatingWindowClickEvent.forToggle(p.url, p.resourceName));
             case TOGGLE_OPTIONS -> {
                 RichChatBounds bounds = new RichChatBounds(p.localLeft, p.localTop, p.localRight, p.localBottom);
                 RichChatBounds menu = RichChatMediaLayout.audio(bounds, true).popout();
                 Vector2f anchor = p.pose.transformPosition(new Vector2f(menu.right(), menu.bottom()));
-                yield Style.EMPTY.withClickEvent(AudioOptionsClickEvent.forToggle(
+                yield McStyle.EMPTY.withClickEvent(AudioOptionsClickEvent.forToggle(
                         p.url,
                         p.resourceName,
                         Math.round(anchor.x),
                         Math.round(anchor.y)));
             }
-            case SEEK -> Style.EMPTY.withClickEvent(AudioControlClickEvent.forSeek(p.url, action.ratio()));
+            case SEEK -> McStyle.EMPTY.withClickEvent(AudioControlClickEvent.forSeek(p.url, action.ratio()));
             case NONE -> null;
         };
     }
 
-    private static @Nullable Style styleForVideoClick(Plane p, float localX, float localY) {
+    private static @Nullable McStyle styleForVideoClick(Plane p, float localX, float localY) {
         VideoAction action = resolveVideoAction(p, localX, localY);
         return switch (action.kind()) {
-            case TOGGLE -> Style.EMPTY.withClickEvent(VideoControlClickEvent.forToggle(p.url));
-            case SEEK -> Style.EMPTY.withClickEvent(VideoControlClickEvent.forSeek(p.url, action.ratio()));
+            case TOGGLE -> McStyle.EMPTY.withClickEvent(VideoControlClickEvent.forToggle(p.url));
+            case SEEK -> McStyle.EMPTY.withClickEvent(VideoControlClickEvent.forSeek(p.url, action.ratio()));
             case OPEN_PREVIEW -> {
                 String name = p.resourceName == null ? "" : p.resourceName;
-                yield Style.EMPTY.withClickEvent(VideoPreviewClickEvent.forUrlAndName(p.url, name));
+                yield McStyle.EMPTY.withClickEvent(VideoPreviewClickEvent.forUrlAndName(p.url, name));
             }
             case NONE -> null;
         };
@@ -400,13 +403,13 @@ public final class ChatUpgradeInlineImageInteraction {
             return;
         }
         Vector2f local = acc.chatupgrade$localMousePos();
-        if (!ActiveTextCollector.isPointInRectangle(local.x, local.y, 0, textTop, drawW, textTop + drawH)) {
+        if (!McGeometry.pointInRect(local.x, local.y, 0, textTop, drawW, textTop + drawH)) {
             return;
         }
-        Font font = acc.chatupgrade$font();
-        GuiGraphicsExtractor gfx = acc.chatupgrade$graphics();
+        McFont font = McFont.of(acc.chatupgrade$font());
+        McGraphics gfx = McGraphics.of(acc.chatupgrade$graphics());
         String tipText = describeAudioHoverAction(local.x, local.y, textTop, drawW, url, entry);
-        Component tip = Component.literal(tipText);
+        McText tip = McText.literal(tipText);
         gfx.setTooltipForNextFrame(font, font.split(tip, 210), acc.chatupgrade$globalMouseX(),
                 acc.chatupgrade$globalMouseY());
     }
@@ -427,13 +430,13 @@ public final class ChatUpgradeInlineImageInteraction {
             return;
         }
         Vector2f local = acc.chatupgrade$localMousePos();
-        if (!ActiveTextCollector.isPointInRectangle(local.x, local.y, 0, textTop, drawW, textTop + drawH)) {
+        if (!McGeometry.pointInRect(local.x, local.y, 0, textTop, drawW, textTop + drawH)) {
             return;
         }
-        Font font = acc.chatupgrade$font();
-        GuiGraphicsExtractor gfx = acc.chatupgrade$graphics();
+        McFont font = McFont.of(acc.chatupgrade$font());
+        McGraphics gfx = McGraphics.of(acc.chatupgrade$graphics());
         String tipText = describeVideoHoverAction(local.x, local.y, textTop, drawW, drawH, url, entry);
-        Component tip = Component.literal(tipText);
+        McText tip = McText.literal(tipText);
         gfx.setTooltipForNextFrame(font, font.split(tip, 210), acc.chatupgrade$globalMouseX(),
                 acc.chatupgrade$globalMouseY());
     }
@@ -448,18 +451,18 @@ public final class ChatUpgradeInlineImageInteraction {
         long pos = AudioPlayerService.positionMs(url);
         return switch (action.kind()) {
             case TOGGLE -> AudioPlayerService.isPlaying(url)
-                    ? I18n.get("chatupgrade.inline.audio.button.pause")
-                    : I18n.get("chatupgrade.inline.audio.button.play");
+                    ? McI18n.get("chatupgrade.inline.audio.button.pause")
+                    : McI18n.get("chatupgrade.inline.audio.button.play");
             case TOGGLE_LOOP -> AudioPlayerService.isLoopEnabled(url)
-                    ? I18n.get("chatupgrade.inline.audio.button.loop_off")
-                    : I18n.get("chatupgrade.inline.audio.button.loop_on");
-            case OPEN_URL -> I18n.get("chatupgrade.inline.audio.button.open_url");
-            case TOGGLE_FLOATING -> I18n.get("chatupgrade.inline.audio.button.floating");
-            case TOGGLE_OPTIONS -> I18n.get("chatupgrade.inline.audio.button.options");
-            case SEEK -> I18n.get("chatupgrade.inline.audio.seek_to",
+                    ? McI18n.get("chatupgrade.inline.audio.button.loop_off")
+                    : McI18n.get("chatupgrade.inline.audio.button.loop_on");
+            case OPEN_URL -> McI18n.get("chatupgrade.inline.audio.button.open_url");
+            case TOGGLE_FLOATING -> McI18n.get("chatupgrade.inline.audio.button.floating");
+            case TOGGLE_OPTIONS -> McI18n.get("chatupgrade.inline.audio.button.options");
+            case SEEK -> McI18n.get("chatupgrade.inline.audio.seek_to",
                     ChatUpgradeFormatters.formatMs((long) (action.ratio() * Math.max(0L, total))));
             case NONE ->
-                I18n.get("chatupgrade.inline.audio.current",
+                McI18n.get("chatupgrade.inline.audio.current",
                         ChatUpgradeFormatters.formatMs(pos),
                         ChatUpgradeFormatters.formatMs(total));
         };
@@ -493,12 +496,12 @@ public final class ChatUpgradeInlineImageInteraction {
         VideoAction action = resolveVideoAction(pseudo, localX, localY);
         return switch (action.kind()) {
             case TOGGLE -> VideoPlayerService.isPlaying(url)
-                    ? I18n.get("chatupgrade.inline.video.button.pause")
-                    : I18n.get("chatupgrade.inline.video.button.play");
-            case SEEK -> I18n.get("chatupgrade.inline.video.seek_to",
+                    ? McI18n.get("chatupgrade.inline.video.button.pause")
+                    : McI18n.get("chatupgrade.inline.video.button.play");
+            case SEEK -> McI18n.get("chatupgrade.inline.video.seek_to",
                     ChatUpgradeFormatters.formatMs((long) (action.ratio() * Math.max(0L, total))));
-            case OPEN_PREVIEW -> I18n.get("chatupgrade.inline.video.open_preview");
-            case NONE -> I18n.get("chatupgrade.inline.video.current",
+            case OPEN_PREVIEW -> McI18n.get("chatupgrade.inline.video.open_preview");
+            case NONE -> McI18n.get("chatupgrade.inline.video.current",
                     ChatUpgradeFormatters.formatMs(pos),
                     ChatUpgradeFormatters.formatMs(total));
         };
@@ -563,7 +566,7 @@ public final class ChatUpgradeInlineImageInteraction {
         boolean compact = ChatClientConfigRuntime.uiPreferences().compactMediaCards();
         RichChatMediaLayout.VideoGeometry geometry = RichChatMediaLayout.video(
                 bounds,
-                Minecraft.getInstance().font,
+                McClient.getInstance().font(),
                 pos,
                 Math.max(0L, total),
                 p.mediaRawWidth,
@@ -626,7 +629,7 @@ public final class ChatUpgradeInlineImageInteraction {
         Matrix3x2f inv = new Matrix3x2f(p.pose);
         inv.invert();
         Vector2f local = inv.transformPosition(new Vector2f(screenX, screenY));
-        return ActiveTextCollector.isPointInRectangle(
+        return McGeometry.pointInRect(
                 local.x, local.y, p.localLeft, p.localTop, p.localRight, p.localBottom);
     }
 

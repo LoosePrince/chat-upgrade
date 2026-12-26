@@ -19,13 +19,13 @@ import com.chat.upgrade.client.ui.chat.surface.ChatAppearanceSnapshot;
 import com.chat.upgrade.client.ui.render.UiPrimitives;
 import com.chat.upgrade.client.ui.render.UiTextureAtlas;
 
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import com.chat.upgrade.client.ui.render.GuiPipelines;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.Util;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
+import com.chat.upgrade.mc.McPipelines;
+import com.chat.upgrade.mc.McI18n;
+import com.chat.upgrade.mc.McResourceId;
+import com.chat.upgrade.mc.McColor;
+import com.chat.upgrade.mc.McUtil;
 
 public final class RichChatMediaRenderer {
 
@@ -33,8 +33,8 @@ public final class RichChatMediaRenderer {
     }
 
     public static void paintNode(
-            GuiGraphicsExtractor gfx,
-            Font font,
+            McGraphics gfx,
+            McFont font,
             RichChatViewportMetrics metrics,
             RichChatRenderNode node,
             int contentToLocalY,
@@ -69,8 +69,8 @@ public final class RichChatMediaRenderer {
     }
 
     public static void paintNode(
-            GuiGraphicsExtractor gfx,
-            Font font,
+            McGraphics gfx,
+            McFont font,
             RichChatViewportMetrics metrics,
             RichChatRenderNode node,
             int contentToLocalY,
@@ -79,8 +79,8 @@ public final class RichChatMediaRenderer {
     }
 
     public static void paintAttachment(
-            GuiGraphicsExtractor gfx,
-            Font font,
+            McGraphics gfx,
+            McFont font,
             RichChatRenderNodeKind kind,
             RichChatBounds bounds,
             RichAttachment attachment,
@@ -107,8 +107,8 @@ public final class RichChatMediaRenderer {
     }
 
     private static void paintAttachmentContents(
-            GuiGraphicsExtractor gfx,
-            Font font,
+            McGraphics gfx,
+            McFont font,
             RichChatRenderNodeKind kind,
             RichChatBounds bounds,
             RichAttachment attachment,
@@ -142,8 +142,8 @@ public final class RichChatMediaRenderer {
     }
 
     public static void paintAttachment(
-            GuiGraphicsExtractor gfx,
-            Font font,
+            McGraphics gfx,
+            McFont font,
             RichChatRenderNodeKind kind,
             RichChatBounds bounds,
             RichAttachment attachment,
@@ -158,8 +158,8 @@ public final class RichChatMediaRenderer {
     }
 
     private static void paintText(
-            GuiGraphicsExtractor gfx,
-            Font font,
+            McGraphics gfx,
+            McFont font,
             RichChatViewportMetrics metrics,
             RichChatRenderNode node,
             RichChatBounds bounds,
@@ -187,8 +187,8 @@ public final class RichChatMediaRenderer {
     }
 
     private static void paintInlineEmojis(
-            GuiGraphicsExtractor gfx,
-            Font font,
+            McGraphics gfx,
+            McFont font,
             RichChatViewportMetrics metrics,
             RichChatRenderNode node,
             RichChatBounds bounds,
@@ -218,7 +218,7 @@ public final class RichChatMediaRenderer {
     }
 
     private static void paintInlineEmoji(
-            GuiGraphicsExtractor gfx,
+            McGraphics gfx,
             String url,
             int x,
             int y,
@@ -237,27 +237,27 @@ public final class RichChatMediaRenderer {
                     y + size,
                     UiPrimitives.withOpacity(tokens.emojiLoadingBackground(), opacity));
             case LOADED -> {
-                Identifier textureId = entry.isAnimated() ? entry.textureIdAtMillis(Util.getMillis())
+                McResourceId textureId = entry.isAnimated() ? entry.textureIdAtMillis(McUtil.millis())
                         : entry.getTextureId();
                 if (textureId == null) {
                     return;
                 }
                 gfx.blit(
-                        GuiPipelines.TEXTURED,
+                        McPipelines.TEXTURED,
                         textureId,
                         x, y,
                         0.0f, 0.0f,
                         size, size,
                         entry.getTextureWidth(), entry.getTextureHeight(),
                         entry.getTextureWidth(), entry.getTextureHeight(),
-                        ARGB.white(opacity));
+                        McColor.white(opacity));
             }
         }
     }
 
     private static void paintImage(
-            GuiGraphicsExtractor gfx,
-            Font font,
+            McGraphics gfx,
+            McFont font,
             RichChatBounds bounds,
             String url,
             float opacity,
@@ -272,8 +272,8 @@ public final class RichChatMediaRenderer {
     }
 
     private static void paintAudio(
-            GuiGraphicsExtractor gfx,
-            Font font,
+            McGraphics gfx,
+            McFont font,
             RichChatBounds bounds,
             String resourceName,
             String url,
@@ -288,8 +288,8 @@ public final class RichChatMediaRenderer {
 
         if (entry.getState() == AudioEntry.State.LOADING) {
             String label = entry.getLoadPhase() == AudioEntry.LoadPhase.DECODE
-                    ? I18n.get("chatupgrade.hud.audio.processing")
-                    : I18n.get("chatupgrade.hud.audio.downloading");
+                    ? McI18n.get("chatupgrade.hud.audio.processing")
+                    : McI18n.get("chatupgrade.hud.audio.downloading");
             gfx.text(
                     font,
                     visibleName,
@@ -374,8 +374,8 @@ public final class RichChatMediaRenderer {
     }
 
     private static void paintVideo(
-            GuiGraphicsExtractor gfx,
-            Font font,
+            McGraphics gfx,
+            McFont font,
             RichChatBounds bounds,
             String resourceName,
             String url,
@@ -409,8 +409,8 @@ public final class RichChatMediaRenderer {
                 UiPrimitives.withOpacity(tokens.mediaBackground(), opacity));
         if (entry.getState() == VideoEntry.State.LOADING) {
             String label = entry.getLoadPhase() == VideoEntry.LoadPhase.DECODE
-                    ? I18n.get("chatupgrade.hud.video.processing")
-                    : I18n.get("chatupgrade.hud.video.downloading");
+                    ? McI18n.get("chatupgrade.hud.video.processing")
+                    : McI18n.get("chatupgrade.hud.video.downloading");
             String visibleName = font.plainSubstrByWidth(name, Math.max(1, geometry.title().width()));
             gfx.text(
                     font,
@@ -423,7 +423,7 @@ public final class RichChatMediaRenderer {
                     font,
                     label,
                     geometry.preview().left() + geometry.preview().width() / 2,
-                    geometry.preview().top() + geometry.preview().height() / 2 - font.lineHeight / 2,
+                    geometry.preview().top() + geometry.preview().height() / 2 - font.lineHeight() / 2,
                     UiPrimitives.withOpacity(tokens.muted(), opacity));
             return;
         }
@@ -432,10 +432,10 @@ public final class RichChatMediaRenderer {
             return;
         }
 
-        Identifier textureId = VideoPlayerService.textureIdAtMillis(url, Util.getMillis());
+        McResourceId textureId = VideoPlayerService.textureIdAtMillis(url, McUtil.millis());
         if (textureId != null && geometry.frame().width() > 0 && geometry.frame().height() > 0) {
             gfx.blit(
-                    GuiPipelines.TEXTURED,
+                    McPipelines.TEXTURED,
                     textureId,
                     geometry.frame().left(), geometry.frame().top(),
                     0.0f, 0.0f,
@@ -444,7 +444,7 @@ public final class RichChatMediaRenderer {
                     entry.getRawHeight() > 0 ? entry.getRawHeight() : geometry.frame().height(),
                     entry.getRawWidth() > 0 ? entry.getRawWidth() : geometry.frame().width(),
                     entry.getRawHeight() > 0 ? entry.getRawHeight() : geometry.frame().height(),
-                    ARGB.white(opacity));
+                    McColor.white(opacity));
         }
 
         boolean playing = VideoPlayerService.isPlaying(url);
@@ -512,8 +512,8 @@ public final class RichChatMediaRenderer {
         paintProgress(gfx, geometry.progress(), pos, total, opacity, tokens);
     }
 
-    private static void paintDecodedImage(GuiGraphicsExtractor gfx, RichChatBounds bounds, ImageEntry entry, float opacity) {
-        Identifier textureId = entry.isAnimated() ? entry.textureIdAtMillis(Util.getMillis()) : entry.getTextureId();
+    private static void paintDecodedImage(McGraphics gfx, RichChatBounds bounds, ImageEntry entry, float opacity) {
+        McResourceId textureId = entry.isAnimated() ? entry.textureIdAtMillis(McUtil.millis()) : entry.getTextureId();
         if (textureId == null) {
             return;
         }
@@ -525,19 +525,19 @@ public final class RichChatMediaRenderer {
             return;
         }
         gfx.blit(
-                GuiPipelines.TEXTURED,
+                McPipelines.TEXTURED,
                 textureId,
                 bounds.left(), bounds.top(),
                 0.0f, 0.0f,
                 drawW, drawH,
                 texW, texH,
                 texW, texH,
-                ARGB.white(opacity));
+                McColor.white(opacity));
     }
 
     private static void paintImageLoading(
-            GuiGraphicsExtractor gfx,
-            Font font,
+            McGraphics gfx,
+            McFont font,
             RichChatBounds bounds,
             ImageEntry entry,
             float opacity,
@@ -552,7 +552,7 @@ public final class RichChatMediaRenderer {
                 cornerRadius,
                 UiPrimitives.withOpacity(tokens.loadingBackground(), opacity));
 
-        long t = Util.getMillis();
+        long t = McUtil.millis();
         int width = Math.max(1, bounds.width());
         int sweepW = Math.min(48, Math.max(1, width - 16));
         int travel = Math.max(1, width - 16 - sweepW);
@@ -565,19 +565,19 @@ public final class RichChatMediaRenderer {
                 UiPrimitives.withOpacity(tokens.progressFill(), opacity));
 
         String label = entry.getLoadPhase() == ImageEntry.LoadPhase.DECODE
-                ? I18n.get("chatupgrade.hud.image.processing")
-                : I18n.get("chatupgrade.hud.image.downloading");
+                ? McI18n.get("chatupgrade.hud.image.processing")
+                : McI18n.get("chatupgrade.hud.image.downloading");
         gfx.centeredText(
                 font,
                 label,
                 x0 + width / 2,
-                y0 + bounds.height() / 2 - font.lineHeight / 2,
+                y0 + bounds.height() / 2 - font.lineHeight() / 2,
                 UiPrimitives.withOpacity(tokens.muted(), opacity));
     }
 
     private static void paintPending(
-            GuiGraphicsExtractor gfx,
-            Font font,
+            McGraphics gfx,
+            McFont font,
             RichChatBounds bounds,
             float opacity,
             ChatAppearanceSnapshot.Media tokens,
@@ -589,7 +589,7 @@ public final class RichChatMediaRenderer {
                 UiPrimitives.withOpacity(tokens.pendingBackground(), opacity));
         gfx.text(
                 font,
-                I18n.get("chatupgrade.hud.image.downloading"),
+                McI18n.get("chatupgrade.hud.image.downloading"),
                 bounds.left() + 6,
                 bounds.top() + 1,
                 UiPrimitives.withOpacity(tokens.muted(), opacity),
@@ -597,8 +597,8 @@ public final class RichChatMediaRenderer {
     }
 
     private static void paintImageFailure(
-            GuiGraphicsExtractor gfx,
-            Font font,
+            McGraphics gfx,
+            McFont font,
             RichChatBounds bounds,
             float opacity,
             ChatAppearanceSnapshot.Media tokens,
@@ -610,7 +610,7 @@ public final class RichChatMediaRenderer {
                 UiPrimitives.withOpacity(tokens.failureBackground(), opacity));
         gfx.text(
                 font,
-                I18n.get("chatupgrade.inline.state.image_failed"),
+                McI18n.get("chatupgrade.inline.state.image_failed"),
                 bounds.left() + 6,
                 bounds.top() + 1,
                 UiPrimitives.withOpacity(tokens.failureText(), opacity),
@@ -618,8 +618,8 @@ public final class RichChatMediaRenderer {
     }
 
     private static void paintVideoFailure(
-            GuiGraphicsExtractor gfx,
-            Font font,
+            McGraphics gfx,
+            McFont font,
             RichChatBounds bounds,
             MediaFailureKind failureKind,
             float opacity,
@@ -632,7 +632,7 @@ public final class RichChatMediaRenderer {
                 UiPrimitives.withOpacity(tokens.failureBackground(), opacity));
         gfx.text(
                 font,
-                I18n.get(videoFailureTranslationKey(failureKind)),
+                McI18n.get(videoFailureTranslationKey(failureKind)),
                 bounds.left() + 6,
                 bounds.top() + 1,
                 UiPrimitives.withOpacity(tokens.failureText(), opacity),
@@ -654,8 +654,8 @@ public final class RichChatMediaRenderer {
     }
 
     private static void paintFailure(
-            GuiGraphicsExtractor gfx,
-            Font font,
+            McGraphics gfx,
+            McFont font,
             RichChatBounds bounds,
             RichAttachment attachment,
             float opacity,
@@ -667,9 +667,9 @@ public final class RichChatMediaRenderer {
                 cornerRadius,
                 UiPrimitives.withOpacity(tokens.failureBackground(), opacity));
         String label = switch (attachment.type()) {
-            case IMAGE -> I18n.get("chatupgrade.inline.state.image_failed");
-            case AUDIO -> I18n.get("chatupgrade.hud.audio.failed");
-            case VIDEO -> I18n.get("chatupgrade.hud.video.failed");
+            case IMAGE -> McI18n.get("chatupgrade.inline.state.image_failed");
+            case AUDIO -> McI18n.get("chatupgrade.hud.audio.failed");
+            case VIDEO -> McI18n.get("chatupgrade.hud.video.failed");
         };
         gfx.text(
                 font,
@@ -681,7 +681,7 @@ public final class RichChatMediaRenderer {
     }
 
     private static void paintButton(
-            GuiGraphicsExtractor gfx,
+            McGraphics gfx,
             RichChatBounds bounds,
             UiTextureAtlas.Icon icon,
             float opacity,
@@ -707,7 +707,7 @@ public final class RichChatMediaRenderer {
     }
 
     private static void paintProgress(
-            GuiGraphicsExtractor gfx,
+            McGraphics gfx,
             RichChatBounds bounds,
             long positionMs,
             long durationMs,

@@ -1,13 +1,13 @@
 package com.chat.upgrade.client.ui.chat;
-import com.chat.upgrade.ChatUpgrade;
-import net.minecraft.nbt.StringTag;
-import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.resources.Identifier;
 
 import java.util.Optional;
 
+import com.chat.upgrade.ChatUpgrade;
+import com.chat.upgrade.mc.McClickEvent;
+import com.chat.upgrade.mc.McResourceId;
+
 public final class AudioControlClickEvent {
-    public static final Identifier ID = Identifier.fromNamespaceAndPath(ChatUpgrade.MOD_ID, "audio_control");
+    public static final McResourceId ID = McResourceId.of(ChatUpgrade.MOD_ID, "audio_control");
 
     public enum Action { TOGGLE, TOGGLE_LOOP, SEEK }
 
@@ -15,27 +15,24 @@ public final class AudioControlClickEvent {
 
     private AudioControlClickEvent() {}
 
-    public static ClickEvent forToggle(String url) {
-        return new ClickEvent.Custom(ID, Optional.of(StringTag.valueOf("toggle|" + url)));
+    public static McClickEvent forToggle(String url) {
+        return McClickEvent.custom(ID, "toggle|" + url);
     }
 
-    public static ClickEvent forSeek(String url, double ratio) {
+    public static McClickEvent forSeek(String url, double ratio) {
         double r = Math.clamp(ratio, 0.0, 1.0);
-        return new ClickEvent.Custom(ID, Optional.of(StringTag.valueOf("seek|" + url + "|" + r)));
+        return McClickEvent.custom(ID, "seek|" + url + "|" + r);
     }
 
-    public static ClickEvent forToggleLoop(String url) {
-        return new ClickEvent.Custom(ID, Optional.of(StringTag.valueOf("loop|" + url)));
+    public static McClickEvent forToggleLoop(String url) {
+        return McClickEvent.custom(ID, "loop|" + url);
     }
 
-    public static Optional<Parsed> parse(ClickEvent event) {
-        if (!(event instanceof ClickEvent.Custom custom)) {
+    public static Optional<Parsed> parse(McClickEvent event) {
+        if (event == null || !event.isCustom(ID)) {
             return Optional.empty();
         }
-        if (!ID.equals(custom.id()) || custom.payload().isEmpty()) {
-            return Optional.empty();
-        }
-        String raw = custom.payload().get().asString().orElse("");
+        String raw = event.customPayload().orElse("");
         if (raw.isBlank()) {
             return Optional.empty();
         }

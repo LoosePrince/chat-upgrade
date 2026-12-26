@@ -19,12 +19,12 @@ import com.chat.upgrade.client.net.servermedia.ServerMediaClient;
 import com.chat.upgrade.client.ui.chat.ChatUpgradeChatPipelineGate;
 import com.chat.upgrade.client.ui.chat.UpgradePhantomHudLayout;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatViewport;
-import com.chat.upgrade.client.ui.render.ClientTextures;
-import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.platform.Window;
+import com.chat.upgrade.mc.McTextures;
+import com.chat.upgrade.mc.McImage;
+import com.chat.upgrade.mc.McWindow;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McResourceId;
 
 public final class ImageLoader {
     static {
@@ -37,7 +37,7 @@ public final class ImageLoader {
     public static final int MAX_PREVIEW_WIDTH = 320;
 
     /**
-     * Extra multiplier on top of {@linkplain #previewTexelsPerGuiPixel(Window)
+     * Extra multiplier on top of {@linkplain #previewTexelsPerGuiPixel(McWindow)
      * logical→framebuffer density}:
      * texture is still blitted into the same MC-unit rectangle, but holds more
      * texels for sharper minification.
@@ -61,14 +61,14 @@ public final class ImageLoader {
      * Layout stays in MC units; texture resolution tracks this so ~one texel can
      * cover one physical pixel under the quad.
      */
-    public static double previewTexelsPerGuiPixelX(Window window) {
-        int sw = window.getGuiScaledWidth();
-        return sw <= 0 ? 1.0 : (double) window.getWidth() / sw;
+    public static double previewTexelsPerGuiPixelX(McWindow window) {
+        int sw = window.guiScaledWidth();
+        return sw <= 0 ? 1.0 : (double) window.width() / sw;
     }
 
-    public static double previewTexelsPerGuiPixelY(Window window) {
-        int sh = window.getGuiScaledHeight();
-        return sh <= 0 ? 1.0 : (double) window.getHeight() / sh;
+    public static double previewTexelsPerGuiPixelY(McWindow window) {
+        int sh = window.guiScaledHeight();
+        return sh <= 0 ? 1.0 : (double) window.height() / sh;
     }
 
     /**
@@ -76,16 +76,15 @@ public final class ImageLoader {
      * negative result; only an explicit reload starts another request.
      */
     public static void invalidateTextureCache() {
-        Minecraft mc = Minecraft.getInstance();
+        McClient mc = McClient.getInstance();
         if (mc == null)
             return;
-        var textures = mc.getTextureManager();
         CACHE.entrySet().removeIf(entry -> {
             ImageEntry image = entry.getValue();
             if (!image.isLoaded()) {
                 return false;
             }
-            image.forEachRegisteredTexture(textures::release);
+            image.forEachRegisteredTexture(McTextures::release);
             return true;
         });
         clearCompatLayoutRegistrations();
@@ -93,12 +92,11 @@ public final class ImageLoader {
     }
 
     public static void clearRuntimeCache() {
-        Minecraft mc = Minecraft.getInstance();
+        McClient mc = McClient.getInstance();
         if (mc != null) {
-            var textures = mc.getTextureManager();
             for (ImageEntry image : new ArrayList<>(CACHE.values())) {
                 if (image.isLoaded()) {
-                    image.forEachRegisteredTexture(textures::release);
+                    image.forEachRegisteredTexture(McTextures::release);
                 }
             }
         }
@@ -170,11 +168,10 @@ public final class ImageLoader {
         if (ServerMediaClient.isServerMediaUrl(url)) {
             ServerMediaClient.forgetRequestForUrl(url);
         }
-        Minecraft mc = Minecraft.getInstance();
+        McClient mc = McClient.getInstance();
         ImageEntry existing = CACHE.remove(url);
         if (mc != null && existing != null && existing.isLoaded()) {
-            var textures = mc.getTextureManager();
-            existing.forEachRegisteredTexture(textures::release);
+            existing.forEachRegisteredTexture(McTextures::release);
         }
         clearCompatLayoutRegistrations();
         getOrLoad(url);
@@ -309,10 +306,10 @@ public final class ImageLoader {
             scheduleAnimatedTextureRegistration(url, entry, r.frames(), r.delayMs());
             return;
         }
-        NativeImage img = RasterImageDecoder.decode(body);
+        McImage img = RasterImageDecoder.decode(body);
         if (logRasterSuccess) {
             ChatUpgrade.LOGGER.info("chat-upgrade: raster decode ok for {} ({}x{}, format={})",
-                    url, img.getWidth(), img.getHeight(), img.format().name());
+                    url, img.getWidth(), img.getHeight(), img.formatName());
         }
         scheduleTextureRegistration(url, entry, img);
     }
@@ -339,7 +336,7 @@ public final class ImageLoader {
 
     private static void markFailed(String url, ImageEntry entry, MediaFailureKind kind) {
         entry.setFailed(kind);
-        Minecraft mc = Minecraft.getInstance();
+        McClient mc = McClient.getInstance();
         if (mc == null) {
             RichChatViewport.invalidateMedia(url);
             return;
@@ -353,7 +350,7 @@ public final class ImageLoader {
     private record PreviewLayout(int displayW, int displayH, int texW, int texH) {
     }
 
-    private static @Nullable PreviewLayout computePreviewLayout(Window window, int rawW, int rawH) {
+    private static @Nullable PreviewLayout computePreviewLayout(McWindow window, int rawW, int rawH) {
         if (rawH == 0) {
             return null;
         }
@@ -395,11 +392,11 @@ public final class ImageLoader {
         return new int[] { fullW, fullH };
     }
 
-    private static void closeNativeImages(@Nullable NativeImage[] frames) {
+    private static void closeNativeImages(@Nullable McImage[] frames) {
         if (frames == null) {
             return;
         }
-        for (NativeImage ni : frames) {
+        for (McImage ni : frames) {
             if (ni != null) {
                 try {
                     ni.close();
@@ -412,17 +409,17 @@ public final class ImageLoader {
     private static void scheduleAnimatedTextureRegistration(
             String url,
             ImageEntry entry,
-            NativeImage[] frames,
+            McImage[] frames,
             int[] delayMs) {
-        Minecraft.getInstance().execute(() -> {
-            ArrayList<Identifier> registered = new ArrayList<>();
+        McClient.getInstance().execute(() -> {
+            ArrayList<McResourceId> registered = new ArrayList<>();
             try {
-                Minecraft mc = Minecraft.getInstance();
-                Window window = mc.getWindow();
-                NativeImage first = frames[0];
+                McClient mc = McClient.getInstance();
+                McWindow window = mc.window();
+                McImage first = frames[0];
                 int rawW = first.getWidth();
                 int rawH = first.getHeight();
-                String formatName = first.format().name();
+                String formatName = first.formatName();
 
                 PreviewLayout layout = computePreviewLayout(window, rawW, rawH);
                 if (layout == null) {
@@ -435,21 +432,21 @@ public final class ImageLoader {
                 int texW = layout.texW();
                 int texH = layout.texH();
 
-                Identifier[] ids = new Identifier[frames.length];
+                McResourceId[] ids = new McResourceId[frames.length];
                 for (int i = 0; i < frames.length; i++) {
-                    NativeImage img = frames[i];
+                    McImage img = frames[i];
                     int fw = img.getWidth();
                     int fh = img.getHeight();
-                    NativeImage scaled = new NativeImage(img.format(), texW, texH, false);
+                    McImage scaled = img.newSized(texW, texH);
                     img.resizeSubRectTo(0, 0, fw, fh, scaled);
                     img.close();
                     frames[i] = null;
 
                     int idNum = TEXTURE_COUNTER.getAndIncrement();
-                    Identifier location = Identifier.fromNamespaceAndPath(
+                    McResourceId location = McResourceId.of(
                             ChatUpgrade.MOD_ID, "upgrade_preview_" + idNum);
                     int finalId = idNum;
-                    ClientTextures.register(location, () -> "upgrade_preview_" + finalId, scaled);
+                    McTextures.register(location, () -> "upgrade_preview_" + finalId, scaled);
                     registered.add(location);
                     ids[i] = location;
                 }
@@ -461,9 +458,9 @@ public final class ImageLoader {
             } catch (Exception e) {
                 ChatUpgrade.LOGGER.warn("chat-upgrade: failed to register animated texture for {}: {}", url,
                         e.getMessage());
-                Minecraft mc = Minecraft.getInstance();
-                for (Identifier id : registered) {
-                    mc.getTextureManager().release(id);
+                McClient mc = McClient.getInstance();
+                for (McResourceId id : registered) {
+                    McTextures.release(id);
                 }
                 closeNativeImages(frames);
                 markFailed(url, entry);
@@ -471,11 +468,11 @@ public final class ImageLoader {
         });
     }
 
-    private static void scheduleTextureRegistration(String url, ImageEntry entry, NativeImage img) {
-        Minecraft.getInstance().execute(() -> {
+    private static void scheduleTextureRegistration(String url, ImageEntry entry, McImage img) {
+        McClient.getInstance().execute(() -> {
             try {
-                Minecraft mc = Minecraft.getInstance();
-                Window window = mc.getWindow();
+                McClient mc = McClient.getInstance();
+                McWindow window = mc.window();
 
                 int rawW = img.getWidth();
                 int rawH = img.getHeight();
@@ -497,26 +494,26 @@ public final class ImageLoader {
                 // Generate two textures for static images:
                 // 1) HUD preview texture (small/supersampled)
                 // 2) Preview screen texture (much larger, capped)
-                NativeImage scaled = new NativeImage(img.format(), texW, texH, false);
+                McImage scaled = img.newSized(texW, texH);
                 img.resizeSubRectTo(0, 0, rawW, rawH, scaled);
-                NativeImage fullPreview = new NativeImage(img.format(), fullTexW, fullTexH, false);
+                McImage fullPreview = img.newSized(fullTexW, fullTexH);
                 img.resizeSubRectTo(0, 0, rawW, rawH, fullPreview);
-                entry.setDecodedFormatName(img.format().name());
+                entry.setDecodedFormatName(img.formatName());
                 img.close();
 
                 int id = TEXTURE_COUNTER.getAndIncrement();
-                Identifier location = Identifier.fromNamespaceAndPath(
+                McResourceId location = McResourceId.of(
                         ChatUpgrade.MOD_ID, "upgrade_preview_" + id);
 
                 int finalId = id;
-                NativeImage texturePixels = scaled;
-                ClientTextures.register(location, () -> "upgrade_preview_" + finalId, texturePixels);
+                McImage texturePixels = scaled;
+                McTextures.register(location, () -> "upgrade_preview_" + finalId, texturePixels);
 
                 int fullId = TEXTURE_COUNTER.getAndIncrement();
-                Identifier fullLocation = Identifier.fromNamespaceAndPath(
+                McResourceId fullLocation = McResourceId.of(
                         ChatUpgrade.MOD_ID, "upgrade_preview_full_" + fullId);
                 int finalFullId = fullId;
-                ClientTextures.register(fullLocation, () -> "upgrade_preview_full_" + finalFullId, fullPreview);
+                McTextures.register(fullLocation, () -> "upgrade_preview_full_" + finalFullId, fullPreview);
 
                 entry.setLoaded(location, fullLocation, displayW, displayH, texW, texH, fullTexW, fullTexH, rawW, rawH);
                 notifyCompatLayoutForUrl(url);

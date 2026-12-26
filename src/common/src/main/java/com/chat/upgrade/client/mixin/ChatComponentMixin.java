@@ -24,6 +24,8 @@ import com.chat.upgrade.client.media.video.VideoLoader;
 import com.chat.upgrade.client.ui.chat.ChatMessageClearService;
 import com.chat.upgrade.client.ui.chat.ChatUpgradeChatPipelineGate;
 import com.chat.upgrade.client.ui.chat.ChatUpgradeChatRenderState;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
 import com.chat.upgrade.client.ui.chat.InlineEmojiCodec;
 import com.chat.upgrade.client.ui.chat.InlineEmojiCoordinator;
 import com.chat.upgrade.client.ui.chat.notification.MentionNotificationService;
@@ -42,6 +44,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
+import com.chat.upgrade.mc.McText;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.util.Mth;
@@ -92,10 +96,11 @@ public abstract class ChatComponentMixin implements UpgradeChatHudSync {
         if (RichChatProjectionCoordinator.hasPending()) {
             return original;
         }
+        McText wrapped = McText.of(original);
         ChatPrivateMessageResolver.Resolution privateResolution = ChatPrivateMessageResolver.resolve(
-                original,
+                wrapped,
                 ChatAuthor.legacy(""));
-        InlineEmojiCodec.DecodedEmoji emojiDecoded = InlineEmojiCodec.decodeIncoming(original);
+        InlineEmojiCodec.DecodedEmoji emojiDecoded = InlineEmojiCodec.decodeIncoming(wrapped);
         if (emojiDecoded.hasSlots()) {
             InlineEmojiCoordinator.setPendingSlots(emojiDecoded.slots());
         } else {
@@ -124,7 +129,7 @@ public abstract class ChatComponentMixin implements UpgradeChatHudSync {
             }
             UpgradePhantomCoordinator.setPendingDecoded(attachments.getFirst());
         }
-        return decoded.modified();
+        return decoded.modified().unwrap();
     }
 
     @Unique
@@ -133,7 +138,7 @@ public abstract class ChatComponentMixin implements UpgradeChatHudSync {
         if (resolution == null || resolution.body() == null) {
             return resolution;
         }
-        Component decodedBody = UpgradeBracketCodec.decodeIncoming(resolution.body()).modified();
+        McText decodedBody = UpgradeBracketCodec.decodeIncoming(resolution.body()).modified();
         return new ChatPrivateMessageResolver.Resolution(
                 resolution.peerId(),
                 resolution.peerPlayerId(),
@@ -263,7 +268,7 @@ public abstract class ChatComponentMixin implements UpgradeChatHudSync {
             ChatUpgradeChatRenderState.resetScrollAnimation();
             return;
         }
-        ChatUpgradeChatRenderState.beginRenderPass(graphics, graphics.guiHeight(), getScale(), visibleHeight, maxWidth);
+        ChatUpgradeChatRenderState.beginRenderPass(McGraphics.of(graphics), graphics.guiHeight(), getScale(), visibleHeight, maxWidth);
     }
 
     //? if >=26.4 {
@@ -304,11 +309,11 @@ public abstract class ChatComponentMixin implements UpgradeChatHudSync {
             net.minecraft.client.gui.Font font) {
         if (!ChatUpgradeChatPipelineGate.isTakeoverMode()
                 && ChatUpgradeChatPipelineGate.shouldUseScrollEnhancements()) {
-            ChatUpgradeChatRenderState.endRenderPass(graphics);
+            ChatUpgradeChatRenderState.endRenderPass(McGraphics.of(graphics));
         }
-        MentionNotificationService.renderHud(graphics, font, graphics.guiWidth(), graphics.guiHeight());
+        MentionNotificationService.renderHud(McGraphics.of(graphics), McFont.of(font), graphics.guiWidth(), graphics.guiHeight());
         if (MinecraftGuiBridge.currentScreen(Minecraft.getInstance()) == null) {
-            VoiceShortcutService.renderPrompt(graphics, font, graphics.guiWidth(), graphics.guiHeight());
+            VoiceShortcutService.renderPrompt(McGraphics.of(graphics), McFont.of(font), graphics.guiWidth(), graphics.guiHeight());
         }
     }
 

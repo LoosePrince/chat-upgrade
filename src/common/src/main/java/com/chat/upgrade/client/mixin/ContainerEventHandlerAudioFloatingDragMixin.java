@@ -14,6 +14,7 @@ import com.chat.upgrade.client.ui.chat.ChatUpgradeChatPipelineGate;
 import com.chat.upgrade.client.ui.chat.interaction.ChatGestureArena;
 import com.chat.upgrade.client.ui.chat.surface.ChatSurfaceController;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatInteractionRouter;
+import com.chat.upgrade.mc.McMouseEvent;
 
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -64,7 +65,7 @@ public interface ContainerEventHandlerAudioFloatingDragMixin {
             return;
         }
         if (self instanceof ChatScreen screen
-                && AudioFloatingWindow.mouseDragged(event, dx, dy, screen.width, screen.height)) {
+                && AudioFloatingWindow.mouseDragged(McMouseEvent.of(event), dx, dy, screen.width, screen.height)) {
             cir.setReturnValue(true);
             return;
         }
@@ -137,7 +138,7 @@ public interface ContainerEventHandlerAudioFloatingDragMixin {
             cir.setReturnValue(true);
             return;
         }
-        if (AudioFloatingWindow.mouseReleased(event)) {
+        if (AudioFloatingWindow.mouseReleased(McMouseEvent.of(event))) {
             cir.setReturnValue(true);
         }
     }

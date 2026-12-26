@@ -47,13 +47,21 @@ import com.chat.upgrade.client.ui.chat.surface.ChatSurfaceController;
 import com.chat.upgrade.client.ui.chat.surface.ChatSurfaceFrame;
 import com.chat.upgrade.client.ui.chat.surface.ChatSurfaceRenderer;
 import com.chat.upgrade.client.ui.chat.surface.ChatSurfaceState;
-import com.chat.upgrade.client.ui.render.WidgetCompat;
 import com.chat.upgrade.client.ui.settings.ChatSettingsOverlay;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatBounds;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatInteractionRouter;
 import com.chat.upgrade.client.media.model.InlineResourceType;
 
-import net.minecraft.ChatFormatting;
+import com.chat.upgrade.mc.McCharEvent;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McEditBox;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McFormatting;
+import com.chat.upgrade.mc.McGraphics;
+import com.chat.upgrade.mc.McKeyEvent;
+import com.chat.upgrade.mc.McMouseEvent;
+import com.chat.upgrade.mc.McPreeditEvent;
+import com.chat.upgrade.mc.McText;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.CommandSuggestions;
@@ -136,7 +144,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
     private @org.jetbrains.annotations.Nullable AttachmentDraft chatupgrade$draggedAttachment;
 
     @Unique
-    private EditBox chatupgrade$emojiSearchBox;
+    private McEditBox chatupgrade$emojiSearchBox;
 
     @Unique
     private boolean chatupgrade$emojiSearchVisibleBeforeRender;
@@ -148,18 +156,18 @@ public abstract class ChatScreenRichInputMixin extends Screen
     @Inject(method = "init()V", at = @At("TAIL"))
     private void chatupgrade$initAttachmentControls(CallbackInfo ci) {
         ChatSurfaceController.onChatScreenOpened(this.width, this.height);
-        chatupgrade$emojiSearchBox = new EditBox(
-                this.font,
+        chatupgrade$emojiSearchBox = McEditBox.create(
+                McFont.of(this.font),
                 0,
                 0,
                 100,
                 16,
-                Component.translatable("chatupgrade.emoji.picker.search_hint"));
+                McText.translatable("chatupgrade.emoji.picker.search_hint"));
         chatupgrade$emojiSearchBox.setBordered(false);
-        chatupgrade$emojiSearchBox.setHint(Component.translatable("chatupgrade.emoji.picker.search_hint"));
+        chatupgrade$emojiSearchBox.setHint(McText.translatable("chatupgrade.emoji.picker.search_hint"));
         chatupgrade$emojiSearchBox.setVisible(false);
         chatupgrade$emojiSearchBox.setResponder(chatupgrade$emojiPopover::setSearchQuery);
-        this.addRenderableWidget(chatupgrade$emojiSearchBox);
+        this.addRenderableWidget(chatupgrade$emojiSearchBox.unwrap());
         chatupgrade$restoreComposerFocus();
         chatupgrade$refreshControls();
         chatupgrade$layoutComposerControls();
@@ -181,7 +189,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
                 chatupgrade$attachVoice(chatupgrade$pendingVoice);
             } else {
                 chatupgrade$clearPendingVoice();
-                chatupgrade$systemMessage(Component.translatable("chatupgrade.voice.cancelled").withStyle(ChatFormatting.GRAY));
+                chatupgrade$systemMessage(McText.translatable("chatupgrade.voice.cancelled").withStyle(McFormatting.GRAY));
             }
             cir.setReturnValue(true);
             return;
@@ -201,8 +209,8 @@ public abstract class ChatScreenRichInputMixin extends Screen
             chatupgrade$mentionCompletion.close();
             return;
         }
-        chatupgrade$mentionCompletion.refresh(this.minecraft, input);
-        if (chatupgrade$mentionCompletion.keyPressed(event, input)) {
+        chatupgrade$mentionCompletion.refresh(McClient.of(this.minecraft), McEditBox.of(input));
+        if (chatupgrade$mentionCompletion.keyPressed(McKeyEvent.of(event), McEditBox.of(input))) {
             cir.setReturnValue(true);
         }
     }
@@ -218,7 +226,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
         }
         if (chatupgrade$settingsOverlay.isOpen()) {
             boolean wasOpen = true;
-            chatupgrade$settingsOverlay.keyPressed(event);
+            chatupgrade$settingsOverlay.keyPressed(McKeyEvent.of(event));
             if (wasOpen && !chatupgrade$settingsOverlay.isOpen()) {
                 chatupgrade$restoreComposerFocus();
                 chatupgrade$refreshControls();
@@ -231,7 +239,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
                     && event.isCopy()
                     && ChatTextSelectionState.hasSelection()
                     && ChatSurfaceController.state().focusOwner() == ChatSurfaceState.FocusOwner.TIMELINE) {
-                ChatTextSelectionState.copySelection(this.minecraft);
+                ChatTextSelectionState.copySelection(McClient.of(this.minecraft));
                 cir.setReturnValue(true);
             } else if (ChatUpgradeChatPipelineGate.isTakeoverMode()
                     && chatupgrade$contextMenu.isOpen()) {
@@ -260,18 +268,18 @@ public abstract class ChatScreenRichInputMixin extends Screen
             MouseButtonEvent event,
             boolean doubleClick,
             CallbackInfoReturnable<Boolean> cir) {
-        chatupgrade$mentionCompletion.refresh(this.minecraft, input);
-        if (chatupgrade$mentionCompletion.mouseClicked(event, input)) {
+        chatupgrade$mentionCompletion.refresh(McClient.of(this.minecraft), McEditBox.of(input));
+        if (chatupgrade$mentionCompletion.mouseClicked(McMouseEvent.of(event), McEditBox.of(input))) {
             cir.setReturnValue(true);
             return;
         }
-        if (CompactAudioOptionsMenu.mouseClicked(event, this.font, this.width, this.height)) {
+        if (CompactAudioOptionsMenu.mouseClicked(McMouseEvent.of(event), McFont.of(this.font), this.width, this.height)) {
             cir.setReturnValue(true);
             return;
         }
         if (chatupgrade$settingsOverlay.isOpen()) {
             boolean wasOpen = true;
-            chatupgrade$settingsOverlay.mouseClicked(event, doubleClick, this.width, this.height);
+            chatupgrade$settingsOverlay.mouseClicked(McMouseEvent.of(event), doubleClick, this.width, this.height);
             if (wasOpen && !chatupgrade$settingsOverlay.isOpen()) {
                 chatupgrade$restoreComposerFocus();
                 chatupgrade$refreshControls();
@@ -350,7 +358,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
                     return;
                 }
                 EmojiPickerPopover.ClickResult emojiResult = chatupgrade$emojiPopover.mouseClicked(
-                        event,
+                        McMouseEvent.of(event),
                         this.width,
                         this.height,
                         chatupgrade$emojiButtonX(),
@@ -400,7 +408,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
             }
             if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && ChatUpgradeChatPipelineGate.isTakeoverMode()) {
                 java.util.Optional<AttachmentDraft> chip = ChatComposerRenderer.attachmentChipAt(
-                        this.font,
+                        McFont.of(this.font),
                         chatupgrade$composerState.drafts(),
                         chatupgrade$attachmentChipX(),
                         Math.max(chatupgrade$attachmentChipX() + 24, chatupgrade$attachmentChipRight()),
@@ -458,7 +466,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
             return;
         }
         EmojiPickerPopover.ClickResult result = chatupgrade$emojiPopover.mouseClicked(
-                event,
+                McMouseEvent.of(event),
                 this.width,
                 this.height,
                 chatupgrade$emojiButtonX(),
@@ -497,22 +505,22 @@ public abstract class ChatScreenRichInputMixin extends Screen
 
     @Override
     public boolean chatupgrade$updateSettingsDrag(MouseButtonEvent event, double dx, double dy) {
-        return chatupgrade$settingsOverlay.mouseDragged(event, dx, dy);
+        return chatupgrade$settingsOverlay.mouseDragged(McMouseEvent.of(event), dx, dy);
     }
 
     @Override
     public boolean chatupgrade$releaseSettingsDrag(MouseButtonEvent event) {
-        return chatupgrade$settingsOverlay.mouseReleased(event);
+        return chatupgrade$settingsOverlay.mouseReleased(McMouseEvent.of(event));
     }
 
     @Override
     public boolean chatupgrade$settingsCharTyped(CharacterEvent event) {
-        return chatupgrade$settingsOverlay.charTyped(event);
+        return chatupgrade$settingsOverlay.charTyped(McCharEvent.of(event));
     }
 
     @Override
     public boolean chatupgrade$settingsPreeditUpdated(PreeditEvent event) {
-        return chatupgrade$settingsOverlay.preeditUpdated(event);
+        return chatupgrade$settingsOverlay.preeditUpdated(McPreeditEvent.of(event));
     }
 
     @Override
@@ -571,13 +579,13 @@ public abstract class ChatScreenRichInputMixin extends Screen
                         chatupgrade$pendingVoiceDeadlineNanos = System.nanoTime() + 10_000_000_000L;
                     }
                 }
-                case TOO_SHORT -> chatupgrade$systemMessage(Component.translatable("chatupgrade.voice.too_short")
-                        .withStyle(ChatFormatting.RED));
-                case SILENT -> chatupgrade$systemMessage(Component.translatable(
+                case TOO_SHORT -> chatupgrade$systemMessage(McText.translatable("chatupgrade.voice.too_short")
+                        .withStyle(McFormatting.RED));
+                case SILENT -> chatupgrade$systemMessage(McText.translatable(
                         "chatupgrade.voice.silent",
-                        result.inputDevice()).withStyle(ChatFormatting.RED));
-                case FAILED -> chatupgrade$systemMessage(Component.translatable("chatupgrade.voice.failed")
-                        .withStyle(ChatFormatting.RED));
+                        result.inputDevice()).withStyle(McFormatting.RED));
+                case FAILED -> chatupgrade$systemMessage(McText.translatable("chatupgrade.voice.failed")
+                        .withStyle(McFormatting.RED));
                 case CANCELLED -> {
                 }
             }
@@ -587,10 +595,10 @@ public abstract class ChatScreenRichInputMixin extends Screen
     @Unique
     private void chatupgrade$attachVoice(VoiceRecordingSession.Result result) {
         if (result.wavBytes().length > ChatUpgradeConfig.get().maxUploadBytes) {
-            chatupgrade$systemMessage(Component.translatable(
+            chatupgrade$systemMessage(McText.translatable(
                     "chatupgrade.upload.too_large",
                     ChatUpgradeConfig.formatBytesHuman(ChatUpgradeConfig.get().maxUploadBytes),
-                    ChatUpgradeConfig.formatBytesHuman(result.wavBytes().length)).withStyle(ChatFormatting.RED));
+                    ChatUpgradeConfig.formatBytesHuman(result.wavBytes().length)).withStyle(McFormatting.RED));
             chatupgrade$clearPendingVoice();
             return;
         }
@@ -612,7 +620,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
     private void chatupgrade$expirePendingVoice() {
         if (chatupgrade$pendingVoice != null && System.nanoTime() >= chatupgrade$pendingVoiceDeadlineNanos) {
             chatupgrade$clearPendingVoice();
-            chatupgrade$systemMessage(Component.translatable("chatupgrade.voice.timeout").withStyle(ChatFormatting.GRAY));
+            chatupgrade$systemMessage(McText.translatable("chatupgrade.voice.timeout").withStyle(McFormatting.GRAY));
         }
     }
 
@@ -625,7 +633,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
     @Unique
     private void chatupgrade$renderVoiceShortcutPrompt(GuiGraphicsExtractor graphics) {
         if (!chatupgrade$settingsOverlay.isOpen()) {
-            VoiceShortcutService.renderPrompt(graphics, this.font, this.width, this.height);
+            VoiceShortcutService.renderPrompt(McGraphics.of(graphics), McFont.of(this.font), this.width, this.height);
         }
     }
 
@@ -637,7 +645,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
             return false;
         }
         ChatComposerRenderer.attachmentChipAt(
-                this.font,
+                McFont.of(this.font),
                 chatupgrade$composerState.drafts(),
                 chatupgrade$attachmentChipX(),
                 Math.max(chatupgrade$attachmentChipX() + 24, chatupgrade$attachmentChipRight()),
@@ -786,7 +794,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
                 chatupgrade$composerState.clearReplyIfCurrent(replyTarget);
                 chatupgrade$finishSuccessfulSubmit(normalizedMessage);
             } else {
-                chatupgrade$systemMessage(Component.translatable("chatupgrade.error.not_connected").withStyle(ChatFormatting.RED));
+                chatupgrade$systemMessage(McText.translatable("chatupgrade.error.not_connected").withStyle(McFormatting.RED));
             }
             cir.setReturnValue(true);
             return;
@@ -888,12 +896,12 @@ public abstract class ChatScreenRichInputMixin extends Screen
                 || chatupgrade$contextMenu.isOpen()) {
             chatupgrade$mentionCompletion.close();
         } else {
-            chatupgrade$mentionCompletion.refresh(this.minecraft, input);
+            chatupgrade$mentionCompletion.refresh(McClient.of(this.minecraft), McEditBox.of(input));
         }
         chatupgrade$layoutEmojiSearchBox();
         if (chatupgrade$emojiSearchBox != null) {
-            chatupgrade$emojiSearchVisibleBeforeRender = WidgetCompat.isVisible(chatupgrade$emojiSearchBox);
-            WidgetCompat.setVisible(chatupgrade$emojiSearchBox, false);
+            chatupgrade$emojiSearchVisibleBeforeRender = chatupgrade$emojiSearchBox.isVisible();
+            chatupgrade$emojiSearchBox.setVisible(false);
         }
     }
 
@@ -931,10 +939,10 @@ public abstract class ChatScreenRichInputMixin extends Screen
             return;
         }
         ChatComposerRenderer.paintInputPlaceholder(
-                graphics,
-                this.font,
+                McGraphics.of(graphics),
+                McFont.of(this.font),
                 ChatSurfaceController.state().appearance(),
-                RichChatBounds.ofSize(input.getX(), input.getY(), input.getWidth(), this.font.lineHeight),
+                RichChatBounds.ofSize(input.getX(), input.getY(), input.getWidth(), McFont.of(this.font).lineHeight()),
                 input.getValue(),
                 ChatClientConfigRuntime.uiPreferences().resolvedInputPlaceholder());
     }
@@ -975,29 +983,29 @@ public abstract class ChatScreenRichInputMixin extends Screen
             float partialTick) {
         boolean takeover = ChatUpgradeChatPipelineGate.isTakeoverMode();
         if (!takeover) {
-            ChatSurfaceRenderer.paintSettingsButton(graphics, chatupgrade$settingsButtonFrame());
+            ChatSurfaceRenderer.paintSettingsButton(McGraphics.of(graphics), chatupgrade$settingsButtonFrame());
         }
         if (takeover) {
             RichChatBounds composer = chatupgrade$composerBounds();
             chatupgrade$composerState.replyTarget().ifPresent(target -> ChatComposerRenderer.paintReplyPreview(
-                    graphics,
-                    this.font,
+                    McGraphics.of(graphics),
+                    McFont.of(this.font),
                     ChatSurfaceController.state().appearance(),
                     composer,
                     target));
         }
         int y = chatupgrade$buttonRowY();
         ChatComposerToolbar.render(
-                graphics,
-                this.font,
+                McGraphics.of(graphics),
+                McFont.of(this.font),
                 ChatSurfaceController.state().appearance(),
                 chatupgrade$toolbarLayout(),
                 chatupgrade$toolbarState,
                 mouseX,
                 mouseY);
         ChatComposerRenderer.paintAttachmentChips(
-                graphics,
-                this.font,
+                McGraphics.of(graphics),
+                McFont.of(this.font),
                 ChatSurfaceController.state().appearance(),
                 chatupgrade$composerState.drafts(),
                 chatupgrade$attachmentChipX(),
@@ -1030,12 +1038,12 @@ public abstract class ChatScreenRichInputMixin extends Screen
             int mouseY,
             float partialTick) {
         if (chatupgrade$emojiSearchBox != null) {
-            WidgetCompat.setVisible(chatupgrade$emojiSearchBox, chatupgrade$emojiSearchVisibleBeforeRender);
+            chatupgrade$emojiSearchBox.setVisible(chatupgrade$emojiSearchVisibleBeforeRender);
         }
         int y = chatupgrade$buttonRowY();
         chatupgrade$emojiPopover.render(
-                graphics,
-                this.font,
+                McGraphics.of(graphics),
+                McFont.of(this.font),
                 mouseX,
                 mouseY,
                 this.width,
@@ -1043,33 +1051,33 @@ public abstract class ChatScreenRichInputMixin extends Screen
                 chatupgrade$emojiButtonX(),
                 y,
                 chatupgrade$emojiButtonWidth());
-        if (chatupgrade$emojiSearchBox != null && WidgetCompat.isVisible(chatupgrade$emojiSearchBox)) {
-            WidgetCompat.extractWidgetRenderState(chatupgrade$emojiSearchBox, graphics, mouseX, mouseY, partialTick);
+        if (chatupgrade$emojiSearchBox != null && chatupgrade$emojiSearchBox.isVisible()) {
+            chatupgrade$emojiSearchBox.extractWidgetRenderState(McGraphics.of(graphics), mouseX, mouseY, partialTick);
         }
         chatupgrade$mentionCompletion.render(
-                graphics,
-                this.font,
-                input,
+                McGraphics.of(graphics),
+                McFont.of(this.font),
+                McEditBox.of(input),
                 mouseX,
                 mouseY,
                 this.width,
                 this.height);
         CompactAudioOptionsMenu.render(
-                graphics,
-                this.font,
+                McGraphics.of(graphics),
+                McFont.of(this.font),
                 mouseX,
                 mouseY,
                 this.width,
                 this.height);
         chatupgrade$contextMenu.render(
-                graphics,
-                this.font,
+                McGraphics.of(graphics),
+                McFont.of(this.font),
                 ChatSurfaceController.state().appearance(),
                 mouseX,
                 mouseY);
         chatupgrade$settingsOverlay.render(
-                graphics,
-                this.font,
+                McGraphics.of(graphics),
+                McFont.of(this.font),
                 mouseX,
                 mouseY,
                 this.width,
@@ -1077,14 +1085,14 @@ public abstract class ChatScreenRichInputMixin extends Screen
         chatupgrade$renderVoiceShortcutPrompt(graphics);
         if (chatupgrade$settingsOverlay.isOpen()) {
             MentionNotificationService.renderPassthrough(
-                    graphics,
-                    this.font,
+                    McGraphics.of(graphics),
+                    McFont.of(this.font),
                     this.width,
                     this.height);
         } else {
             MentionNotificationService.renderChatScreen(
-                    graphics,
-                    this.font,
+                    McGraphics.of(graphics),
+                    McFont.of(this.font),
                     this.width,
                     this.height);
         }
@@ -1201,15 +1209,15 @@ public abstract class ChatScreenRichInputMixin extends Screen
             chatupgrade$composerState.clearReplyIfCurrent(replyTarget);
             chatupgrade$finishSuccessfulSubmit(submittedMessage);
         } else {
-            chatupgrade$systemMessage(Component.translatable("chatupgrade.error.not_connected")
-                    .withStyle(ChatFormatting.RED));
+            chatupgrade$systemMessage(McText.translatable("chatupgrade.error.not_connected")
+                    .withStyle(McFormatting.RED));
         }
     }
 
     @Unique
     private void chatupgrade$pickAttachment() {
-        chatupgrade$systemMessage(Component.translatable("chatupgrade.upload.open_attachment_picker")
-                .withStyle(ChatFormatting.GRAY));
+        chatupgrade$systemMessage(McText.translatable("chatupgrade.upload.open_attachment_picker")
+                .withStyle(McFormatting.GRAY));
         NativeFileDialogModal.supplyAsync(
                 this.minecraft.getWindow().handle(),
                 AttachmentDraftResolver::pickFile)
@@ -1226,15 +1234,15 @@ public abstract class ChatScreenRichInputMixin extends Screen
     @Unique
     private void chatupgrade$setDraft(AttachmentDraft draft) {
         if (!chatupgrade$composerState.addDraft(draft)) {
-            chatupgrade$systemMessage(Component.translatable(
+            chatupgrade$systemMessage(McText.translatable(
                     "chatupgrade.input.error.too_many_attachments",
-                    ChatComposerState.MAX_DRAFTS).withStyle(ChatFormatting.RED));
+                    ChatComposerState.MAX_DRAFTS).withStyle(McFormatting.RED));
             return;
         }
-        chatupgrade$systemMessage(Component.translatable(
+        chatupgrade$systemMessage(McText.translatable(
                 "chatupgrade.input.attached",
                 ChatComposerRenderer.typeName(draft.type()),
-                draft.displayName()).withStyle(ChatFormatting.GRAY));
+                draft.displayName()).withStyle(McFormatting.GRAY));
         chatupgrade$refreshControls();
     }
 
@@ -1253,7 +1261,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
     @Unique
     private boolean chatupgrade$removeAttachmentAt(double mouseX, double mouseY) {
         return ChatComposerRenderer.attachmentAt(
-                this.font,
+                McFont.of(this.font),
                 chatupgrade$composerState.drafts(),
                 chatupgrade$attachmentChipX(),
                 Math.max(chatupgrade$attachmentChipX() + 24, chatupgrade$attachmentChipRight()),
@@ -1271,19 +1279,19 @@ public abstract class ChatScreenRichInputMixin extends Screen
     @Unique
     private void chatupgrade$handleSendStartResult(AttachmentSendController.SendStartResult result) {
         switch (result) {
-            case STARTED -> chatupgrade$systemMessage(AttachmentSendController.uploadHint().copy().withStyle(ChatFormatting.GRAY));
-            case NOT_CONNECTED -> chatupgrade$systemMessage(Component.translatable("chatupgrade.error.not_connected")
-                    .withStyle(ChatFormatting.RED));
-            case UPLOAD_IN_PROGRESS -> chatupgrade$systemMessage(Component.translatable("chatupgrade.input.error.uploading")
-                    .withStyle(ChatFormatting.GRAY));
-            case NOT_SENDABLE -> chatupgrade$systemMessage(Component.translatable("chatupgrade.input.error.not_sendable")
-                    .withStyle(ChatFormatting.RED));
+            case STARTED -> chatupgrade$systemMessage(AttachmentSendController.uploadHint().copy().withStyle(McFormatting.GRAY));
+            case NOT_CONNECTED -> chatupgrade$systemMessage(McText.translatable("chatupgrade.error.not_connected")
+                    .withStyle(McFormatting.RED));
+            case UPLOAD_IN_PROGRESS -> chatupgrade$systemMessage(McText.translatable("chatupgrade.input.error.uploading")
+                    .withStyle(McFormatting.GRAY));
+            case NOT_SENDABLE -> chatupgrade$systemMessage(McText.translatable("chatupgrade.input.error.not_sendable")
+                    .withStyle(McFormatting.RED));
             case TOO_LARGE -> chatupgrade$composerState.drafts().stream()
                     .filter(draft -> draft.status() == AttachmentDraft.Status.FAILED)
                     .map(AttachmentDraft::failureMessage)
                     .flatMap(java.util.Optional::stream)
                     .findFirst()
-                    .map(message -> Component.literal(message).withStyle(ChatFormatting.RED))
+                    .map(message -> McText.literal(message).withStyle(McFormatting.RED))
                     .ifPresent(this::chatupgrade$systemMessage);
             case NO_ATTACHMENT -> {
             }
@@ -1411,7 +1419,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
         if (input == null) {
             return;
         }
-        input.setHint(Component.empty());
+        input.setHint(McText.empty().unwrap());
         boolean mergedTakeoverInput = ChatUpgradeChatPipelineGate.isTakeoverMode()
                 && !chatupgrade$usesVanillaStyleInput();
         if (mergedTakeoverInput) {
@@ -1436,7 +1444,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
             return;
         }
         boolean visible = chatupgrade$emojiPopover.isVisible();
-        WidgetCompat.setVisible(chatupgrade$emojiSearchBox, visible);
+        chatupgrade$emojiSearchBox.setVisible(visible);
         if (!visible) {
             // `EditBox#setFocused(false)` updates Minecraft's process-wide text-input state.
             // Calling it every render pass for an already hidden widget disables the active
@@ -1517,7 +1525,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
         if (input != null) {
             input.setFocused(false);
         }
-        chatupgrade$settingsOverlay.open(this.font, this.width, this.height);
+        chatupgrade$settingsOverlay.open(McFont.of(this.font), this.width, this.height);
     }
 
     @Unique
@@ -1531,7 +1539,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
                 (int) Math.round(mouseY),
                 this.width,
                 this.height,
-                this.font);
+                McFont.of(this.font));
         if (opened) {
             ChatSurfaceController.setOverlay(ChatSurfaceState.Overlay.CONTEXT_MENU);
             ChatSurfaceController.setFocusOwner(ChatSurfaceState.FocusOwner.OVERLAY);
@@ -1548,7 +1556,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
         ChatMessageActionExecutor.execute(
                 selection,
                 chatupgrade$composerState,
-                this.minecraft,
+                McClient.of(this.minecraft),
                 this::chatupgrade$insertInputText)
                 .ifPresent(this::chatupgrade$systemMessage);
         ChatSurfaceController.setOverlay(ChatSurfaceState.Overlay.NONE);
@@ -1581,7 +1589,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
             return false;
         }
         RichChatBounds composer = chatupgrade$composerBounds();
-        return ChatComposerRenderer.isReplyCancelClick(this.font, composer, mouseX, mouseY);
+        return ChatComposerRenderer.isReplyCancelClick(McFont.of(this.font), composer, mouseX, mouseY);
     }
 
     @Unique
@@ -1592,7 +1600,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
         }
         chatupgrade$emojiPopover.toggle();
         if (chatupgrade$emojiSearchBox != null) {
-            WidgetCompat.setVisible(chatupgrade$emojiSearchBox, chatupgrade$emojiPopover.isVisible());
+            chatupgrade$emojiSearchBox.setVisible(chatupgrade$emojiPopover.isVisible());
             if (chatupgrade$emojiPopover.isVisible()) {
                 chatupgrade$focusEmojiSearchBox();
             }
@@ -1614,7 +1622,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
     @Unique
     private void chatupgrade$hideEmojiSearchBox() {
         if (chatupgrade$emojiSearchBox != null) {
-            WidgetCompat.setVisible(chatupgrade$emojiSearchBox, false);
+            chatupgrade$emojiSearchBox.setVisible(false);
             chatupgrade$emojiSearchBox.setFocused(false);
         }
         if (input != null && !chatupgrade$emojiPopover.isVisible()) {
@@ -1628,7 +1636,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
         if (chatupgrade$emojiSearchBox == null) {
             return;
         }
-        this.setFocused(chatupgrade$emojiSearchBox);
+        this.setFocused(chatupgrade$emojiSearchBox.unwrap());
         chatupgrade$emojiSearchBox.setFocused(true);
         if (input != null) {
             input.setFocused(false);
@@ -1667,10 +1675,10 @@ public abstract class ChatScreenRichInputMixin extends Screen
     }
 
     @Unique
-    private void chatupgrade$systemMessage(Component message) {
+    private void chatupgrade$systemMessage(McText message) {
         ChatComponent chat = MinecraftGuiBridge.chat(this.minecraft);
         if (chat != null) {
-            chat.addClientSystemMessage(message);
+            chat.addClientSystemMessage(message.unwrap());
         }
     }
 }

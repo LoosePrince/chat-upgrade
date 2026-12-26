@@ -2,6 +2,8 @@ package com.chat.upgrade.client.mixin;
 
 import com.chat.upgrade.client.ui.chat.notification.MentionNotificationService;
 import com.chat.upgrade.client.media.audio.VoiceShortcutService;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -44,10 +46,12 @@ public abstract class ScreenGlobalChatOverlayMixin {
         if ((Object) this instanceof ChatScreen || minecraft == null || minecraft.font == null) {
             return;
         }
-        VoiceShortcutService.renderPrompt(graphics, minecraft.font, graphics.guiWidth(), graphics.guiHeight());
+        McGraphics gfx = McGraphics.of(graphics);
+        McFont font = McFont.of(minecraft.font);
+        VoiceShortcutService.renderPrompt(gfx, font, graphics.guiWidth(), graphics.guiHeight());
         MentionNotificationService.renderPassthrough(
-                graphics,
-                minecraft.font,
+                gfx,
+                font,
                 graphics.guiWidth(),
                 graphics.guiHeight());
     }

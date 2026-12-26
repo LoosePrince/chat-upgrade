@@ -5,8 +5,8 @@ import com.chat.upgrade.client.ui.chat.viewport.RichChatBounds;
 import com.chat.upgrade.client.ui.render.UiPrimitives;
 import com.chat.upgrade.client.ui.render.UiTextureAtlas;
 
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
 
 /** Shared preview-screen paint primitives backed by the chat media appearance tokens. */
 final class MediaPreviewChrome {
@@ -14,8 +14,8 @@ final class MediaPreviewChrome {
     }
 
     static void paintFrame(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             MediaPreviewLayout.Frame frame,
             String title,
             String metadata,
@@ -45,8 +45,8 @@ final class MediaPreviewChrome {
     }
 
     static void paintCenteredState(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             RichChatBounds bounds,
             String label,
             int color) {
@@ -54,13 +54,13 @@ final class MediaPreviewChrome {
                 font,
                 label,
                 bounds.left() + bounds.width() / 2,
-                bounds.top() + bounds.height() / 2 - font.lineHeight / 2,
+                bounds.top() + bounds.height() / 2 - font.lineHeight() / 2,
                 color);
     }
 
     static void paintActionButton(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             RichChatBounds bounds,
             String text,
             ChatAppearanceSnapshot.Media tokens,
@@ -79,7 +79,7 @@ final class MediaPreviewChrome {
     }
 
     static void paintIconButton(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             RichChatBounds bounds,
             UiTextureAtlas.Icon icon,
             ChatAppearanceSnapshot.Media tokens,
@@ -102,7 +102,7 @@ final class MediaPreviewChrome {
     }
 
     static void paintProgress(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             RichChatBounds bounds,
             long positionMs,
             long durationMs,

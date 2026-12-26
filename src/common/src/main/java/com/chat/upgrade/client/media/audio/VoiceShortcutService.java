@@ -12,12 +12,11 @@ import com.chat.upgrade.client.ui.chat.input.ChatComposerState;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatBounds;
 import com.chat.upgrade.client.ui.render.UiPrimitives;
 
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.ChatComponent;
-import net.minecraft.network.chat.Component;
+import com.chat.upgrade.mc.McFormatting;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
+import com.chat.upgrade.mc.McText;
 
 /**
  * Owns the keyboard-initiated voice state independently of the active screen.
@@ -54,15 +53,15 @@ public final class VoiceShortcutService {
                 sendPending();
             } else {
                 clearPending();
-                systemMessage(Component.translatable("chatupgrade.voice.cancelled").withStyle(ChatFormatting.GRAY));
+                systemMessage(McText.translatable("chatupgrade.voice.cancelled").withStyle(McFormatting.GRAY));
             }
             return true;
         }
         if (!RECORDING.start(VoiceMessageController.Origin.SHORTCUT)) {
-            systemMessage(Component.translatable("chatupgrade.voice.busy").withStyle(ChatFormatting.GRAY));
+            systemMessage(McText.translatable("chatupgrade.voice.busy").withStyle(McFormatting.GRAY));
             return true;
         }
-        systemMessage(Component.translatable("chatupgrade.voice.started").withStyle(ChatFormatting.GRAY));
+        systemMessage(McText.translatable("chatupgrade.voice.started").withStyle(McFormatting.GRAY));
         return true;
     }
 
@@ -81,7 +80,7 @@ public final class VoiceShortcutService {
         RECORDING.takeCompletion().ifPresent(VoiceShortcutService::handleCompletion);
         if (pending != null && System.nanoTime() >= pendingDeadlineNanos) {
             clearPending();
-            systemMessage(Component.translatable("chatupgrade.voice.timeout").withStyle(ChatFormatting.GRAY));
+            systemMessage(McText.translatable("chatupgrade.voice.timeout").withStyle(McFormatting.GRAY));
         }
     }
 
@@ -96,10 +95,10 @@ public final class VoiceShortcutService {
     public static String prompt() {
         if (isRecording()) {
             long seconds = Math.max(0L, (elapsedMillis() + 999L) / 1_000L);
-            return Component.translatable("chatupgrade.voice.recording", seconds).getString();
+            return McText.translatable("chatupgrade.voice.recording", seconds).getString();
         }
         if (pending != null) {
-            return Component.translatable(
+            return McText.translatable(
                     "chatupgrade.voice.pending",
                     VoiceShortcutKey.label(ChatUpgradeConfig.get().voiceShortcutKey),
                     VoiceShortcutKey.label(ChatUpgradeConfig.get().voiceShortcutKey)).getString();
@@ -114,7 +113,7 @@ public final class VoiceShortcutService {
         SEND_STATE.clearForScreenClose();
     }
 
-    public static void renderPrompt(GuiGraphicsExtractor graphics, Font font, int width, int height) {
+    public static void renderPrompt(McGraphics graphics, McFont font, int width, int height) {
         String text = prompt();
         if (graphics == null || font == null || text.isBlank()) {
             return;
@@ -127,8 +126,8 @@ public final class VoiceShortcutService {
     }
 
     private static boolean isGameInputAvailable() {
-        Minecraft minecraft = Minecraft.getInstance();
-        return minecraft != null && minecraft.player != null;
+        McClient minecraft = McClient.getInstance();
+        return minecraft != null && minecraft.player() != null;
     }
 
     private static void handleCompletion(VoiceMessageController.Completion completion) {
@@ -137,18 +136,18 @@ public final class VoiceShortcutService {
             case READY -> {
                 pending = result;
                 pendingDeadlineNanos = System.nanoTime() + CONFIRMATION_WINDOW_NANOS;
-                systemMessage(Component.translatable(
+                systemMessage(McText.translatable(
                         "chatupgrade.voice.pending",
                         VoiceShortcutKey.label(ChatUpgradeConfig.get().voiceShortcutKey),
-                        VoiceShortcutKey.label(ChatUpgradeConfig.get().voiceShortcutKey)).withStyle(ChatFormatting.GRAY));
+                        VoiceShortcutKey.label(ChatUpgradeConfig.get().voiceShortcutKey)).withStyle(McFormatting.GRAY));
             }
-            case TOO_SHORT -> systemMessage(Component.translatable("chatupgrade.voice.too_short").withStyle(ChatFormatting.RED));
-            case SILENT -> systemMessage(Component.translatable(
+            case TOO_SHORT -> systemMessage(McText.translatable("chatupgrade.voice.too_short").withStyle(McFormatting.RED));
+            case SILENT -> systemMessage(McText.translatable(
                     "chatupgrade.voice.silent",
-                    result.inputDevice()).withStyle(ChatFormatting.RED));
+                    result.inputDevice()).withStyle(McFormatting.RED));
             case FAILED -> {
                 ChatUpgrade.LOGGER.warn("chat-upgrade: shortcut voice recording failed: {}", result.failureReason());
-                systemMessage(Component.translatable("chatupgrade.voice.failed").withStyle(ChatFormatting.RED));
+                systemMessage(McText.translatable("chatupgrade.voice.failed").withStyle(McFormatting.RED));
             }
             case CANCELLED -> {
             }
@@ -162,10 +161,10 @@ public final class VoiceShortcutService {
             return;
         }
         if (result.wavBytes().length > ChatUpgradeConfig.get().maxUploadBytes) {
-            systemMessage(Component.translatable(
+            systemMessage(McText.translatable(
                     "chatupgrade.upload.too_large",
                     ChatUpgradeConfig.formatBytesHuman(ChatUpgradeConfig.get().maxUploadBytes),
-                    ChatUpgradeConfig.formatBytesHuman(result.wavBytes().length)).withStyle(ChatFormatting.RED));
+                    ChatUpgradeConfig.formatBytesHuman(result.wavBytes().length)).withStyle(McFormatting.RED));
             return;
         }
         String displayName = result.fileName().endsWith(".wav")
@@ -179,7 +178,7 @@ public final class VoiceShortcutService {
                 AttachmentDraft.Source.RECORDING,
                 "audio/wav");
         if (!SEND_STATE.addDraft(draft)) {
-            systemMessage(Component.translatable("chatupgrade.voice.busy").withStyle(ChatFormatting.RED));
+            systemMessage(McText.translatable("chatupgrade.voice.busy").withStyle(McFormatting.RED));
             return;
         }
         AttachmentSendController.SendStartResult start = AttachmentSendController.sendCurrentDraft(
@@ -188,8 +187,8 @@ public final class VoiceShortcutService {
                 (finish, message) -> {
                     message.ifPresent(VoiceShortcutService::systemMessage);
                     if (finish == AttachmentSendController.SendFinishResult.SENT) {
-                        systemMessage(Component.translatable("chatupgrade.upload.audio_sent", displayName)
-                                .withStyle(ChatFormatting.GRAY));
+                        systemMessage(McText.translatable("chatupgrade.upload.audio_sent", displayName)
+                                .withStyle(McFormatting.GRAY));
                     }
                 });
         if (start != AttachmentSendController.SendStartResult.STARTED) {
@@ -200,13 +199,13 @@ public final class VoiceShortcutService {
         systemMessage(AttachmentSendController.uploadHint());
     }
 
-    private static Component sendStartFailure(AttachmentSendController.SendStartResult result) {
+    private static McText sendStartFailure(AttachmentSendController.SendStartResult result) {
         return switch (result) {
-            case NOT_CONNECTED -> Component.translatable("chatupgrade.error.not_connected").withStyle(ChatFormatting.RED);
-            case TOO_LARGE -> Component.translatable("chatupgrade.voice.failed").withStyle(ChatFormatting.RED);
-            case UPLOAD_IN_PROGRESS -> Component.translatable("chatupgrade.voice.busy").withStyle(ChatFormatting.GRAY);
-            case NO_ATTACHMENT, NOT_SENDABLE -> Component.translatable("chatupgrade.voice.failed").withStyle(ChatFormatting.RED);
-            case STARTED -> Component.empty();
+            case NOT_CONNECTED -> McText.translatable("chatupgrade.error.not_connected").withStyle(McFormatting.RED);
+            case TOO_LARGE -> McText.translatable("chatupgrade.voice.failed").withStyle(McFormatting.RED);
+            case UPLOAD_IN_PROGRESS -> McText.translatable("chatupgrade.voice.busy").withStyle(McFormatting.GRAY);
+            case NO_ATTACHMENT, NOT_SENDABLE -> McText.translatable("chatupgrade.voice.failed").withStyle(McFormatting.RED);
+            case STARTED -> McText.empty();
         };
     }
 
@@ -215,11 +214,7 @@ public final class VoiceShortcutService {
         pendingDeadlineNanos = 0L;
     }
 
-    private static void systemMessage(Component message) {
-        Minecraft minecraft = Minecraft.getInstance();
-        ChatComponent chat = MinecraftGuiBridge.chat(minecraft);
-        if (chat != null) {
-            chat.addClientSystemMessage(message);
-        }
+    private static void systemMessage(McText message) {
+        MinecraftGuiBridge.addClientSystemMessage(McClient.getInstance(), message);
     }
 }

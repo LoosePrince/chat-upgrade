@@ -51,9 +51,33 @@ flowchart TB
 | `server/ServerAttachmentService` | 附件 metadata 写入和查询。 |
 | `server/store` | 内存或磁盘媒体存储。 |
 
+### 统一 Minecraft 接口层
+
+`com.chat.upgrade.mc` 是公共代码访问 Minecraft 的唯一入口。业务类、状态层、布局、渲染、输入、媒体、命令和服务端路由都通过该包中的包装类型工作，不再直接引用 `net.minecraft.*` 或 `com.mojang.blaze3d.*`。版本差异（26.1/26.2/26.3/26.4/26.4.1）集中在包装类的 `//? if ...` 分支中，业务代码不感知版本。
+
+| 包装 | 覆盖范围 |
+| --- | --- |
+| `McText`、`McStyle`、`McFormatting`、`McClickEvent`、`McHoverEvent`、`McFormattedText` | 文本、样式、点击/悬停事件和格式化序列。 |
+| `McGraphics`、`McFont`、`McPose`、`McPipeline`、`McPipelines`、`McColor`、`McGeometry` | GUI 绘制、字体、姿态、渲染管线和颜色。 |
+| `McTexture`、`McTextures`、`McResourceId`、`McImage` | 纹理注册、资源标识和图片。 |
+| `McInput`、`McMouseEvent`、`McKeyEvent`、`McCharEvent`、`McPreeditEvent`、`McEditBox` | 输入常量、事件和编辑框。 |
+| `McClient`、`McClientPlayer`、`McClientLevel`、`McClientConnection`、`McWindow`、`McTeam`、`McSound`、`McPlayerInfo`、`McMessageSignature` | 客户端实例、玩家、连接、窗口、队伍和声音。 |
+| `McServer`、`McServerPlayer`、`McPlayerList` | 服务端实例、玩家和玩家列表。 |
+| `McI18n`、`McUtil`、`McMath`、`McChatGraphics` | 本地化、平台工具、数学和聊天图形访问。 |
+
+以下位置是明确的适配边界，允许直接引用 Minecraft 类型，但不得承载业务规则：
+
+- `com.chat.upgrade.mc`：版本包装实现。
+- `client/mixin`、`mixin`、`client/mixininterface`：Mixin 注入、访问器和 Mixin 接口。
+- `client/ui/screen`、`client/ui/settings/StandardColorPicker`：`Screen` 子类及其生命周期签名。
+- `client/ui/chat` 中直接处理 `GuiMessage.Line`、`ChatComponent` 或 `ActiveTextCollector` 的聊天行桥接类：`ChatUpgradeChatPipelineGate`、`ChatUpgradeInlineImageInteraction`、`InlineEmojiHudPaint`、`UpgradeHudInlinePaint`、`UpgradePhantomHudLayout`、`UpgradeChatHudSync`。
+- `client/MinecraftGuiBridge`：GUI/HUD 版本桥接。
+- `platform/net`、`net`：payload 编解码和网络注册边界。
+- `src/fabric`、`src/neoforge`：加载器入口、命令/网络适配器和平台服务实现。
+
 ### 加载器
 
-`src/common` 只依赖平台抽象；`src/fabric` 和 `src/neoforge` 分别实现入口、命令、网络注册和发送。`Platform.bootstrap(...)` 必须在公共逻辑读取配置目录或服务端状态之前完成。
+`src/common` 只依赖平台抽象和 `com.chat.upgrade.mc`；`src/fabric` 和 `src/neoforge` 分别实现入口、命令、网络注册和发送。`Platform.bootstrap(...)` 必须在公共逻辑读取配置目录或服务端状态之前完成。
 
 ## 两种运行模式
 

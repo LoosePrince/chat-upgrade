@@ -17,18 +17,17 @@ import com.chat.upgrade.client.ui.chat.viewport.RichChatViewportMetrics;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatViewportState;
 import com.chat.upgrade.client.ui.render.UiPrimitives;
 
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.ChatComponent;
-import com.chat.upgrade.client.ui.render.GuiPipelines;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
+import com.chat.upgrade.mc.McChatGraphics;
+import com.chat.upgrade.mc.McPipelines;
+import com.chat.upgrade.mc.McColor;
 
 public final class ChatSceneRenderer {
     private ChatSceneRenderer() {
     }
 
-    public static void paintSurface(GuiGraphicsExtractor graphics, Font font, ChatScene scene) {
+    public static void paintSurface(McGraphics graphics, McFont font, ChatScene scene) {
         if (scene == null) {
             return;
         }
@@ -48,9 +47,9 @@ public final class ChatSceneRenderer {
     }
 
     public static void paintTimeline(
-            ChatComponent.ChatGraphicsAccess graphics,
-            GuiGraphicsExtractor extractor,
-            Font font,
+            McChatGraphics graphics,
+            McGraphics extractor,
+            McFont font,
             ChatScene scene,
             RichChatViewportState state,
             int contentToLocalY,
@@ -156,9 +155,9 @@ public final class ChatSceneRenderer {
     }
 
     private static void paintMessageTextContent(
-            ChatComponent.ChatGraphicsAccess graphics,
-            GuiGraphicsExtractor extractor,
-            Font font,
+            McChatGraphics graphics,
+            McGraphics extractor,
+            McFont font,
             RichChatViewportMetrics metrics,
             RichChatMessageLayout message,
             ChatAppearanceSnapshot appearance,
@@ -187,9 +186,9 @@ public final class ChatSceneRenderer {
     }
 
     private static void paintAttachmentNodes(
-            ChatComponent.ChatGraphicsAccess graphics,
-            GuiGraphicsExtractor extractor,
-            Font font,
+            McChatGraphics graphics,
+            McGraphics extractor,
+            McFont font,
             RichChatViewportMetrics metrics,
             RichChatMessageLayout message,
             ChatAppearanceSnapshot appearance,
@@ -214,7 +213,7 @@ public final class ChatSceneRenderer {
     }
 
     public static void paintScrollbar(
-            ChatComponent.ChatGraphicsAccess graphics,
+            McChatGraphics graphics,
             ChatScene scene,
             RichChatViewportState state,
             boolean newMessageSinceScroll) {
@@ -248,7 +247,7 @@ public final class ChatSceneRenderer {
     }
 
     private static void paintMessageDecoration(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             RichChatMessageLayout message,
             ChatAppearanceSnapshot appearance,
             int contentToLocalY,
@@ -283,7 +282,7 @@ public final class ChatSceneRenderer {
     }
 
     private static void paintVanillaMessageBackground(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             RichChatMessageLayout message,
             ChatAppearanceSnapshot appearance,
             int contentToLocalY,
@@ -330,7 +329,7 @@ public final class ChatSceneRenderer {
     }
 
     private static void paintVanillaBackgroundRow(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             RichChatBounds messageBounds,
             RichChatBounds row,
             int background) {
@@ -343,7 +342,7 @@ public final class ChatSceneRenderer {
     }
 
     private static void paintReplyCard(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             RichChatMessageLayout message,
             ChatAppearanceSnapshot appearance,
             int contentToLocalY,
@@ -381,8 +380,8 @@ public final class ChatSceneRenderer {
     }
 
     private static void paintTextSelection(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             RichChatMessageLayout message,
             int contentToLocalY,
             float alpha) {
@@ -410,7 +409,7 @@ public final class ChatSceneRenderer {
         }
     }
 
-    private static String plainText(net.minecraft.util.FormattedCharSequence text) {
+    private static String plainText(com.chat.upgrade.mc.McFormattedText text) {
         StringBuilder plain = new StringBuilder();
         text.accept((index, style, codePoint) -> {
             plain.appendCodePoint(codePoint);
@@ -420,8 +419,8 @@ public final class ChatSceneRenderer {
     }
 
     private static void paintIdentity(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             RichChatViewportMetrics metrics,
             RichChatMessageLayout message,
             ChatAppearanceSnapshot appearance,
@@ -431,10 +430,10 @@ public final class ChatSceneRenderer {
             return;
         }
         RichChatBounds avatar = message.identityBounds().translateY(contentToLocalY);
-        int avatarColor = ARGB.color(
+        int avatarColor = McColor.color(
                 Math.clamp(Math.round(alpha * 255.0F), 0, 255),
                 message.timeline().avatar().backgroundRgb());
-        int foreground = ARGB.color(
+        int foreground = McColor.color(
                 Math.clamp(Math.round(alpha * metrics.textOpacity() * 255.0F), 0, 255),
                 message.timeline().avatar().foregroundRgb());
         int radius = appearance.avatarCornerRadius(Math.min(avatar.width(), avatar.height()));
@@ -450,7 +449,7 @@ public final class ChatSceneRenderer {
             paintAvatar = () -> {
                 String glyph = message.timeline().avatar().glyph();
                 int glyphX = avatar.left() + Math.max(1, (avatar.width() - font.width(glyph)) / 2);
-                int glyphY = avatar.top() + Math.max(1, (avatar.height() - font.lineHeight) / 2);
+                int glyphY = avatar.top() + Math.max(1, (avatar.height() - font.lineHeight()) / 2);
                 graphics.text(font, glyph, glyphX, glyphY, foreground, false);
             };
         }
@@ -468,8 +467,8 @@ public final class ChatSceneRenderer {
     }
 
     private static void paintMetadata(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             RichChatViewportMetrics metrics,
             RichChatMessageLayout message,
             ChatAppearanceSnapshot appearance,
@@ -488,8 +487,8 @@ public final class ChatSceneRenderer {
         int nameRgb = message.timeline().author().team().colorRgb() >= 0
                 ? message.timeline().author().team().colorRgb()
                 : appearance.identity().fallbackName() & 0x00FFFFFF;
-        int nameColor = ARGB.color(textAlpha, nameRgb);
-        int mutedColor = ARGB.color(textAlpha, appearance.surface().muted() & 0x00FFFFFF);
+        int nameColor = McColor.color(textAlpha, nameRgb);
+        int mutedColor = McColor.color(textAlpha, appearance.surface().muted() & 0x00FFFFFF);
         int cursorX = bounds.left();
         if (!author.isBlank()) {
             graphics.text(font, author, cursorX, bounds.top(), nameColor, false);
@@ -502,13 +501,13 @@ public final class ChatSceneRenderer {
     }
 
     private static void paintSkinAvatar(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             RichChatBounds bounds,
-            net.minecraft.resources.Identifier texture,
+            com.chat.upgrade.mc.McResourceId texture,
             float alpha) {
-        int color = ARGB.color(Math.clamp(Math.round(alpha * 255.0F), 0, 255), 0xFFFFFF);
+        int color = McColor.color(Math.clamp(Math.round(alpha * 255.0F), 0, 255), 0xFFFFFF);
         graphics.blit(
-                GuiPipelines.TEXTURED,
+                McPipelines.TEXTURED,
                 texture,
                 bounds.left(),
                 bounds.top(),
@@ -522,7 +521,7 @@ public final class ChatSceneRenderer {
                 64,
                 color);
         graphics.blit(
-                GuiPipelines.TEXTURED,
+                McPipelines.TEXTURED,
                 texture,
                 bounds.left(),
                 bounds.top(),
@@ -538,9 +537,9 @@ public final class ChatSceneRenderer {
     }
 
     private static void paintNode(
-            ChatComponent.ChatGraphicsAccess graphics,
-            GuiGraphicsExtractor extractor,
-            Font font,
+            McChatGraphics graphics,
+            McGraphics extractor,
+            McFont font,
             RichChatViewportMetrics metrics,
             RichChatRenderNode node,
             ChatAppearanceSnapshot appearance,

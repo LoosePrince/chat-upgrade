@@ -25,7 +25,9 @@ import com.mojang.blaze3d.platform.cursor.CursorTypes;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ActiveTextCollector;
-import net.minecraft.client.gui.Font;
+import com.chat.upgrade.mc.McChatGraphics;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ChatComponent;
 
@@ -84,7 +86,7 @@ public abstract class ChatComponentRichViewportMixin {
             return;
         }
 
-        GuiGraphicsExtractor extractor = ChatGraphicsAccessBridge.unwrap(graphics);
+        McGraphics extractor = ChatGraphicsAccessBridge.unwrap(graphics);
         int screenWidth = extractor == null
                 ? minecraft.getWindow().getGuiScaledWidth()
                 : extractor.guiWidth();
@@ -93,7 +95,8 @@ public abstract class ChatComponentRichViewportMixin {
                 screenHeight,
                 displayMode.foreground,
                 MinecraftGuiBridge.showRestrictedPrompt(displayMode));
-        Font font = minecraft.font;
+        McFont font = McFont.of(minecraft.font);
+        McGraphics gfx = extractor;
         RichChatViewportMetrics metrics = chatupgrade$metrics(screenHeight, displayMode, surfaceFrame);
         RichChatLayout layout = chatupgrade$layoutEngine.layoutFromStore(
                 font,
@@ -104,7 +107,7 @@ public abstract class ChatComponentRichViewportMixin {
         boolean paintsTimeline = !surfaceFrame.restricted() && layout.totalHeight() > 0;
 
         if (extractor != null) {
-            ChatSceneRenderer.paintSurface(extractor, font, scene);
+            ChatSceneRenderer.paintSurface(gfx, font, scene);
         }
 
         RichChatViewportState state = RichChatViewport.state();
@@ -114,7 +117,7 @@ public abstract class ChatComponentRichViewportMixin {
 
         boolean ownsClip = false;
         if (extractor != null) {
-            chatupgrade$beginClip(extractor, screenHeight, metrics, surfaceFrame);
+            chatupgrade$beginClip(gfx, screenHeight, metrics, surfaceFrame);
             ownsClip = true;
         }
 
@@ -150,8 +153,8 @@ public abstract class ChatComponentRichViewportMixin {
             if (paintsTimeline) {
                 Runnable paintTimeline = () -> {
                     ChatSceneRenderer.paintTimeline(
-                            graphics,
-                            extractor,
+                            McChatGraphics.of(graphics),
+                            gfx,
                             font,
                             scene,
                             state,
@@ -159,7 +162,7 @@ public abstract class ChatComponentRichViewportMixin {
                             ticks,
                             displayMode.foreground);
                     if (displayMode.foreground) {
-                        ChatSceneRenderer.paintScrollbar(graphics, scene, state, newMessageSinceScroll);
+                        ChatSceneRenderer.paintScrollbar(McChatGraphics.of(graphics), scene, state, newMessageSinceScroll);
                     }
                 };
                 if (extractor != null
@@ -167,7 +170,7 @@ public abstract class ChatComponentRichViewportMixin {
                         && surfaceFrame.appearance().vanillaStyleInput()
                         && surfaceFrame.appearance().cornerRadius() > 0) {
                     UiPrimitives.withBottomRoundedClip(
-                            extractor,
+                            gfx,
                             viewportBounds,
                             surfaceFrame.appearance().cornerRadius(),
                             paintTimeline);
@@ -176,18 +179,18 @@ public abstract class ChatComponentRichViewportMixin {
                 }
             }
             if (displayMode.foreground && paintsTimeline) {
-                chatupgrade$showRichHover(graphics, extractor, font);
+                chatupgrade$showRichHover(graphics, gfx, font);
             }
         } finally {
             if (ownsClip && extractor != null) {
-                ChatUpgradeChatRenderState.endRenderPass(extractor);
+                ChatUpgradeChatRenderState.endRenderPass(gfx);
             }
         }
     }
 
     @Unique
     private void chatupgrade$beginClip(
-            GuiGraphicsExtractor extractor,
+            McGraphics extractor,
             int screenHeight,
             RichChatViewportMetrics metrics,
             ChatSurfaceFrame surfaceFrame) {
@@ -212,9 +215,9 @@ public abstract class ChatComponentRichViewportMixin {
     @Unique
     private Matrix3x2f chatupgrade$activePose(
             ChatComponent.ChatGraphicsAccess graphics,
-            GuiGraphicsExtractor extractor) {
+            McGraphics extractor) {
         if (extractor != null) {
-            return new Matrix3x2f(extractor.pose());
+            return new Matrix3x2f(extractor.pose().unwrap());
         }
         if (graphics instanceof ChatUpgradeClickableTextOnlyGraphicsAccessor clickable) {
             ActiveTextCollector output = clickable.chatupgrade$output();
@@ -237,8 +240,8 @@ public abstract class ChatComponentRichViewportMixin {
     @Unique
     private void chatupgrade$showRichHover(
             ChatComponent.ChatGraphicsAccess graphics,
-            GuiGraphicsExtractor extractor,
-            Font font) {
+            McGraphics extractor,
+            McFont font) {
         if (extractor == null || !(graphics instanceof ChatUpgradeDrawingFocusedAccessor focused)) {
             return;
         }
@@ -251,7 +254,7 @@ public abstract class ChatComponentRichViewportMixin {
                 focused.chatupgrade$globalMouseX(),
                 focused.chatupgrade$globalMouseY());
         if (tooltip || RichChatInteractionRouter.styleForLocalClick(local.x, local.y) != null) {
-            extractor.requestCursor(CursorTypes.POINTING_HAND);
+            extractor.unwrap().requestCursor(CursorTypes.POINTING_HAND);
         }
     }
 

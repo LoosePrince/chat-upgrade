@@ -1,6 +1,6 @@
 package com.chat.upgrade.client.media.image;
 import com.chat.upgrade.ChatUpgrade;
-import com.mojang.blaze3d.platform.NativeImage;
+import com.chat.upgrade.mc.McImage;
 
 import javax.imageio.ImageReader;
 import java.awt.AlphaComposite;
@@ -35,7 +35,7 @@ public final class AnimatedMultiFrameDecoder {
             FrameDelaySource delaySource,
             String formatLabel
     ) {
-        ArrayList<NativeImage> frameList = new ArrayList<>();
+        ArrayList<McImage> frameList = new ArrayList<>();
         try {
             int numImages = reader.getNumImages(true);
             if (numImages < 2) {
@@ -78,7 +78,7 @@ public final class AnimatedMultiFrameDecoder {
                     return Optional.empty();
                 }
                 totalPixels += pixels;
-                NativeImage ni = RasterImageDecoder.fromBufferedImage(bi);
+                McImage ni = RasterImageDecoder.fromBufferedImage(bi);
                 frameList.add(ni);
                 int d;
                 try {
@@ -98,7 +98,7 @@ public final class AnimatedMultiFrameDecoder {
                 return Optional.empty();
             }
             int[] delays = delayList.stream().mapToInt(Integer::intValue).toArray();
-            return Optional.of(new AnimatedDecodeResult(frameList.toArray(new NativeImage[0]), delays));
+            return Optional.of(new AnimatedDecodeResult(frameList.toArray(new McImage[0]), delays));
         } catch (Exception e) {
             closeAll(frameList);
             ChatUpgrade.LOGGER.debug("ChatUpgrade: {} animated decode failed: {}", formatLabel, e.getMessage());
@@ -115,7 +115,7 @@ public final class AnimatedMultiFrameDecoder {
             FrameDelaySource delaySource,
             String formatLabel
     ) {
-        ArrayList<NativeImage> frameList = new ArrayList<>();
+        ArrayList<McImage> frameList = new ArrayList<>();
         ArrayList<Integer> delayList = new ArrayList<>();
         long totalPixels = 0L;
         try {
@@ -147,7 +147,7 @@ public final class AnimatedMultiFrameDecoder {
                     return Optional.empty();
                 }
                 totalPixels += pixels;
-                NativeImage ni = RasterImageDecoder.fromBufferedImage(bi);
+                McImage ni = RasterImageDecoder.fromBufferedImage(bi);
                 frameList.add(ni);
                 int d;
                 try {
@@ -162,7 +162,7 @@ public final class AnimatedMultiFrameDecoder {
                 return Optional.empty();
             }
             int[] delays = delayList.stream().mapToInt(Integer::intValue).toArray();
-            return Optional.of(new AnimatedDecodeResult(frameList.toArray(new NativeImage[0]), delays));
+            return Optional.of(new AnimatedDecodeResult(frameList.toArray(new McImage[0]), delays));
         } catch (Exception e) {
             closeAll(frameList);
             ChatUpgrade.LOGGER.debug("ChatUpgrade: {} sequential animated decode failed: {}", formatLabel, e.getMessage());
@@ -172,7 +172,7 @@ public final class AnimatedMultiFrameDecoder {
 
     /**
      * Like {@link #decodeFramesSequential(ImageReader, FrameDelaySource, String)}, but composites each frame onto a
-     * persistent canvas before converting to {@link NativeImage}. This is important for formats/readers that yield
+     * persistent canvas before converting to {@link McImage}. This is important for formats/readers that yield
      * delta frames with transparency (common for APNG), otherwise later frames may appear blank.
      */
     public static Optional<AnimatedDecodeResult> decodeFramesSequentialComposited(
@@ -180,7 +180,7 @@ public final class AnimatedMultiFrameDecoder {
             FrameDelaySource delaySource,
             String formatLabel
     ) {
-        ArrayList<NativeImage> frameList = new ArrayList<>();
+        ArrayList<McImage> frameList = new ArrayList<>();
         ArrayList<Integer> delayList = new ArrayList<>();
         long totalPixels = 0L;
         BufferedImage canvas = null;
@@ -230,7 +230,7 @@ public final class AnimatedMultiFrameDecoder {
                     g.drawImage(bi, 0, 0, null);
                 }
 
-                NativeImage ni = RasterImageDecoder.fromBufferedImage(canvas != null ? canvas : bi);
+                McImage ni = RasterImageDecoder.fromBufferedImage(canvas != null ? canvas : bi);
                 frameList.add(ni);
 
                 int d;
@@ -246,7 +246,7 @@ public final class AnimatedMultiFrameDecoder {
                 return Optional.empty();
             }
             int[] delays = delayList.stream().mapToInt(Integer::intValue).toArray();
-            return Optional.of(new AnimatedDecodeResult(frameList.toArray(new NativeImage[0]), delays));
+            return Optional.of(new AnimatedDecodeResult(frameList.toArray(new McImage[0]), delays));
         } catch (Exception e) {
             closeAll(frameList);
             ChatUpgrade.LOGGER.debug("ChatUpgrade: {} sequential composite decode failed: {}", formatLabel, e.getMessage());
@@ -261,8 +261,8 @@ public final class AnimatedMultiFrameDecoder {
         }
     }
 
-    private static void closeAll(ArrayList<NativeImage> frames) {
-        for (NativeImage ni : frames) {
+    private static void closeAll(ArrayList<McImage> frames) {
+        for (McImage ni : frames) {
             try {
                 ni.close();
             } catch (Exception ignored) {

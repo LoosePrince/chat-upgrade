@@ -5,14 +5,14 @@ import java.util.UUID;
 
 import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.resources.Identifier;
+import com.chat.upgrade.mc.McResourceId;
 
 public record ChatAvatar(
         @Nullable UUID playerId,
         String glyph,
         int backgroundRgb,
         int foregroundRgb,
-        @Nullable Identifier skinTexture) {
+        @Nullable McResourceId skinTexture) {
     private static final int[] FALLBACK_PALETTE = {
             0x5B7DB1,
             0x7B68A6,
@@ -48,7 +48,7 @@ public record ChatAvatar(
         int color = safeAuthor.team().colorRgb() >= 0
                 ? safeAuthor.team().colorRgb()
                 : paletteColor(identity.isBlank() ? safeKind.name() : identity);
-        Identifier skinTexture = safeKind.playerAuthored()
+        McResourceId skinTexture = safeKind.playerAuthored()
                 ? ChatIdentityResolver.skinTexture(safeAuthor)
                 : null;
         return new ChatAvatar(safeAuthor.playerId(), glyph, color, 0xFFFFFF, skinTexture);

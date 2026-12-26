@@ -10,7 +10,7 @@ import com.chat.upgrade.ChatUpgrade;
 import com.chat.upgrade.client.ChatUpgradeConfig;
 import com.chat.upgrade.client.plugin.FfmpegNativeBootstrap;
 
-import net.minecraft.client.Minecraft;
+import com.chat.upgrade.mc.McClient;
 
 public final class AudioPlayerService {
     private static final ConcurrentHashMap<String, AudioSession> SESSIONS = new ConcurrentHashMap<>();
@@ -50,7 +50,7 @@ public final class AudioPlayerService {
     private static CompletableFuture<Long> installOnClientThread(
             String url,
             FfmpegAudioDecoder.DecodedAudio decoded) {
-        Minecraft minecraft = Minecraft.getInstance();
+        McClient minecraft = McClient.getInstance();
         if (minecraft == null) {
             return CompletableFuture.failedFuture(new IllegalStateException("Minecraft client unavailable"));
         }

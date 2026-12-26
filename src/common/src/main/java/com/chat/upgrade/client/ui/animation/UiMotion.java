@@ -6,8 +6,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.chat.upgrade.client.ui.chat.state.RichChatMessage;
 import com.chat.upgrade.client.ui.chat.surface.ChatAppearanceRuntime;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.util.Util;
+import com.chat.upgrade.mc.McGraphics;
+import com.chat.upgrade.mc.McUtil;
 
 /** Shared, render-only entrance motion for Chat Upgrade UI surfaces. */
 public final class UiMotion {
@@ -31,7 +31,7 @@ public final class UiMotion {
 
     public static void begin(String key) {
         if (key != null && !key.isBlank()) {
-            ENTERED_AT_MS.put(key, Util.getMillis());
+            ENTERED_AT_MS.put(key, McUtil.millis());
         }
     }
 
@@ -49,8 +49,8 @@ public final class UiMotion {
         if (!enabled() || key == null || key.isBlank()) {
             return 1.0F;
         }
-        long startedAt = ENTERED_AT_MS.computeIfAbsent(key, ignored -> Util.getMillis());
-        return easeOutCubic((Util.getMillis() - startedAt) / (float) ENTER_DURATION_MS);
+        long startedAt = ENTERED_AT_MS.computeIfAbsent(key, ignored -> McUtil.millis());
+        return easeOutCubic((McUtil.millis() - startedAt) / (float) ENTER_DURATION_MS);
     }
 
     public static int enterFromLeft(String key, int distance) {
@@ -73,7 +73,7 @@ public final class UiMotion {
         return Math.round(10.0F * (1.0F - messageProgress(message, ticks)));
     }
 
-    public static void withTranslation(GuiGraphicsExtractor graphics, int x, int y, Runnable draw) {
+    public static void withTranslation(McGraphics graphics, int x, int y, Runnable draw) {
         if (graphics == null || draw == null) {
             return;
         }

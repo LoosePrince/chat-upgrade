@@ -4,20 +4,20 @@ import com.chat.upgrade.platform.command.CommandAdapter;
 import com.chat.upgrade.platform.command.CommandSink;
 
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.network.chat.Component;
+import com.chat.upgrade.mc.McText;
 
 public final class NeoForgeCommandAdapter implements CommandAdapter<CommandSourceStack> {
     @Override
     public CommandSink sink(CommandSourceStack source) {
         return new CommandSink() {
             @Override
-            public void feedback(Component message) {
-                source.sendSuccess(() -> message, false);
+            public void feedback(McText message) {
+                source.sendSuccess(message::unwrap, false);
             }
 
             @Override
-            public void error(Component message) {
-                source.sendFailure(message);
+            public void error(McText message) {
+                source.sendFailure(message.unwrap());
             }
         };
     }

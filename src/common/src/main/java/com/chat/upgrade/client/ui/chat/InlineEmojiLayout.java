@@ -1,12 +1,11 @@
 package com.chat.upgrade.client.ui.chat;
 
 import com.chat.upgrade.ChatUpgrade;
-
-import net.minecraft.client.gui.Font;
-import net.minecraft.network.chat.FontDescription;
-import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.FormattedCharSequence;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McFontDescription;
+import com.chat.upgrade.mc.McFormattedText;
+import com.chat.upgrade.mc.McResourceId;
+import com.chat.upgrade.mc.McStyle;
 
 /**
  * Defines the native text slot occupied by one inline emoji. The slot uses a
@@ -20,8 +19,8 @@ public final class InlineEmojiLayout {
     private static final int SLOT_ADVANCE_PX = 9;
     private static final int SIDE_GAP_PX = 1;
     private static final int ICON_SIZE_PX = SLOT_ADVANCE_PX - SIDE_GAP_PX * 2;
-    private static final FontDescription SLOT_FONT = new FontDescription.Resource(
-            Identifier.fromNamespaceAndPath(ChatUpgrade.MOD_ID, "inline_emoji_slot"));
+    private static final McFontDescription SLOT_FONT = McFontDescription.resource(
+            McResourceId.of(ChatUpgrade.MOD_ID, "inline_emoji_slot"));
 
     private InlineEmojiLayout() {
     }
@@ -33,8 +32,8 @@ public final class InlineEmojiLayout {
         return SLOT_TEXT;
     }
 
-    public static Style slotStyle(Style source) {
-        Style base = source == null ? Style.EMPTY : source;
+    public static McStyle slotStyle(McStyle source) {
+        McStyle base = source == null ? McStyle.EMPTY : source;
         return base
                 .withInsertion(SLOT_INSERTION)
                 .withFont(SLOT_FONT)
@@ -45,15 +44,15 @@ public final class InlineEmojiLayout {
                 .withObfuscated(false);
     }
 
-    public static boolean isSlot(int codePoint, Style style) {
+    public static boolean isSlot(int codePoint, McStyle style) {
         return codePoint == SLOT_CODE_POINT
                 && style != null
                 && SLOT_INSERTION.equals(style.getInsertion());
     }
 
     public static Placement place(
-            Font font,
-            FormattedCharSequence line,
+            McFont font,
+            McFormattedText line,
             int charIndex,
             int textX,
             int textY) {
@@ -64,7 +63,7 @@ public final class InlineEmojiLayout {
                 ICON_SIZE_PX);
     }
 
-    public static int prefixWidth(Font font, FormattedCharSequence line, int charIndex) {
+    public static int prefixWidth(McFont font, McFormattedText line, int charIndex) {
         if (font == null || line == null || charIndex <= 0) {
             return 0;
         }
@@ -72,8 +71,8 @@ public final class InlineEmojiLayout {
         return font.width(prefix(line, targetIndex));
     }
 
-    private static FormattedCharSequence prefix(FormattedCharSequence line, int targetIndex) {
-        return sink -> {
+    private static McFormattedText prefix(McFormattedText line, int targetIndex) {
+        return McFormattedText.fromSequence(sink -> {
             int[] logicalIndex = new int[] { 0 };
             return line.accept((index, style, codePoint) -> {
                 if (logicalIndex[0] >= targetIndex) {
@@ -86,10 +85,10 @@ public final class InlineEmojiLayout {
                 logicalIndex[0] += charCount;
                 return sink.accept(index, style, codePoint) && logicalIndex[0] < targetIndex;
             });
-        };
+        });
     }
 
-    private static int utf16Length(FormattedCharSequence line) {
+    private static int utf16Length(McFormattedText line) {
         int[] length = new int[] { 0 };
         line.accept((index, style, codePoint) -> {
             length[0] += Character.charCount(codePoint);

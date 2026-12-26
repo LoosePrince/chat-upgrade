@@ -3,7 +3,7 @@ package com.chat.upgrade.client.ui.screen;
 import com.chat.upgrade.client.ChatUpgradeFormatters;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatBounds;
 
-import net.minecraft.client.gui.Font;
+import com.chat.upgrade.mc.McFont;
 
 /** Shared preview-screen geometry; rendering and pointer routing consume the same bounds. */
 final class MediaPreviewLayout {
@@ -71,7 +71,7 @@ final class MediaPreviewLayout {
         return new ImageControls(zoomIn, zoomOut, rotate, reset, hint);
     }
 
-    static VideoControls videoControls(Frame frame, Font font, long positionMs, long durationMs) {
+    static VideoControls videoControls(Frame frame, McFont font, long positionMs, long durationMs) {
         int top = frame.footer().top() + (frame.footer().height() - CONTROL_HEIGHT) / 2;
         RichChatBounds play = RichChatBounds.ofSize(frame.footer().left() + PANEL_PADDING, top, 28, CONTROL_HEIGHT);
         String leftLabel = ChatUpgradeFormatters.formatMs(Math.max(0L, positionMs));

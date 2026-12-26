@@ -6,38 +6,36 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import org.jetbrains.annotations.Nullable;
 
-import com.chat.upgrade.client.MinecraftGuiBridge;
 import com.chat.upgrade.client.media.model.RichAttachment;
 import com.chat.upgrade.client.ui.chat.InlineEmojiSlot;
-
-import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MessageSignature;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McMessageSignature;
+import com.chat.upgrade.mc.McText;
 
 public record RichChatMessage(
         String messageId,
         ChatAuthor author,
         ChatMessageKind kind,
         @Nullable java.util.UUID privatePeerId,
-        @Nullable Component privateBodyComponent,
+        @Nullable McText privateBodyComponent,
         long serverTimestampMs,
         @Nullable ChatReplySummary replyTo,
         int addedTime,
-        Component component,
-        Component originalComponent,
+        McText component,
+        McText originalComponent,
         String plainText,
         String fallbackText,
         List<RichAttachment> attachments,
         List<InlineEmojiSlot> inlineEmojiSlots,
         RichChatMessageSource source,
-        @Nullable MessageSignature signature,
+        @Nullable McMessageSignature signature,
         RichChatMessageStatus status) {
     private static final AtomicLong LOCAL_IDS = new AtomicLong();
 
     public RichChatMessage(
             String messageId,
             String senderName,
-            Component component,
+            McText component,
             String fallbackText,
             List<RichAttachment> attachments,
             RichChatMessageSource source) {
@@ -65,14 +63,14 @@ public record RichChatMessage(
             String messageId,
             String senderName,
             int addedTime,
-            Component component,
-            Component originalComponent,
+            McText component,
+            McText originalComponent,
             String plainText,
             String fallbackText,
             List<RichAttachment> attachments,
             List<InlineEmojiSlot> inlineEmojiSlots,
             RichChatMessageSource source,
-            @Nullable MessageSignature signature,
+            @Nullable McMessageSignature signature,
             RichChatMessageStatus status) {
         this(
                 messageId,
@@ -102,7 +100,7 @@ public record RichChatMessage(
             privateBodyComponent = null;
         }
         serverTimestampMs = Math.max(0L, serverTimestampMs);
-        component = component == null ? Component.empty() : component;
+        component = component == null ? McText.empty() : component;
         originalComponent = originalComponent == null ? component : originalComponent;
         plainText = safeText(plainText);
         fallbackText = safeText(fallbackText);
@@ -112,8 +110,8 @@ public record RichChatMessage(
         status = status == null ? RichChatMessageStatus.VISIBLE : status;
         if (status == RichChatMessageStatus.DELETED) {
             replyTo = null;
-            component = Component.empty();
-            originalComponent = Component.empty();
+            component = McText.empty();
+            originalComponent = McText.empty();
             privateBodyComponent = null;
             plainText = "";
             fallbackText = "";
@@ -245,8 +243,8 @@ public record RichChatMessage(
                 nextStatus);
     }
 
-    public RichChatMessage withComponent(Component nextComponent, String nextPlainText, String nextFallbackText) {
-        Component safeComponent = nextComponent == null ? Component.empty() : nextComponent;
+    public RichChatMessage withComponent(McText nextComponent, String nextPlainText, String nextFallbackText) {
+        McText safeComponent = nextComponent == null ? McText.empty() : nextComponent;
         return new RichChatMessage(
                 messageId,
                 author,
@@ -272,8 +270,8 @@ public record RichChatMessage(
     }
 
     private static int currentGuiTicks() {
-        Minecraft minecraft = Minecraft.getInstance();
-        return MinecraftGuiBridge.guiTicks(minecraft);
+        McClient client = McClient.getInstance();
+        return client == null ? 0 : client.guiTicks();
     }
 
     private static String normalizeId(@Nullable String value) {

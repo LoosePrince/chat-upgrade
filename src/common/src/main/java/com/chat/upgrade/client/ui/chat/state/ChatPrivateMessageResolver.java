@@ -2,16 +2,17 @@ package com.chat.upgrade.client.ui.chat.state;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
 import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.contents.TranslatableContents;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McClientConnection;
+import com.chat.upgrade.mc.McClientPlayer;
+import com.chat.upgrade.mc.McPlayerInfo;
+import com.chat.upgrade.mc.McText;
 
 /** Resolves private-message ownership once, before the message enters the state store. */
 public final class ChatPrivateMessageResolver {
@@ -22,7 +23,7 @@ public final class ChatPrivateMessageResolver {
             UUID peerId,
             String peerPlayerId,
             ChatAuthor author,
-            @Nullable Component body) {
+            @Nullable McText body) {
         public Resolution {
             peerPlayerId = safe(peerPlayerId);
             if (peerId == null || author == null) {
@@ -54,7 +55,7 @@ public final class ChatPrivateMessageResolver {
         }
     }
 
-    public static @Nullable Resolution resolve(@Nullable Component component, @Nullable ChatAuthor fallbackAuthor) {
+    public static @Nullable Resolution resolve(@Nullable McText component, @Nullable ChatAuthor fallbackAuthor) {
         if (component == null) {
             return null;
         }
@@ -83,22 +84,22 @@ public final class ChatPrivateMessageResolver {
                     pending.peerId(),
                     peerPlayerId,
                     localAuthor(component, fallbackAuthor),
-                    Component.literal(pending.message()).withStyle(component.getStyle()));
+                    McText.literal(pending.message()).withStyle(component.getStyle()));
         }
 
         String text = component.getString();
         if (!looksPrivate(text)) {
             return null;
         }
-        PlayerInfo peer = uniqueMentionedPlayer(text);
-        if (peer == null || peer.getProfile() == null || peer.getProfile().id() == null) {
+        McPlayerInfo peer = uniqueMentionedPlayer(text);
+        if (peer == null || peer.id() == null) {
             return null;
         }
-        UUID peerId = peer.getProfile().id();
+        UUID peerId = peer.id();
         return new Resolution(
                 peerId,
-                peer.getProfile().name(),
-                playerAuthor(peerId, peer.getProfile().name(), component, fallbackAuthor),
+                peer.name(),
+                playerAuthor(peerId, peer.name(), component, fallbackAuthor),
                 null);
     }
 
@@ -106,21 +107,20 @@ public final class ChatPrivateMessageResolver {
         PENDING_OUTGOING.clear();
     }
 
-    private static @Nullable Translation findPrivateTranslation(Component component) {
-        if (component.getContents() instanceof TranslatableContents translated) {
-            String key = translated.getKey();
+    private static @Nullable Translation findPrivateTranslation(McText component) {
+        String key = component.translationKey();
+        if (key != null) {
+            List<Object> args = component.translationArgs();
             if (("commands.message.display.incoming".equals(key)
                     || "commands.message.display.outgoing".equals(key))
-                    && translated.getArgs().length > 0) {
+                    && !args.isEmpty()) {
                 return new Translation(
                         key,
-                        argumentText(translated.getArgs()[0]),
-                        translated.getArgs().length > 1
-                                ? argumentComponent(translated.getArgs()[1])
-                                : null);
+                        argumentText(args.get(0)),
+                        args.size() > 1 ? argumentComponent(args.get(1)) : null);
             }
-            for (Object argument : translated.getArgs()) {
-                if (argument instanceof Component child) {
+            for (Object argument : args) {
+                if (argument instanceof McText child) {
                     Translation nested = findPrivateTranslation(child);
                     if (nested != null) {
                         return nested;
@@ -128,7 +128,7 @@ public final class ChatPrivateMessageResolver {
                 }
             }
         }
-        for (Component sibling : component.getSiblings()) {
+        for (McText sibling : component.getSiblings()) {
             Translation nested = findPrivateTranslation(sibling);
             if (nested != null) {
                 return nested;
@@ -138,15 +138,15 @@ public final class ChatPrivateMessageResolver {
     }
 
     private static String argumentText(Object argument) {
-        return argument instanceof Component component
+        return argument instanceof McText component
                 ? component.getString()
                 : safe(String.valueOf(argument));
     }
 
-    private static Component argumentComponent(Object argument) {
-        return argument instanceof Component component
+    private static McText argumentComponent(Object argument) {
+        return argument instanceof McText component
                 ? component
-                : Component.literal(String.valueOf(argument));
+                : McText.literal(String.valueOf(argument));
     }
 
     private static @Nullable PendingOutgoing consumePendingFor(String renderedText) {
@@ -177,15 +177,13 @@ public final class ChatPrivateMessageResolver {
             return UUID.fromString(normalized);
         } catch (IllegalArgumentException ignored) {
         }
-        PlayerInfo player = playerInfo(normalized);
-        return player == null || player.getProfile() == null ? null : player.getProfile().id();
+        McPlayerInfo player = playerInfo(normalized);
+        return player == null ? null : player.id();
     }
 
     public static String playerName(@Nullable UUID playerId) {
-        PlayerInfo player = playerId == null ? null : playerInfo(playerId.toString());
-        return player == null || player.getProfile() == null
-                ? ""
-                : safe(player.getProfile().name());
+        McPlayerInfo player = playerId == null ? null : playerInfo(playerId.toString());
+        return player == null ? "" : safe(player.name());
     }
 
     private static String resolvedPlayerName(UUID playerId, String identity) {
@@ -205,15 +203,15 @@ public final class ChatPrivateMessageResolver {
     private static ChatAuthor playerAuthor(
             UUID playerId,
             String identity,
-            Component component,
+            McText component,
             @Nullable ChatAuthor fallbackAuthor) {
-        PlayerInfo player = playerInfo(playerId.toString());
-        if (player != null && player.getProfile() != null) {
+        McPlayerInfo player = playerInfo(playerId.toString());
+        if (player != null) {
             return ChatIdentityResolver.resolve(
                     new ChatAuthor(
                             playerId,
-                            player.getTabListDisplayName(),
-                            player.getProfile().name(),
+                            player.tabListDisplayName(),
+                            player.name(),
                             null,
                             false),
                     component,
@@ -222,7 +220,7 @@ public final class ChatPrivateMessageResolver {
         String name = safe(identity);
         ChatAuthor resolved = new ChatAuthor(
                 playerId,
-                Component.literal(name.isBlank() ? "?" : name),
+                McText.literal(name.isBlank() ? "?" : name),
                 name,
                 null,
                 false);
@@ -231,14 +229,15 @@ public final class ChatPrivateMessageResolver {
                 : resolved;
     }
 
-    private static ChatAuthor localAuthor(Component component, @Nullable ChatAuthor fallbackAuthor) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft != null && minecraft.player != null) {
+    private static ChatAuthor localAuthor(McText component, @Nullable ChatAuthor fallbackAuthor) {
+        McClient client = McClient.getInstance();
+        McClientPlayer player = client == null ? null : client.player();
+        if (player != null) {
             return ChatIdentityResolver.resolve(
                     new ChatAuthor(
-                            minecraft.player.getUUID(),
-                            minecraft.player.getDisplayName(),
-                            minecraft.player.getScoreboardName(),
+                            player.uuid(),
+                            player.displayName(),
+                            player.scoreboardName(),
                             null,
                             true),
                     component,
@@ -247,46 +246,46 @@ public final class ChatPrivateMessageResolver {
         return fallbackAuthor == null ? ChatAuthor.legacy("") : fallbackAuthor;
     }
 
-    private static @Nullable PlayerInfo playerInfo(String identity) {
-        ClientPacketListener connection = connection();
+    private static @Nullable McPlayerInfo playerInfo(String identity) {
+        McClientConnection connection = connection();
         if (connection == null || identity == null || identity.isBlank()) {
             return null;
         }
         String normalized = identity.trim();
-        for (PlayerInfo player : connection.getOnlinePlayers()) {
-            if (player == null || player.getProfile() == null) {
+        for (McPlayerInfo player : connection.onlinePlayers()) {
+            if (player == null || player.id() == null) {
                 continue;
             }
-            if (normalized.equalsIgnoreCase(player.getProfile().name())
-                    || normalized.equalsIgnoreCase(player.getProfile().id().toString())) {
+            if (normalized.equalsIgnoreCase(player.name())
+                    || normalized.equalsIgnoreCase(player.id().toString())) {
                 return player;
             }
         }
         return null;
     }
 
-    private static @Nullable PlayerInfo uniqueMentionedPlayer(String renderedText) {
-        ClientPacketListener connection = connection();
-        Minecraft minecraft = Minecraft.getInstance();
+    private static @Nullable McPlayerInfo uniqueMentionedPlayer(String renderedText) {
+        McClientConnection connection = connection();
+        McClient client = McClient.getInstance();
         if (connection == null || renderedText == null || renderedText.isBlank()) {
             return null;
         }
         String normalized = renderedText.toLowerCase(Locale.ROOT);
-        PlayerInfo match = null;
-        for (PlayerInfo player : connection.getOnlinePlayers()) {
-            if (player == null || player.getProfile() == null || player.getProfile().name() == null) {
+        McPlayerInfo match = null;
+        for (McPlayerInfo player : connection.onlinePlayers()) {
+            if (player == null || player.name() == null) {
                 continue;
             }
-            UUID playerId = player.getProfile().id();
-            if (minecraft != null && minecraft.player != null && playerId.equals(minecraft.player.getUUID())) {
+            UUID playerId = player.id();
+            if (client != null && client.player() != null && playerId.equals(client.player().uuid())) {
                 continue;
             }
-            String name = player.getProfile().name();
+            String name = player.name();
             if (!normalized.contains(name.toLowerCase(Locale.ROOT))
                     && !normalized.contains(playerId.toString().toLowerCase(Locale.ROOT))) {
                 continue;
             }
-            if (match != null && !match.getProfile().id().equals(playerId)) {
+            if (match != null && !match.id().equals(playerId)) {
                 return null;
             }
             match = player;
@@ -305,16 +304,16 @@ public final class ChatPrivateMessageResolver {
                 || text.contains(" → ");
     }
 
-    private static @Nullable ClientPacketListener connection() {
-        Minecraft minecraft = Minecraft.getInstance();
-        return minecraft == null ? null : minecraft.getConnection();
+    private static @Nullable McClientConnection connection() {
+        McClient client = McClient.getInstance();
+        return client == null ? null : client.connection();
     }
 
     private static String safe(@Nullable String value) {
         return value == null ? "" : value.trim();
     }
 
-    private record Translation(String key, String peerIdentity, @Nullable Component body) {
+    private record Translation(String key, String peerIdentity, @Nullable McText body) {
     }
 
     private record PendingOutgoing(UUID peerId, String peerPlayerId, String message, long createdAtMs) {

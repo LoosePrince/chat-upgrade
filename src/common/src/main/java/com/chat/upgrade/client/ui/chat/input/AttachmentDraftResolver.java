@@ -21,8 +21,8 @@ import com.chat.upgrade.client.ChatUpgradeConfig;
 import com.chat.upgrade.client.media.model.InlineResourceType;
 import com.chat.upgrade.client.upload.LocalImageSources;
 
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
+import com.chat.upgrade.mc.McFormatting;
+import com.chat.upgrade.mc.McText;
 
 public final class AttachmentDraftResolver {
     private static final Set<String> IMAGE_EXTENSIONS = Set.of(
@@ -35,16 +35,16 @@ public final class AttachmentDraftResolver {
     private AttachmentDraftResolver() {
     }
 
-    public record ResolveResult(Optional<AttachmentDraft> draft, Optional<Component> message, boolean consumesInput) {
+    public record ResolveResult(Optional<AttachmentDraft> draft, Optional<McText> message, boolean consumesInput) {
         public static ResolveResult draft(AttachmentDraft draft) {
             return new ResolveResult(Optional.of(draft), Optional.empty(), true);
         }
 
-        public static ResolveResult message(Component message) {
+        public static ResolveResult message(McText message) {
             return new ResolveResult(Optional.empty(), Optional.of(message), false);
         }
 
-        public static ResolveResult consumedMessage(Component message) {
+        public static ResolveResult consumedMessage(McText message) {
             return new ResolveResult(Optional.empty(), Optional.of(message), true);
         }
 
@@ -76,7 +76,7 @@ public final class AttachmentDraftResolver {
             Optional<Path> picked,
             Optional<InlineResourceType> forcedType) {
         if (picked.isEmpty()) {
-            return ResolveResult.message(Component.translatable("chatupgrade.upload.no_file_picked").withStyle(ChatFormatting.GRAY));
+            return ResolveResult.message(McText.translatable("chatupgrade.upload.no_file_picked").withStyle(McFormatting.GRAY));
         }
         return fromFile(picked.get(), AttachmentDraft.Source.FILE_PICKER, forcedType);
     }
@@ -97,8 +97,8 @@ public final class AttachmentDraftResolver {
         }
         Optional<byte[]> pngBytes = LocalImageSources.readClipboardImagePngBytes();
         if (pngBytes.isEmpty()) {
-            return ResolveResult.consumedMessage(Component.translatable("chatupgrade.input.error.clipboard_empty")
-                    .withStyle(ChatFormatting.GRAY));
+            return ResolveResult.consumedMessage(McText.translatable("chatupgrade.input.error.clipboard_empty")
+                    .withStyle(McFormatting.GRAY));
         }
         byte[] bytes = pngBytes.get();
         if (bytes.length > ChatUpgradeConfig.get().maxUploadBytes) {
@@ -108,7 +108,7 @@ public final class AttachmentDraftResolver {
                 InlineResourceType.IMAGE,
                 bytes,
                 "clipboard.png",
-                Component.translatable("chatupgrade.upload.default_name.paste").getString(),
+                McText.translatable("chatupgrade.upload.default_name.paste").getString(),
                 AttachmentDraft.Source.CLIPBOARD,
                 "image/png"));
     }
@@ -116,13 +116,13 @@ public final class AttachmentDraftResolver {
     public static ResolveResult fromFile(Path file, AttachmentDraft.Source source, Optional<InlineResourceType> forcedType) {
         try {
             if (!Files.isRegularFile(file)) {
-                return ResolveResult.message(Component.translatable("chatupgrade.input.error.not_regular_file")
-                        .withStyle(ChatFormatting.RED));
+                return ResolveResult.message(McText.translatable("chatupgrade.input.error.not_regular_file")
+                        .withStyle(McFormatting.RED));
             }
             InlineResourceType type = forcedType.orElseGet(() -> inferType(file).orElse(null));
             if (type == null || !hasSupportedExtension(file, type)) {
-                return ResolveResult.message(Component.translatable("chatupgrade.input.error.unsupported_file")
-                        .withStyle(ChatFormatting.RED));
+                return ResolveResult.message(McText.translatable("chatupgrade.input.error.unsupported_file")
+                        .withStyle(McFormatting.RED));
             }
             long size = Files.size(file);
             if (size > ChatUpgradeConfig.get().maxUploadBytes) {
@@ -139,12 +139,12 @@ public final class AttachmentDraftResolver {
                     contentType(file, type)));
         } catch (IOException e) {
             ChatUpgrade.LOGGER.warn("ChatUpgrade: attachment draft read failed: {}", e.getMessage());
-            return ResolveResult.message(Component.translatable("chatupgrade.input.error.read_failed")
-                    .withStyle(ChatFormatting.RED));
+            return ResolveResult.message(McText.translatable("chatupgrade.input.error.read_failed")
+                    .withStyle(McFormatting.RED));
         } catch (RuntimeException e) {
             ChatUpgrade.LOGGER.warn("ChatUpgrade: attachment draft failed: {}", e.toString());
-            return ResolveResult.message(Component.translatable("chatupgrade.input.error.read_failed")
-                    .withStyle(ChatFormatting.RED));
+            return ResolveResult.message(McText.translatable("chatupgrade.input.error.read_failed")
+                    .withStyle(McFormatting.RED));
         }
     }
 
@@ -326,10 +326,10 @@ public final class AttachmentDraftResolver {
         return ext.isBlank() ? "png" : ext;
     }
 
-    private static Component tooLargeMessage(long sizeBytes) {
-        return Component.translatable(
+    private static McText tooLargeMessage(long sizeBytes) {
+        return McText.translatable(
                 "chatupgrade.upload.too_large",
                 ChatUpgradeConfig.formatBytesHuman(ChatUpgradeConfig.get().maxUploadBytes),
-                ChatUpgradeConfig.formatBytesHuman(sizeBytes)).withStyle(ChatFormatting.RED);
+                ChatUpgradeConfig.formatBytesHuman(sizeBytes)).withStyle(McFormatting.RED);
     }
 }

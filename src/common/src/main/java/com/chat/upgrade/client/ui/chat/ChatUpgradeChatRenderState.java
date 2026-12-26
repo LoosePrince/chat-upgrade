@@ -1,6 +1,6 @@
 package com.chat.upgrade.client.ui.chat;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.util.Mth;
+import com.chat.upgrade.mc.McGraphics;
+import com.chat.upgrade.mc.McMath;
 
 /**
  * Runtime render state for chat smooth scrolling and strict clip bounds.
@@ -64,7 +64,7 @@ public final class ChatUpgradeChatRenderState {
     }
 
     public static void beginRenderPass(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             int screenHeight,
             double scale,
             int chatHeight,
@@ -74,21 +74,21 @@ public final class ChatUpgradeChatRenderState {
             smoothOffsetPx = 0.0F;
         }
 
-        int chatBottom = Mth.floor((screenHeight - 40.0D) / scale);
+        int chatBottom = McMath.floor((screenHeight - 40.0D) / scale);
         int localTop = chatBottom - chatHeight;
         int localBottom = chatBottom;
         int localLeft = -4;
         int localRight = maxWidth + 8;
         beginClip(
                 graphics,
-                Mth.ceil((localLeft + 4.0D) * scale),
-                Mth.ceil(localTop * scale),
-                Mth.floor((localRight + 4.0D) * scale),
-                Mth.floor(localBottom * scale));
+                McMath.ceil((localLeft + 4.0D) * scale),
+                McMath.ceil(localTop * scale),
+                McMath.floor((localRight + 4.0D) * scale),
+                McMath.floor(localBottom * scale));
     }
 
     public static void beginSurfaceRenderPass(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             int left,
             int top,
             int right,
@@ -97,7 +97,7 @@ public final class ChatUpgradeChatRenderState {
     }
 
     private static void beginClip(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             int left,
             int top,
             int right,
@@ -114,14 +114,14 @@ public final class ChatUpgradeChatRenderState {
         clipBottom = bottom;
     }
 
-    public static void endRenderPass(GuiGraphicsExtractor graphics) {
+    public static void endRenderPass(McGraphics graphics) {
         if (clipActive) {
             graphics.disableScissor();
         }
         clipActive = false;
     }
 
-    public static void withClipSuspended(GuiGraphicsExtractor graphics, Runnable draw) {
+    public static void withClipSuspended(McGraphics graphics, Runnable draw) {
         if (graphics == null || draw == null) {
             return;
         }

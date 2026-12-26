@@ -16,10 +16,8 @@ import java.util.function.Function;
 import javax.swing.SwingUtilities;
 
 import com.chat.upgrade.ChatUpgrade;
-import com.chat.upgrade.client.mixin.MouseHandlerActiveButtonAccessor;
+import com.chat.upgrade.mc.McClient;
 
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
 
 public final class NativeFileDialogModal {
     private static final AtomicBoolean ACTIVE = new AtomicBoolean();
@@ -161,16 +159,16 @@ public final class NativeFileDialogModal {
     }
 
     private static void releaseGameInputState() {
-        KeyMapping.releaseAll();
-        Minecraft minecraft = Minecraft.getInstance();
-        ChatUpgrade.LOGGER.info("chat-upgrade: file dialog input released (minecraftPresent={})", minecraft != null);
-        if (minecraft != null && minecraft.mouseHandler instanceof MouseHandlerActiveButtonAccessor access) {
-            access.chatupgrade$setActiveButton(null);
+        McClient minecraft = McClient.getInstance();
+        if (minecraft != null) {
+            minecraft.releaseAllKeys();
+            minecraft.clearActiveMouseButton();
         }
+        ChatUpgrade.LOGGER.info("chat-upgrade: file dialog input released (minecraftPresent={})", minecraft != null);
     }
 
     private static void restoreGameInputState() {
-        Minecraft minecraft = Minecraft.getInstance();
+        McClient minecraft = McClient.getInstance();
         if (minecraft == null) {
             ACTIVE.set(false);
             ChatUpgrade.LOGGER.info("chat-upgrade: file dialog input restored without a Minecraft instance");
@@ -179,8 +177,8 @@ public final class NativeFileDialogModal {
         try {
             ChatUpgrade.LOGGER.info("chat-upgrade: file dialog input restore queued on render thread");
             minecraft.execute(() -> {
-                KeyMapping.releaseAll();
-                minecraft.mouseHandler.setIgnoreFirstMove();
+                minecraft.releaseAllKeys();
+                minecraft.setIgnoreFirstMove();
                 ACTIVE.set(false);
                 ChatUpgrade.LOGGER.info("chat-upgrade: file dialog input restored on render thread");
             });

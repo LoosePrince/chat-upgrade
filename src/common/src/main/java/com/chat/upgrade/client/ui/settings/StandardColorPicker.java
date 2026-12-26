@@ -1,26 +1,28 @@
 package com.chat.upgrade.client.ui.settings;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.chat.upgrade.mc.McInput;
 import java.util.function.IntConsumer;
 
 import org.jetbrains.annotations.Nullable;
 
 import com.chat.upgrade.client.MinecraftGuiBridge;
 
-import net.minecraft.client.Minecraft;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.network.chat.Component;
+import com.chat.upgrade.mc.McText;
 
-/** A lightweight Minecraft-native HSV picker that works without AWT or Swing. */
+/** A lightweight McClient-native HSV picker that works without AWT or Swing. */
 public final class StandardColorPicker {
     private StandardColorPicker() {
     }
 
     public static void open(String title, int initialRgb, IntConsumer onSelected) {
-        Minecraft minecraft = Minecraft.getInstance();
+        McClient minecraft = McClient.getInstance();
         if (minecraft == null || onSelected == null) {
             return;
         }
@@ -52,7 +54,7 @@ public final class StandardColorPicker {
                 @Nullable String title,
                 int initialRgb,
                 IntConsumer onSelected) {
-            super(Component.literal(title == null || title.isBlank() ? "颜色选择器" : title));
+            super(McText.literal(title == null || title.isBlank() ? "颜色选择器" : title).unwrap());
             this.parent = parent;
             this.title = title == null || title.isBlank() ? "颜色选择器" : title;
             this.onSelected = onSelected;
@@ -65,12 +67,12 @@ public final class StandardColorPicker {
         //? if >=26.4 {
         @Override
         public void extractBackground(GuiGraphicsExtractor graphics) {
-            graphics.fill(0, 0, width, height, 0x99000000);
+            McGraphics.of(graphics).fill(0, 0, width, height, 0x99000000);
         }
         //? } else {
          /* @Override */
         /* public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) { */
-            /* graphics.fill(0, 0, width, height, 0x99000000); */
+            /* McGraphics.of(graphics).fill(0, 0, width, height, 0x99000000); */
         /* } */
         //? }
 
@@ -78,7 +80,7 @@ public final class StandardColorPicker {
         @Override
         public void extractRenderState(GuiGraphicsExtractor graphics) {
             super.extractRenderState(graphics);
-            chatupgrade$extractRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+            chatupgrade$extractRenderState(McGraphics.of(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
         }
         //? } else {
          /* @Override */
@@ -88,12 +90,12 @@ public final class StandardColorPicker {
                 /* int mouseY, */
                 /* float partialTick) { */
             /* super.extractRenderState(graphics, mouseX, mouseY, partialTick); */
-            /* chatupgrade$extractRenderState(graphics, mouseX, mouseY, partialTick); */
+            /* chatupgrade$extractRenderState(McGraphics.of(graphics), mouseX, mouseY, partialTick); */
         /* } */
         //? }
 
         private void chatupgrade$extractRenderState(
-                GuiGraphicsExtractor graphics,
+                McGraphics graphics,
                 int mouseX,
                 int mouseY,
                 float partialTick) {
@@ -106,8 +108,8 @@ public final class StandardColorPicker {
 
             graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xFF202020);
             graphics.fill(left, top, left + PANEL_WIDTH, top + 28, 0xFF303030);
-            graphics.text(font, title, left + 12, top + 9, TEXT, false);
-            graphics.text(font, String.format("#%06X", selected[0]), hueLeft + HUE_WIDTH + 14, squareTop + 12, MUTED, false);
+            graphics.text(mcFont(), title, left + 12, top + 9, TEXT, false);
+            graphics.text(mcFont(), String.format("#%06X", selected[0]), hueLeft + HUE_WIDTH + 14, squareTop + 12, MUTED, false);
 
             graphics.fill(squareLeft - 2, squareTop - 2, squareLeft + SQUARE_SIZE + 2, squareTop + SQUARE_SIZE + 2, 0xFF808080);
             paintColorSquare(graphics, squareLeft, squareTop);
@@ -119,7 +121,7 @@ public final class StandardColorPicker {
             int previewLeft = left + 18;
             int previewTop = squareTop + SQUARE_SIZE + 16;
             graphics.fill(previewLeft, previewTop, previewLeft + 48, previewTop + 24, 0xFF000000 | selected[0]);
-            graphics.text(font, "点击色盘选择颜色", previewLeft + 60, previewTop + 8, MUTED, false);
+            graphics.text(mcFont(), "点击色盘选择颜色", previewLeft + 60, previewTop + 8, MUTED, false);
 
             int cancelLeft = left + PANEL_WIDTH - 142;
             int buttonTop = top + PANEL_HEIGHT - 32;
@@ -127,7 +129,7 @@ public final class StandardColorPicker {
             paintButton(graphics, "确定", cancelLeft + 70, buttonTop, 60, 20, mouseX, mouseY, true);
         }
 
-        private void paintColorSquare(GuiGraphicsExtractor graphics, int left, int top) {
+        private void paintColorSquare(McGraphics graphics, int left, int top) {
             for (int y = 0; y < SQUARE_SIZE; y += 2) {
                 float currentValue = 1.0f - y / (float) (SQUARE_SIZE - 1);
                 for (int x = 0; x < SQUARE_SIZE; x += 2) {
@@ -139,7 +141,7 @@ public final class StandardColorPicker {
             }
         }
 
-        private void paintHueBar(GuiGraphicsExtractor graphics, int left, int top) {
+        private void paintHueBar(McGraphics graphics, int left, int top) {
             for (int y = 0; y < SQUARE_SIZE; y += 2) {
                 int color = hsvToRgb(y / (float) (SQUARE_SIZE - 1), 1.0f, 1.0f);
                 graphics.fill(left, top + y, left + HUE_WIDTH, top + Math.min(SQUARE_SIZE, y + 2),
@@ -147,7 +149,7 @@ public final class StandardColorPicker {
             }
         }
 
-        private void paintMarker(GuiGraphicsExtractor graphics, int left, int top, float x, float y) {
+        private void paintMarker(McGraphics graphics, int left, int top, float x, float y) {
             int markerX = left + Math.round(x);
             int markerY = top + Math.round(y);
             graphics.fill(markerX - 4, markerY - 1, markerX + 5, markerY + 1, TEXT);
@@ -155,7 +157,7 @@ public final class StandardColorPicker {
         }
 
         private void paintButton(
-                GuiGraphicsExtractor graphics,
+                McGraphics graphics,
                 String label,
                 int left,
                 int top,
@@ -167,12 +169,12 @@ public final class StandardColorPicker {
             boolean hover = mouseX >= left && mouseX < left + buttonWidth
                     && mouseY >= top && mouseY < top + buttonHeight;
             graphics.fill(left, top, left + buttonWidth, top + buttonHeight, hover || primary ? ACTIVE : CONTROL);
-            graphics.text(font, label, left + 18, top + 6, TEXT, false);
+            graphics.text(mcFont(), label, left + 18, top + 6, TEXT, false);
         }
 
         @Override
         public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-            if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
+            if (event.button() != McInput.MOUSE_BUTTON_LEFT) {
                 return super.mouseClicked(event, doubleClick);
             }
             int left = Math.max(8, (width - PANEL_WIDTH) / 2);
@@ -232,7 +234,7 @@ public final class StandardColorPicker {
         }
 
         private void closePicker() {
-            MinecraftGuiBridge.setScreen(Minecraft.getInstance(), parent);
+            MinecraftGuiBridge.setScreen(McClient.getInstance(), parent);
         }
 
         private static boolean contains(int left, int top, int width, int height, double x, double y) {
@@ -289,6 +291,10 @@ public final class StandardColorPicker {
             }
             float saturation = max == 0.0f ? 0.0f : delta / max;
             return new float[] { hue, saturation, max };
+        }
+
+        private McFont mcFont() {
+            return McFont.of(font);
         }
     }
 }

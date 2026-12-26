@@ -25,7 +25,7 @@ import com.chat.upgrade.client.ui.chat.state.RichChatMessage;
 import com.chat.upgrade.client.ui.chat.state.RichChatMessageStatus;
 import com.chat.upgrade.client.ui.chat.state.RichChatStateStore;
 
-import net.minecraft.client.resources.language.I18n;
+import com.chat.upgrade.mc.McI18n;
 
 /** Builds profile and attachment details from the current chat state snapshot. */
 public final class ChatDetailsModelFactory {
@@ -64,14 +64,14 @@ public final class ChatDetailsModelFactory {
                 .orElse(0L);
         String teamName = author.team().present()
                 ? author.team().teamName()
-                : I18n.get("chatupgrade.common.na");
+                : McI18n.get("chatupgrade.common.na");
         int accent = author.team().colorRgb() >= 0
                 ? 0xFF000000 | author.team().colorRgb()
                 : 0xFF64C8FF;
 
         List<ChatDetailsModel.Section> sections = new ArrayList<>();
         sections.add(new ChatDetailsModel.Section(
-                I18n.get("chatupgrade.details.section.identity"),
+                McI18n.get("chatupgrade.details.section.identity"),
                 List.of(
                         field("profile.name", "chatupgrade.details.field.name", author.visibleName()),
                         field("profile.identity", "chatupgrade.details.field.identity", identityKey),
@@ -79,7 +79,7 @@ public final class ChatDetailsModelFactory {
                                 author.playerId() == null ? "" : author.playerId().toString()),
                         field("profile.team", "chatupgrade.details.field.team", teamName),
                         field("profile.local", "chatupgrade.details.field.local_player",
-                                I18n.get(author.localPlayer() ? "chatupgrade.common.yes" : "chatupgrade.common.no")),
+                                McI18n.get(author.localPlayer() ? "chatupgrade.common.yes" : "chatupgrade.common.no")),
                         field("profile.first_seen", "chatupgrade.details.field.first_seen", formatTimestamp(firstSeen)),
                         field("profile.last_seen", "chatupgrade.details.field.last_seen", formatTimestamp(lastSeen)))));
 
@@ -90,7 +90,7 @@ public final class ChatDetailsModelFactory {
                 .toList();
         if (!recent.isEmpty()) {
             sections.add(new ChatDetailsModel.Section(
-                    I18n.get("chatupgrade.details.section.recent_messages"),
+                    McI18n.get("chatupgrade.details.section.recent_messages"),
                     recent));
         }
 
@@ -98,7 +98,7 @@ public final class ChatDetailsModelFactory {
                 ChatDetailsModel.Kind.PROFILE,
                 author.visibleName(),
                 teamName,
-                I18n.get(author.localPlayer()
+                McI18n.get(author.localPlayer()
                         ? "chatupgrade.details.badge.local_player"
                         : "chatupgrade.details.badge.player"),
                 accent,
@@ -128,7 +128,7 @@ public final class ChatDetailsModelFactory {
         String typeLabel = typeLabel(attachment.type());
         List<ChatDetailsModel.Section> sections = new ArrayList<>();
         sections.add(new ChatDetailsModel.Section(
-                I18n.get("chatupgrade.details.section.file"),
+                McI18n.get("chatupgrade.details.section.file"),
                 List.of(
                         field("file.name", "chatupgrade.details.field.name", attachment.displayName()),
                         field("file.type", "chatupgrade.details.field.type", typeLabel),
@@ -140,10 +140,10 @@ public final class ChatDetailsModelFactory {
                         field("file.attachment_id", "chatupgrade.details.field.attachment_id",
                                 attachment.attachmentId().orElse("")))));
         sections.add(new ChatDetailsModel.Section(
-                I18n.get("chatupgrade.details.section.media"),
+                McI18n.get("chatupgrade.details.section.media"),
                 runtime.fields()));
         sections.add(new ChatDetailsModel.Section(
-                I18n.get("chatupgrade.details.section.source"),
+                McI18n.get("chatupgrade.details.section.source"),
                 List.of(
                         field("source.author", "chatupgrade.details.field.source_author",
                                 sourceMessage.author().visibleName()),
@@ -162,7 +162,7 @@ public final class ChatDetailsModelFactory {
                 .map(ChatDetailsModelFactory::relatedMessageField)
                 .toList();
         sections.add(new ChatDetailsModel.Section(
-                I18n.get("chatupgrade.details.section.related_messages", relatedMessages.size()),
+                McI18n.get("chatupgrade.details.section.related_messages", relatedMessages.size()),
                 related));
 
         ChatDetailsModel.Preview preview = switch (attachment.type()) {
@@ -178,7 +178,7 @@ public final class ChatDetailsModelFactory {
                 ChatDetailsModel.Kind.ATTACHMENT,
                 attachment.displayName(),
                 typeLabel + " · " + sourceMessage.author().visibleName(),
-                I18n.get("chatupgrade.details.badge.file"),
+                McI18n.get("chatupgrade.details.badge.file"),
                 accentFor(attachment.type()),
                 ChatDetailsModel.HeroVisual.media(attachment.type()),
                 new ChatDetailsModel.HeroStats(
@@ -203,15 +203,15 @@ public final class ChatDetailsModelFactory {
         fields.add(field(
                 "media.state",
                 "chatupgrade.details.field.load_state",
-                entry == null ? I18n.get("chatupgrade.common.not_loaded") : stateLabel(entry.getState().name())));
+                entry == null ? McI18n.get("chatupgrade.common.not_loaded") : stateLabel(entry.getState().name())));
         int byteLength = entry == null ? -1 : entry.getFetchedByteLength();
-        String size = byteLength < 0 ? I18n.get("chatupgrade.common.na") : ChatUpgradeFormatters.formatBytes(byteLength);
+        String size = byteLength < 0 ? McI18n.get("chatupgrade.common.na") : ChatUpgradeFormatters.formatBytes(byteLength);
         fields.add(field("media.size", "chatupgrade.details.field.file_size", byteLength < 0 ? "" : size));
         fields.add(field("media.content_type", "chatupgrade.details.field.content_type",
                 entry == null ? "" : entry.getContentType()));
         fields.add(field("media.md5", "chatupgrade.details.field.md5", entry == null ? "" : entry.getMd5Hex()));
 
-        String summary = I18n.get("chatupgrade.common.na");
+        String summary = McI18n.get("chatupgrade.common.na");
         if (attachment.type() == InlineResourceType.IMAGE) {
             ImageEntry image = ImageLoader.getIfPresent(url);
             String resolution = image == null || image.getRawPixelWidth() <= 0 || image.getRawPixelHeight() <= 0
@@ -253,7 +253,7 @@ public final class ChatDetailsModelFactory {
 
     private static ChatDetailsModel.Field recentMessageField(RichChatMessage message) {
         String label = formatTimestamp(message.serverTimestampMs());
-        if (label.equals(I18n.get("chatupgrade.common.na"))) {
+        if (label.equals(McI18n.get("chatupgrade.common.na"))) {
             label = message.source().name();
         }
         String excerpt = messageExcerpt(message);
@@ -267,7 +267,7 @@ public final class ChatDetailsModelFactory {
     private static ChatDetailsModel.Field relatedMessageField(RichChatMessage message) {
         String label = message.author().visibleName();
         String timestamp = formatTimestamp(message.serverTimestampMs());
-        if (!timestamp.equals(I18n.get("chatupgrade.common.na"))) {
+        if (!timestamp.equals(McI18n.get("chatupgrade.common.na"))) {
             label += " · " + timestamp;
         }
         String excerpt = messageExcerpt(message);
@@ -280,8 +280,8 @@ public final class ChatDetailsModelFactory {
 
     private static ChatDetailsModel.Field field(String key, String labelKey, @Nullable Object value) {
         String copyValue = value == null ? "" : String.valueOf(value).trim();
-        String visibleValue = copyValue.isBlank() ? I18n.get("chatupgrade.common.na") : copyValue;
-        return new ChatDetailsModel.Field(key, I18n.get(labelKey), visibleValue, copyValue);
+        String visibleValue = copyValue.isBlank() ? McI18n.get("chatupgrade.common.na") : copyValue;
+        return new ChatDetailsModel.Field(key, McI18n.get(labelKey), visibleValue, copyValue);
     }
 
     private static String messageExcerpt(RichChatMessage message) {
@@ -292,12 +292,12 @@ public final class ChatDetailsModelFactory {
         if (excerpt.length() > 120) {
             return excerpt.substring(0, 119) + "…";
         }
-        return excerpt.isBlank() ? I18n.get("chatupgrade.common.na") : excerpt;
+        return excerpt.isBlank() ? McI18n.get("chatupgrade.common.na") : excerpt;
     }
 
     private static String formatTimestamp(long timestampMs) {
         return timestampMs <= 0L
-                ? I18n.get("chatupgrade.common.na")
+                ? McI18n.get("chatupgrade.common.na")
                 : DATE_TIME.format(Instant.ofEpochMilli(timestampMs));
     }
 
@@ -326,7 +326,7 @@ public final class ChatDetailsModelFactory {
     }
 
     private static String typeLabel(InlineResourceType type) {
-        return I18n.get(switch (type) {
+        return McI18n.get(switch (type) {
             case IMAGE -> "chatupgrade.type.image";
             case AUDIO -> "chatupgrade.type.audio";
             case VIDEO -> "chatupgrade.type.video";
@@ -334,7 +334,7 @@ public final class ChatDetailsModelFactory {
     }
 
     private static String attachmentSourceLabel(RichAttachment attachment) {
-        return I18n.get(switch (attachment.source()) {
+        return McI18n.get(switch (attachment.source()) {
             case BRACKET_PROTOCOL -> "chatupgrade.details.source.bracket";
             case STRUCTURED_PACKET -> "chatupgrade.details.source.structured";
             case LOCAL_DRAFT -> "chatupgrade.details.source.local";
@@ -342,7 +342,7 @@ public final class ChatDetailsModelFactory {
     }
 
     private static String messageSourceLabel(RichChatMessage message) {
-        return I18n.get(switch (message.source()) {
+        return McI18n.get(switch (message.source()) {
             case VANILLA_TEXT -> "chatupgrade.details.source.vanilla";
             case BRACKET_PROTOCOL -> "chatupgrade.details.source.bracket";
             case STRUCTURED_PACKET -> "chatupgrade.details.source.structured";
@@ -352,7 +352,7 @@ public final class ChatDetailsModelFactory {
     }
 
     private static String stateLabel(String state) {
-        return I18n.get(switch (state) {
+        return McI18n.get(switch (state) {
             case "LOADED" -> "chatupgrade.common.loaded";
             case "FAILED" -> "chatupgrade.common.failed";
             default -> "chatupgrade.details.state.loading";
@@ -371,8 +371,8 @@ public final class ChatDetailsModelFactory {
         private static RuntimeMedia empty() {
             return new RuntimeMedia(
                     List.of(field("media.state", "chatupgrade.details.field.load_state", "")),
-                    I18n.get("chatupgrade.common.na"),
-                    I18n.get("chatupgrade.common.na"));
+                    McI18n.get("chatupgrade.common.na"),
+                    McI18n.get("chatupgrade.common.na"));
         }
     }
 }

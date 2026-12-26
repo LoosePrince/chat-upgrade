@@ -2,7 +2,7 @@ package com.chat.upgrade.client.ui.chat.viewport;
 
 import com.chat.upgrade.client.ChatUpgradeFormatters;
 
-import net.minecraft.client.gui.Font;
+import com.chat.upgrade.mc.McFont;
 
 /** Shared media-card geometry consumed by sizing, rendering, and hit testing. */
 public final class RichChatMediaLayout {
@@ -143,7 +143,7 @@ public final class RichChatMediaLayout {
 
     public static VideoGeometry video(
             RichChatBounds bounds,
-            Font font,
+            McFont font,
             long positionMs,
             long durationMs,
             int rawWidth,

@@ -13,7 +13,7 @@ import com.chat.upgrade.client.ui.chat.ChatUpgradeChatPipelineGate;
 import com.chat.upgrade.client.ui.chat.UpgradePhantomHudLayout;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatViewport;
 
-import net.minecraft.client.Minecraft;
+import com.chat.upgrade.mc.McClient;
 
 public final class AudioLoader {
     private static final ConcurrentHashMap<String, AudioEntry> CACHE = new ConcurrentHashMap<>();
@@ -192,7 +192,7 @@ public final class AudioLoader {
     }
 
     private static void notifyChanged(String url) {
-        Minecraft mc = Minecraft.getInstance();
+        McClient mc = McClient.getInstance();
         if (mc == null) {
             RichChatViewport.invalidateMedia(url);
             return;

@@ -1,6 +1,6 @@
 package com.chat.upgrade.client.ui.screen;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.chat.upgrade.mc.McInput;
 import org.jetbrains.annotations.Nullable;
 
 import com.chat.upgrade.client.ChatUpgradeConfig;
@@ -15,13 +15,16 @@ import com.chat.upgrade.client.ui.chat.viewport.RichChatBounds;
 import com.chat.upgrade.client.ui.render.UiPrimitives;
 import com.chat.upgrade.client.ui.render.UiTextureAtlas;
 
-import net.minecraft.client.Minecraft;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.Component;
-import net.minecraft.util.Util;
+import com.chat.upgrade.mc.McMouseEvent;
+import com.chat.upgrade.mc.McI18n;
+import com.chat.upgrade.mc.McText;
+import com.chat.upgrade.mc.McUtil;
 
 /** Modal, scrollable profile/file details view opened from the chat context menu. */
 public final class ChatDetailsScreen extends Screen {
@@ -42,13 +45,13 @@ public final class ChatDetailsScreen extends Screen {
     private long copiedUntilMs;
 
     private ChatDetailsScreen(@Nullable Screen parent, ChatDetailsModel model) {
-        super(Component.translatable("chatupgrade.details.screen.title"));
+        super(McText.translatable("chatupgrade.details.screen.title").unwrap());
         this.parent = parent;
         this.model = model;
         UiMotion.begin(UiMotion.CHAT_DETAILS);
     }
 
-    public static void openProfile(Minecraft minecraft, RichChatMessage message) {
+    public static void openProfile(McClient minecraft, RichChatMessage message) {
         if (minecraft == null || message == null) {
             return;
         }
@@ -56,7 +59,7 @@ public final class ChatDetailsScreen extends Screen {
         MinecraftGuiBridge.setScreen(minecraft, new ChatDetailsScreen(parent, ChatDetailsModelFactory.profile(message)));
     }
 
-    public static void openAttachment(Minecraft minecraft, RichChatMessage message,
+    public static void openAttachment(McClient minecraft, RichChatMessage message,
             com.chat.upgrade.client.media.model.RichAttachment attachment) {
         if (minecraft == null || message == null || attachment == null) {
             return;
@@ -70,16 +73,16 @@ public final class ChatDetailsScreen extends Screen {
     //? if >=26.4 {
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics) {
-        chatupgrade$extractBackground(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+        chatupgrade$extractBackground(McGraphics.of(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
     }
     //? } else {
      /* @Override */
     /* public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) { */
-        /* chatupgrade$extractBackground(graphics, mouseX, mouseY, partialTick); */
+        /* chatupgrade$extractBackground(McGraphics.of(graphics), mouseX, mouseY, partialTick); */
     /* } */
     //? }
 
-    private void chatupgrade$extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    private void chatupgrade$extractBackground(McGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(0, 0, width, height, ChatAppearanceRuntime.current().media().scrim());
     }
 
@@ -87,17 +90,17 @@ public final class ChatDetailsScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         super.extractRenderState(graphics);
-        chatupgrade$extractRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+        chatupgrade$extractRenderState(McGraphics.of(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
     }
     //? } else {
      /* @Override */
     /* public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) { */
         /* super.extractRenderState(graphics, mouseX, mouseY, partialTick); */
-        /* chatupgrade$extractRenderState(graphics, mouseX, mouseY, partialTick); */
+        /* chatupgrade$extractRenderState(McGraphics.of(graphics), mouseX, mouseY, partialTick); */
     /* } */
     //? }
 
-    private void chatupgrade$extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    private void chatupgrade$extractRenderState(McGraphics graphics, int mouseX, int mouseY, float partialTick) {
         ChatAppearanceSnapshot appearance = ChatAppearanceRuntime.current();
         ChatAppearanceSnapshot.Media tokens = appearance.media();
         Layout layout = layout();
@@ -121,7 +124,7 @@ public final class ChatDetailsScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
+        if (event.button() != McInput.MOUSE_BUTTON_LEFT) {
             return super.mouseClicked(event, doubleClick);
         }
         Layout layout = layout();
@@ -162,7 +165,7 @@ public final class ChatDetailsScreen extends Screen {
     @Override
     public void onClose() {
         UiMotion.end(UiMotion.CHAT_DETAILS);
-        MinecraftGuiBridge.setScreen(Minecraft.getInstance(), parent);
+        MinecraftGuiBridge.setScreen(McClient.getInstance(), parent);
     }
 
     @Override
@@ -171,7 +174,7 @@ public final class ChatDetailsScreen extends Screen {
     }
 
     private void paintHero(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             Layout layout,
             ChatAppearanceSnapshot appearance) {
         ChatAppearanceSnapshot.Media tokens = appearance.media();
@@ -181,10 +184,10 @@ public final class ChatDetailsScreen extends Screen {
 
         paintHeroVisual(graphics, layout.avatar(), tokens);
 
-        String title = font.plainSubstrByWidth(model.title(), Math.max(1, layout.title().width()));
-        String subtitle = font.plainSubstrByWidth(model.subtitle(), Math.max(1, layout.subtitle().width()));
-        graphics.text(font, title, layout.title().left(), layout.title().top(), tokens.text(), false);
-        graphics.text(font, subtitle, layout.subtitle().left(), layout.subtitle().top(), tokens.muted(), false);
+        String title = mcFont().plainSubstrByWidth(model.title(), Math.max(1, layout.title().width()));
+        String subtitle = mcFont().plainSubstrByWidth(model.subtitle(), Math.max(1, layout.subtitle().width()));
+        graphics.text(mcFont(), title, layout.title().left(), layout.title().top(), tokens.text(), false);
+        graphics.text(mcFont(), subtitle, layout.subtitle().left(), layout.subtitle().top(), tokens.muted(), false);
         paintBadge(graphics, layout.badge(), model.badge(), tokens, appearance.cornerRadius());
         paintStats(graphics, layout, tokens, appearance.cornerRadius());
         MediaPreviewChrome.paintIconButton(
@@ -196,7 +199,7 @@ public final class ChatDetailsScreen extends Screen {
     }
 
     private void paintHeroVisual(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             RichChatBounds bounds,
             ChatAppearanceSnapshot.Media tokens) {
         ChatAvatar playerAvatar = model.hero().playerAvatar();
@@ -216,10 +219,10 @@ public final class ChatDetailsScreen extends Screen {
                         0xFFFFFFFF);
             } else {
                 paintVisual = () -> graphics.centeredText(
-                        font,
+                        mcFont(),
                         playerAvatar.glyph(),
                         bounds.left() + bounds.width() / 2,
-                        bounds.top() + Math.max(1, (bounds.height() - font.lineHeight) / 2),
+                        bounds.top() + Math.max(1, (bounds.height() - mcFont().lineHeight()) / 2),
                         0xFF000000 | playerAvatar.foregroundRgb());
             }
         } else {
@@ -240,7 +243,7 @@ public final class ChatDetailsScreen extends Screen {
     }
 
     private void paintBadge(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             RichChatBounds bounds,
             String text,
             ChatAppearanceSnapshot.Media tokens,
@@ -250,17 +253,17 @@ public final class ChatDetailsScreen extends Screen {
                 bounds,
                 Math.min(cornerRadius, bounds.height() / 2),
                 UiPrimitives.withOpacity(model.accentColor(), 0.22F));
-        String visible = font.plainSubstrByWidth(text, Math.max(1, bounds.width() - 8));
+        String visible = mcFont().plainSubstrByWidth(text, Math.max(1, bounds.width() - 8));
         graphics.centeredText(
-                font,
+                mcFont(),
                 visible,
                 bounds.left() + bounds.width() / 2,
-                bounds.top() + Math.max(1, (bounds.height() - font.lineHeight) / 2),
+                bounds.top() + Math.max(1, (bounds.height() - mcFont().lineHeight()) / 2),
                 tokens.text());
     }
 
     private void paintStats(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             Layout layout,
             ChatAppearanceSnapshot.Media tokens,
             int cornerRadius) {
@@ -271,14 +274,14 @@ public final class ChatDetailsScreen extends Screen {
         };
         String[] labels = model.kind() == ChatDetailsModel.Kind.PROFILE
                 ? new String[] {
-                        I18n.get("chatupgrade.details.stat.messages"),
-                        I18n.get("chatupgrade.details.stat.media"),
-                        I18n.get("chatupgrade.details.stat.sources")
+                        McI18n.get("chatupgrade.details.stat.messages"),
+                        McI18n.get("chatupgrade.details.stat.media"),
+                        McI18n.get("chatupgrade.details.stat.sources")
                 }
                 : new String[] {
-                        I18n.get("chatupgrade.details.stat.related"),
-                        I18n.get("chatupgrade.details.stat.size"),
-                        I18n.get("chatupgrade.details.stat.media_info")
+                        McI18n.get("chatupgrade.details.stat.related"),
+                        McI18n.get("chatupgrade.details.stat.size"),
+                        McI18n.get("chatupgrade.details.stat.media_info")
                 };
         for (int index = 0; index < layout.stats().length; index++) {
             RichChatBounds bounds = layout.stats()[index];
@@ -287,16 +290,16 @@ public final class ChatDetailsScreen extends Screen {
                     bounds,
                     Math.min(cornerRadius, bounds.height() / 2),
                     tokens.controlBackground());
-            String value = font.plainSubstrByWidth(values[index], Math.max(1, bounds.width() - 8));
-            String label = font.plainSubstrByWidth(labels[index], Math.max(1, bounds.width() - 8));
+            String value = mcFont().plainSubstrByWidth(values[index], Math.max(1, bounds.width() - 8));
+            String label = mcFont().plainSubstrByWidth(labels[index], Math.max(1, bounds.width() - 8));
             graphics.centeredText(
-                    font,
+                    mcFont(),
                     value,
                     bounds.left() + bounds.width() / 2,
                     bounds.top() + 4,
                     tokens.text());
             graphics.centeredText(
-                    font,
+                    mcFont(),
                     label,
                     bounds.left() + bounds.width() / 2,
                     bounds.top() + 16,
@@ -305,7 +308,7 @@ public final class ChatDetailsScreen extends Screen {
     }
 
     private void paintSections(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             Layout layout,
             ChatAppearanceSnapshot appearance,
             int mouseX,
@@ -321,7 +324,7 @@ public final class ChatDetailsScreen extends Screen {
             for (ChatDetailsModel.Section section : model.sections()) {
                 if (contentY + SECTION_HEIGHT > layout.body().top() && contentY < layout.body().bottom()) {
                     graphics.text(
-                            font,
+                            mcFont(),
                             section.title(),
                             layout.body().left() + 4,
                             contentY + 7,
@@ -348,7 +351,7 @@ public final class ChatDetailsScreen extends Screen {
     }
 
     private void paintFieldRow(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             RichChatBounds row,
             ChatDetailsModel.Field field,
             ChatAppearanceSnapshot.Media tokens,
@@ -364,19 +367,19 @@ public final class ChatDetailsScreen extends Screen {
                     tokens.controlHoverBackground());
         }
         int labelWidth = Math.min(116, Math.max(72, row.width() / 4));
-        String label = font.plainSubstrByWidth(field.label(), Math.max(1, labelWidth - 8));
+        String label = mcFont().plainSubstrByWidth(field.label(), Math.max(1, labelWidth - 8));
         String copyLabel = copied(field.key())
-                ? I18n.get("chatupgrade.details.copied")
-                : I18n.get("chatupgrade.details.copy");
-        int copyWidth = field.copyValue().isBlank() ? 0 : font.width(copyLabel) + 8;
+                ? McI18n.get("chatupgrade.details.copied")
+                : McI18n.get("chatupgrade.details.copy");
+        int copyWidth = field.copyValue().isBlank() ? 0 : mcFont().width(copyLabel) + 8;
         int valueWidth = Math.max(1, row.width() - labelWidth - copyWidth - 12);
-        String value = font.plainSubstrByWidth(field.value(), valueWidth);
-        int textY = row.top() + Math.max(1, (ROW_HEIGHT - font.lineHeight) / 2);
-        graphics.text(font, label, row.left() + 6, textY, tokens.muted(), false);
-        graphics.text(font, value, row.left() + labelWidth, textY, tokens.text(), false);
+        String value = mcFont().plainSubstrByWidth(field.value(), valueWidth);
+        int textY = row.top() + Math.max(1, (ROW_HEIGHT - mcFont().lineHeight()) / 2);
+        graphics.text(mcFont(), label, row.left() + 6, textY, tokens.muted(), false);
+        graphics.text(mcFont(), value, row.left() + labelWidth, textY, tokens.text(), false);
         if (copyWidth > 0) {
             graphics.text(
-                    font,
+                    mcFont(),
                     copyLabel,
                     row.right() - copyWidth,
                     textY,
@@ -386,7 +389,7 @@ public final class ChatDetailsScreen extends Screen {
     }
 
     private void paintScrollbar(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             Layout layout,
             ChatAppearanceSnapshot.Media tokens) {
         int max = maxScroll(layout);
@@ -410,7 +413,7 @@ public final class ChatDetailsScreen extends Screen {
     }
 
     private void paintFooter(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             Layout layout,
             ChatAppearanceSnapshot appearance,
             int mouseX,
@@ -426,8 +429,8 @@ public final class ChatDetailsScreen extends Screen {
                 graphics,
                 layout.copyAll(),
                 copied("all")
-                        ? I18n.get("chatupgrade.details.copied")
-                        : I18n.get("chatupgrade.details.copy_all"),
+                        ? McI18n.get("chatupgrade.details.copied")
+                        : McI18n.get("chatupgrade.details.copy_all"),
                 tokens,
                 appearance.cornerRadius(),
                 layout.copyAll().contains(mouseX, mouseY));
@@ -435,7 +438,7 @@ public final class ChatDetailsScreen extends Screen {
             paintTextButton(
                     graphics,
                     layout.preview(),
-                    I18n.get("chatupgrade.details.open_preview"),
+                    McI18n.get("chatupgrade.details.open_preview"),
                     tokens,
                     appearance.cornerRadius(),
                     layout.preview().contains(mouseX, mouseY));
@@ -443,7 +446,7 @@ public final class ChatDetailsScreen extends Screen {
     }
 
     private void paintTextButton(
-            GuiGraphicsExtractor graphics,
+            McGraphics graphics,
             RichChatBounds bounds,
             String label,
             ChatAppearanceSnapshot.Media tokens,
@@ -454,12 +457,12 @@ public final class ChatDetailsScreen extends Screen {
                 bounds,
                 Math.min(cornerRadius, bounds.height() / 2),
                 hovered ? tokens.controlHoverBackground() : tokens.controlBackground());
-        String visible = font.plainSubstrByWidth(label, Math.max(1, bounds.width() - 12));
+        String visible = mcFont().plainSubstrByWidth(label, Math.max(1, bounds.width() - 12));
         graphics.centeredText(
-                font,
+                mcFont(),
                 visible,
                 bounds.left() + bounds.width() / 2,
-                bounds.top() + Math.max(1, (bounds.height() - font.lineHeight) / 2),
+                bounds.top() + Math.max(1, (bounds.height() - mcFont().lineHeight()) / 2),
                 tokens.text());
     }
 
@@ -501,17 +504,17 @@ public final class ChatDetailsScreen extends Screen {
         if (value == null || value.isBlank()) {
             return;
         }
-        Minecraft minecraft = Minecraft.getInstance();
+        McClient minecraft = McClient.getInstance();
         if (minecraft == null) {
             return;
         }
-        minecraft.keyboardHandler.setClipboard(value);
+        minecraft.setClipboard(value);
         copiedKey = key;
-        copiedUntilMs = Util.getMillis() + COPIED_FEEDBACK_MS;
+        copiedUntilMs = McUtil.millis() + COPIED_FEEDBACK_MS;
     }
 
     private boolean copied(String key) {
-        return key.equals(copiedKey) && Util.getMillis() < copiedUntilMs;
+        return key.equals(copiedKey) && McUtil.millis() < copiedUntilMs;
     }
 
     private int contentHeight() {
@@ -555,7 +558,7 @@ public final class ChatDetailsScreen extends Screen {
                 panel.top() + 36,
                 title.right(),
                 panel.top() + 47);
-        int badgeWidth = Math.min(110, Math.max(58, font.width(model.badge()) + 12));
+        int badgeWidth = Math.min(110, Math.max(58, mcFont().width(model.badge()) + 12));
         RichChatBounds badge = RichChatBounds.ofSize(title.left(), panel.top() + 52, badgeWidth, 16);
 
         int statsLeft = panel.left() + 18;
@@ -601,5 +604,9 @@ public final class ChatDetailsScreen extends Screen {
             RichChatBounds[] stats,
             RichChatBounds copyAll,
             @Nullable RichChatBounds preview) {
+    }
+
+    private McFont mcFont() {
+        return McFont.of(font);
     }
 }

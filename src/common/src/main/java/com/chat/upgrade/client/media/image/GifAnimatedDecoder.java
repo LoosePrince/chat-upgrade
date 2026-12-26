@@ -1,7 +1,7 @@
 package com.chat.upgrade.client.media.image;
 
 import com.chat.upgrade.ChatUpgrade;
-import com.mojang.blaze3d.platform.NativeImage;
+import com.chat.upgrade.mc.McImage;
 
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
@@ -69,7 +69,7 @@ public final class GifAnimatedDecoder {
     }
 
     private static Optional<AnimatedDecodeResult> decodeCompositedFrames(ImageReader reader) {
-        ArrayList<NativeImage> frames = new ArrayList<>();
+        ArrayList<McImage> frames = new ArrayList<>();
         try {
             int frameCount = reader.getNumImages(true);
             if (frameCount < 2) {
@@ -137,7 +137,7 @@ public final class GifAnimatedDecoder {
                 return Optional.empty();
             }
             return Optional.of(new AnimatedDecodeResult(
-                    frames.toArray(new NativeImage[0]),
+                    frames.toArray(new McImage[0]),
                     delays.stream().mapToInt(Integer::intValue).toArray()));
         } catch (Exception e) {
             closeAll(frames);
@@ -314,8 +314,8 @@ public final class GifAnimatedDecoder {
         }
     }
 
-    private static void closeAll(ArrayList<NativeImage> frames) {
-        for (NativeImage frame : frames) {
+    private static void closeAll(ArrayList<McImage> frames) {
+        for (McImage frame : frames) {
             try {
                 frame.close();
             } catch (Exception ignored) {

@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import org.jetbrains.annotations.Nullable;
-import com.mojang.blaze3d.platform.InputConstants;
+import com.chat.upgrade.mc.McInput;
 
 import com.chat.upgrade.client.ui.chat.surface.ChatAppearanceSnapshot;
 import com.chat.upgrade.client.ui.chat.surface.ChatSurfaceController;
@@ -15,14 +15,14 @@ import com.chat.upgrade.client.ui.animation.UiMotion;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatBounds;
 import com.chat.upgrade.client.ui.render.UiPrimitives;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.multiplayer.PlayerInfo;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
+import com.chat.upgrade.mc.McEditBox;
+import com.chat.upgrade.mc.McKeyEvent;
+import com.chat.upgrade.mc.McMouseEvent;
+import com.chat.upgrade.mc.McClientConnection;
+import com.chat.upgrade.mc.McPlayerInfo;
 
 /** Contextual player-id completion for the mention token surrounding the input cursor. */
 public final class MentionCompletionPopover {
@@ -35,7 +35,7 @@ public final class MentionCompletionPopover {
 
     private List<String> candidates = List.of();
     private List<String> onlinePlayerNames = List.of();
-    private @Nullable ClientPacketListener onlinePlayerConnection;
+    private @Nullable McClientConnection onlinePlayerConnection;
     private long onlinePlayerCacheExpiresAt;
     private @Nullable Query query;
     private int selectedIndex;
@@ -53,8 +53,8 @@ public final class MentionCompletionPopover {
         panelBounds = null;
     }
 
-    public void refresh(Minecraft minecraft, EditBox input) {
-        if (minecraft == null || input == null || !input.isFocused() || minecraft.level == null) {
+    public void refresh(McClient minecraft, McEditBox input) {
+        if (minecraft == null || input == null || !input.isFocused() || minecraft.level() == null) {
             close();
             return;
         }
@@ -82,24 +82,24 @@ public final class MentionCompletionPopover {
         }
     }
 
-    public boolean keyPressed(KeyEvent event, EditBox input) {
+    public boolean keyPressed(McKeyEvent event, McEditBox input) {
         if (!isVisible() || event == null || input == null) {
             return false;
         }
         return switch (event.key()) {
-            case InputConstants.KEY_UP -> {
+            case McInput.KEY_UP -> {
                 selectedIndex = Math.floorMod(selectedIndex - 1, candidates.size());
                 yield true;
             }
-            case InputConstants.KEY_DOWN -> {
+            case McInput.KEY_DOWN -> {
                 selectedIndex = Math.floorMod(selectedIndex + 1, candidates.size());
                 yield true;
             }
-            case InputConstants.KEY_TAB, InputConstants.KEY_RETURN, InputConstants.KEY_NUMPADENTER -> {
+            case McInput.KEY_TAB, McInput.KEY_RETURN, McInput.KEY_NUMPADENTER -> {
                 applySelection(input, selectedIndex);
                 yield true;
             }
-            case InputConstants.KEY_ESCAPE -> {
+            case McInput.KEY_ESCAPE -> {
                 close();
                 yield true;
             }
@@ -107,8 +107,8 @@ public final class MentionCompletionPopover {
         };
     }
 
-    public boolean mouseClicked(MouseButtonEvent event, EditBox input) {
-        if (!isVisible() || event == null || event.button() != InputConstants.MOUSE_BUTTON_LEFT
+    public boolean mouseClicked(McMouseEvent event, McEditBox input) {
+        if (!isVisible() || event == null || event.button() != McInput.MOUSE_BUTTON_LEFT
                 || input == null || panelBounds == null) {
             return false;
         }
@@ -125,9 +125,9 @@ public final class MentionCompletionPopover {
     }
 
     public void render(
-            GuiGraphicsExtractor graphics,
-            Font font,
-            EditBox input,
+            McGraphics graphics,
+            McFont font,
+            McEditBox input,
             int mouseX,
             int mouseY,
             int screenWidth,
@@ -181,14 +181,14 @@ public final class MentionCompletionPopover {
                     font,
                     value,
                     row.left() + 4,
-                    row.top() + Math.max(1, (ROW_HEIGHT - font.lineHeight) / 2),
+                    row.top() + Math.max(1, (ROW_HEIGHT - font.lineHeight()) / 2),
                     index == selectedIndex ? appearance.surface().title() : appearance.message().text(),
                     false);
         }
         pose.popMatrix();
     }
 
-    private void applySelection(EditBox input, int index) {
+    private void applySelection(McEditBox input, int index) {
         if (query == null || index < 0 || index >= candidates.size()) {
             return;
         }
@@ -206,7 +206,7 @@ public final class MentionCompletionPopover {
         return selectedIndex >= 0 && selectedIndex < candidates.size() ? candidates.get(selectedIndex) : null;
     }
 
-    private List<String> candidates(Minecraft minecraft, String fragment) {
+    private List<String> candidates(McClient minecraft, String fragment) {
         String normalizedFragment = fragment.toLowerCase(Locale.ROOT);
         List<String> names = onlinePlayerNames(minecraft);
         Stream<String> startsWith = names.stream()
@@ -219,8 +219,8 @@ public final class MentionCompletionPopover {
                 .toList();
     }
 
-    private List<String> onlinePlayerNames(Minecraft minecraft) {
-        ClientPacketListener connection = minecraft.getConnection();
+    private List<String> onlinePlayerNames(McClient minecraft) {
+        McClientConnection connection = minecraft.connection();
         long now = System.currentTimeMillis();
         if (connection == null) {
             onlinePlayerConnection = null;
@@ -232,11 +232,11 @@ public final class MentionCompletionPopover {
             return onlinePlayerNames;
         }
         Map<String, String> uniqueNames = new LinkedHashMap<>();
-        for (PlayerInfo playerInfo : connection.getOnlinePlayers()) {
-            if (playerInfo == null || playerInfo.getProfile() == null) {
+        for (McPlayerInfo playerInfo : connection.onlinePlayers()) {
+            if (playerInfo == null) {
                 continue;
             }
-            String name = playerInfo.getProfile().name();
+            String name = playerInfo.name();
             if (name != null && !name.isBlank()) {
                 uniqueNames.putIfAbsent(name.toLowerCase(Locale.ROOT), name);
             }

@@ -27,14 +27,13 @@ import com.chat.upgrade.client.media.video.VideoEntry;
 import com.chat.upgrade.client.media.video.VideoLoader;
 import com.chat.upgrade.client.media.video.VideoPlayerService;
 
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
-import net.minecraft.util.FormattedCharSequence;
+import com.chat.upgrade.mc.McFormatting;
+import com.chat.upgrade.mc.McI18n;
+import com.chat.upgrade.mc.McClickEvent;
+import com.chat.upgrade.mc.McText;
+import com.chat.upgrade.mc.McHoverEvent;
+import com.chat.upgrade.mc.McStyle;
+import com.chat.upgrade.mc.McFormattedText;
 
 /**
  * Encodes and decodes bracketed URL payloads {@code [[tag,url=…]]} for chat.
@@ -50,20 +49,20 @@ public final class UpgradeBracketCodec {
      * Shown when the URL payload was replaced in chat ({@link #buildPlaceholder})
      * but the resource could not be loaded.
      * Used by
-     * {@link #replaceVisiblePlaceholderWithLoadFailed(FormattedCharSequence)} on
+     * {@link #replaceVisiblePlaceholderWithLoadFailed(McFormattedText)} on
      * HUD lines.
      */
-    public static final String LOAD_FAILED_VISIBLE = I18n.get("chatupgrade.visible.image.load_failed");
-    public static final String AUDIO_LOAD_FAILED_VISIBLE = I18n.get("chatupgrade.visible.audio.load_failed");
-    public static final String VIDEO_LOAD_FAILED_VISIBLE = I18n.get("chatupgrade.visible.video.load_failed");
+    public static final String LOAD_FAILED_VISIBLE = McI18n.get("chatupgrade.visible.image.load_failed");
+    public static final String AUDIO_LOAD_FAILED_VISIBLE = McI18n.get("chatupgrade.visible.audio.load_failed");
+    public static final String VIDEO_LOAD_FAILED_VISIBLE = McI18n.get("chatupgrade.visible.video.load_failed");
 
     /**
      * Shown when the remote image exceeds
      * {@link ChatUpgradeConfig#maxReceiveBytes}.
      */
-    public static final String IMAGE_OVERSIZE_VISIBLE = I18n.get("chatupgrade.visible.image.oversize");
-    public static final String AUDIO_OVERSIZE_VISIBLE = I18n.get("chatupgrade.visible.audio.oversize");
-    public static final String VIDEO_OVERSIZE_VISIBLE = I18n.get("chatupgrade.visible.video.oversize");
+    public static final String IMAGE_OVERSIZE_VISIBLE = McI18n.get("chatupgrade.visible.image.oversize");
+    public static final String AUDIO_OVERSIZE_VISIBLE = McI18n.get("chatupgrade.visible.audio.oversize");
+    public static final String VIDEO_OVERSIZE_VISIBLE = McI18n.get("chatupgrade.visible.video.oversize");
 
     private static final Pattern BRACKET_PAYLOAD = Pattern.compile(
             "\\[\\[(ChatUpgrade|CICode),([^\\]]+)\\]\\]");
@@ -81,7 +80,7 @@ public final class UpgradeBracketCodec {
     }
 
     public record DecodedBracket(
-            Component modified,
+            McText modified,
             List<RichAttachment> attachments) {
         public DecodedBracket {
             attachments = List.copyOf(attachments == null ? List.of() : attachments);
@@ -108,8 +107,8 @@ public final class UpgradeBracketCodec {
         }
     }
 
-    public static DecodedBracket decodeIncoming(Component original) {
-        Component modified = original;
+    public static DecodedBracket decodeIncoming(McText original) {
+        McText modified = original;
         List<RichAttachment> attachments = new ArrayList<>();
         Matcher matcher = BRACKET_PAYLOAD.matcher(buildFullText(original));
         while (matcher.find()) {
@@ -120,9 +119,9 @@ public final class UpgradeBracketCodec {
             }
             InlineResourceType type = InlineResourceType.fromWire(attributes.get("type"));
             String defaultName = switch (type) {
-                case IMAGE -> I18n.get("chatupgrade.type.image");
-                case AUDIO -> I18n.get("chatupgrade.type.audio");
-                case VIDEO -> I18n.get("chatupgrade.type.video");
+                case IMAGE -> McI18n.get("chatupgrade.type.image");
+                case AUDIO -> McI18n.get("chatupgrade.type.audio");
+                case VIDEO -> McI18n.get("chatupgrade.type.video");
             };
             String name = attributes.getOrDefault("name", defaultName).trim();
             RichAttachment attachment = resolveIncomingAttachment(url, name, type);
@@ -142,8 +141,8 @@ public final class UpgradeBracketCodec {
         return RichAttachment.bracketProtocol(url, name, type);
     }
 
-    private static Component replaceMatchedPayload(
-            Component component,
+    private static McText replaceMatchedPayload(
+            McText component,
             String exactPayload,
             RichAttachment attachment) {
         String name = attachment.displayName();
@@ -154,7 +153,7 @@ public final class UpgradeBracketCodec {
             return component;
         }
 
-        List<StyledRun> runs = collectStyledRuns(component, Style.EMPTY);
+        List<StyledRun> runs = collectStyledRuns(component, McStyle.EMPTY);
         if (runs.isEmpty()) {
             return replaceMatchedPayloadFlatten(component, probe, exactPayload, name, url, type);
         }
@@ -178,7 +177,7 @@ public final class UpgradeBracketCodec {
             replaceEnd = fm.end();
         }
 
-        MutableComponent out = Component.empty().withStyle(component.getStyle());
+        McText out = McText.empty().withStyle(component.getStyle());
         boolean inserted = false;
         int g = 0;
         for (StyledRun run : runs) {
@@ -213,11 +212,11 @@ public final class UpgradeBracketCodec {
     }
 
     /**
-     * Fallback when structured visit yields no runs (e.g. unusual {@link Component}
+     * Fallback when structured visit yields no runs (e.g. unusual {@link McText}
      * types).
      */
-    private static Component replaceMatchedPayloadFlatten(
-            Component component,
+    private static McText replaceMatchedPayloadFlatten(
+            McText component,
             String fullText,
             String exactPayload,
             String name,
@@ -228,7 +227,7 @@ public final class UpgradeBracketCodec {
             replaced = BRACKET_PAYLOAD_LOOSE.matcher(fullText)
                     .replaceFirst(Matcher.quoteReplacement(buildPlaceholder(type, name)));
         }
-        return Component.literal(replaced).withStyle(component.getStyle());
+        return McText.literal(replaced).withStyle(component.getStyle());
     }
 
     private static Map<String, String> parsePayloadAttributes(String attrs) {
@@ -247,56 +246,56 @@ public final class UpgradeBracketCodec {
         return out;
     }
 
-    private record StyledRun(Style style, String text) {
+    private record StyledRun(McStyle style, String text) {
     }
 
     /**
      * Depth-first plain-text segments in the same order as
-     * {@link #buildFullText(Component)}, each with the effective
+     * {@link #buildFullText(McText)}, each with the effective
      * style used when that substring is drawn.
      */
-    private static List<StyledRun> collectStyledRuns(Component c, Style inherited) {
+    private static List<StyledRun> collectStyledRuns(McText c, McStyle inherited) {
         List<StyledRun> out = new ArrayList<>();
         collectStyledRunsInto(c, inherited, out);
         return out;
     }
 
-    private static void collectStyledRunsInto(Component c, Style inherited, List<StyledRun> out) {
-        Style here = inherited.applyTo(c.getStyle());
-        ComponentCompat.visit(c, (st, text) -> {
+    private static void collectStyledRunsInto(McText c, McStyle inherited, List<StyledRun> out) {
+        McStyle here = inherited.applyTo(c.getStyle());
+        c.visit( (st, text) -> {
             if (!text.isEmpty()) {
                 out.add(new StyledRun(here.applyTo(st), text));
             }
             return Optional.empty();
         }, here);
-        for (Component sibling : c.getSiblings()) {
+        for (McText sibling : c.getSiblings()) {
             collectStyledRunsInto(sibling, here, out);
         }
     }
 
-    private static void appendStyledFragment(MutableComponent out, Style style, String fragment) {
+    private static void appendStyledFragment(McText out, McStyle style, String fragment) {
         if (fragment.isEmpty()) {
             return;
         }
-        MutableComponent bit = Component.literal(fragment);
+        McText bit = McText.literal(fragment);
         if (!style.isEmpty()) {
             bit.setStyle(style);
         }
         out.append(bit);
     }
 
-    private static String buildFullText(Component component) {
+    private static String buildFullText(McText component) {
         StringBuilder sb = new StringBuilder();
-        ComponentCompat.visit(component, s -> {
+        component.visit( s -> {
             sb.append(s);
             return Optional.empty();
         });
         return sb.toString();
     }
 
-    public static Component buildPlaceholderComponent(InlineResourceType type, String name, String imageUrl) {
-        Style style = Style.EMPTY.withColor(ChatFormatting.AQUA).withItalic(true)
-                .withHoverEvent(new HoverEvent.ShowText(Component.literal(buildLabelHoverText(type, name, imageUrl))));
+    public static McText buildPlaceholderComponent(InlineResourceType type, String name, String imageUrl) {
+        McStyle style = McStyle.EMPTY.withColor(McFormatting.AQUA).withItalic(true)
+                .withHoverEvent(McHoverEvent.showText(McText.literal(buildLabelHoverText(type, name, imageUrl))));
         boolean manualRevealEnabled = switch (type) {
             case IMAGE -> ChatUpgradeConfig.get().manualImageReveal;
             case AUDIO -> ChatUpgradeConfig.get().manualAudioReveal;
@@ -305,43 +304,43 @@ public final class UpgradeBracketCodec {
         if (imageUrl != null && !imageUrl.isBlank()) {
             String actionText = manualRevealEnabled
                     ? switch (type) {
-                        case IMAGE -> I18n.get("chatupgrade.placeholder.click_reload_image");
-                        case AUDIO -> I18n.get("chatupgrade.placeholder.click_reload_audio");
-                        case VIDEO -> I18n.get("chatupgrade.placeholder.click_reload_video");
+                        case IMAGE -> McI18n.get("chatupgrade.placeholder.click_reload_image");
+                        case AUDIO -> McI18n.get("chatupgrade.placeholder.click_reload_audio");
+                        case VIDEO -> McI18n.get("chatupgrade.placeholder.click_reload_video");
                     }
-                    : I18n.get("chatupgrade.placeholder.click_force_reload");
+                    : McI18n.get("chatupgrade.placeholder.click_force_reload");
             style = style.withUnderlined(true)
                     .withClickEvent(ManualRevealClickEvent.forResource(type, imageUrl))
-                    .withHoverEvent(new HoverEvent.ShowText(
-                            Component.literal(actionText + "\n" + buildLabelHoverText(type, name, imageUrl))));
+                    .withHoverEvent(McHoverEvent.showText(
+                            McText.literal(actionText + "\n" + buildLabelHoverText(type, name, imageUrl))));
         }
         String label = switch (type) {
-            case IMAGE -> I18n.get("chatupgrade.type.image");
-            case AUDIO -> I18n.get("chatupgrade.type.audio");
-            case VIDEO -> I18n.get("chatupgrade.type.video");
+            case IMAGE -> McI18n.get("chatupgrade.type.image");
+            case AUDIO -> McI18n.get("chatupgrade.type.audio");
+            case VIDEO -> McI18n.get("chatupgrade.type.video");
         };
-        MutableComponent left = Component.literal("[" + label + ": " + name + "]").withStyle(style);
-        MutableComponent urlToken = Component.literal(" [url]").withStyle(buildUrlTokenStyle(imageUrl));
+        McText left = McText.literal("[" + label + ": " + name + "]").withStyle(style);
+        McText urlToken = McText.literal(" [url]").withStyle(buildUrlTokenStyle(imageUrl));
         return left.append(urlToken);
     }
 
     private static String buildPlaceholder(InlineResourceType type, String name) {
         String label = switch (type) {
-            case IMAGE -> I18n.get("chatupgrade.type.image");
-            case AUDIO -> I18n.get("chatupgrade.type.audio");
-            case VIDEO -> I18n.get("chatupgrade.type.video");
+            case IMAGE -> McI18n.get("chatupgrade.type.image");
+            case AUDIO -> McI18n.get("chatupgrade.type.audio");
+            case VIDEO -> McI18n.get("chatupgrade.type.video");
         };
         return "[" + label + ": " + name + "] [url]";
     }
 
-    private static Style buildUrlTokenStyle(String url) {
-        Style style = Style.EMPTY.withColor(ChatFormatting.GRAY).withUnderlined(true).withItalic(false)
-                .withHoverEvent(new HoverEvent.ShowText(Component.translatable("chatupgrade.hover.open_url", (url == null ? "" : url))));
+    private static McStyle buildUrlTokenStyle(String url) {
+        McStyle style = McStyle.EMPTY.withColor(McFormatting.GRAY).withUnderlined(true).withItalic(false)
+                .withHoverEvent(McHoverEvent.showText(McText.translatable("chatupgrade.hover.open_url", (url == null ? "" : url))));
         if (url == null || url.isBlank()) {
             return style;
         }
         try {
-            return style.withClickEvent(new ClickEvent.OpenUrl(java.net.URI.create(url)));
+            return style.withClickEvent(McClickEvent.openUrl(url));
         } catch (Exception e) {
             return style;
         }
@@ -349,151 +348,151 @@ public final class UpgradeBracketCodec {
 
     private static String buildLabelHoverText(InlineResourceType type, String name, String url) {
         String typeText = switch (type) {
-            case IMAGE -> I18n.get("chatupgrade.type.image");
-            case AUDIO -> I18n.get("chatupgrade.type.audio");
-            case VIDEO -> I18n.get("chatupgrade.type.video");
+            case IMAGE -> McI18n.get("chatupgrade.type.image");
+            case AUDIO -> McI18n.get("chatupgrade.type.audio");
+            case VIDEO -> McI18n.get("chatupgrade.type.video");
         };
         String currentWireTag = ChatUpgradeConfig.get().ciCompatibility ? WIRE_TAG_CI_COMPAT : WIRE_TAG_NATIVE;
         String receiveLimit = ChatUpgradeConfig.formatBytesHuman(ChatUpgradeConfig.get().maxReceiveBytes);
         StringBuilder sb = new StringBuilder();
-        sb.append(I18n.get("chatupgrade.hover.resource_type")).append(": ").append(typeText).append('\n');
-        sb.append(I18n.get("chatupgrade.hover.display_name")).append(": ")
-                .append(name == null || name.isBlank() ? I18n.get("chatupgrade.common.na") : name).append('\n');
-        sb.append(I18n.get("chatupgrade.hover.url")).append(": ")
-                .append(url == null || url.isBlank() ? I18n.get("chatupgrade.common.na") : url).append('\n');
+        sb.append(McI18n.get("chatupgrade.hover.resource_type")).append(": ").append(typeText).append('\n');
+        sb.append(McI18n.get("chatupgrade.hover.display_name")).append(": ")
+                .append(name == null || name.isBlank() ? McI18n.get("chatupgrade.common.na") : name).append('\n');
+        sb.append(McI18n.get("chatupgrade.hover.url")).append(": ")
+                .append(url == null || url.isBlank() ? McI18n.get("chatupgrade.common.na") : url).append('\n');
         if (type == InlineResourceType.IMAGE) {
-            sb.append(I18n.get("chatupgrade.hover.parse_mode")).append(": ").append(currentWireTag).append('\n');
+            sb.append(McI18n.get("chatupgrade.hover.parse_mode")).append(": ").append(currentWireTag).append('\n');
         }
-        sb.append(I18n.get("chatupgrade.hover.receive_limit")).append(": ").append(receiveLimit).append('\n');
+        sb.append(McI18n.get("chatupgrade.hover.receive_limit")).append(": ").append(receiveLimit).append('\n');
         appendResourceDetails(sb, type, url);
-        sb.append(I18n.get("chatupgrade.hover.interaction")).append(":\n");
-        sb.append(" - ").append(I18n.get("chatupgrade.hover.interaction.open_url")).append('\n');
-        sb.append(" - ").append(I18n.get("chatupgrade.hover.interaction.hover_preview"));
+        sb.append(McI18n.get("chatupgrade.hover.interaction")).append(":\n");
+        sb.append(" - ").append(McI18n.get("chatupgrade.hover.interaction.open_url")).append('\n');
+        sb.append(" - ").append(McI18n.get("chatupgrade.hover.interaction.hover_preview"));
         return sb.toString();
     }
 
     private static void appendResourceDetails(StringBuilder sb, InlineResourceType type, String url) {
         if (url == null || url.isBlank()) {
-            sb.append(I18n.get("chatupgrade.detail.status")).append(": ").append(I18n.get("chatupgrade.detail.not_cached")).append('\n');
+            sb.append(McI18n.get("chatupgrade.detail.status")).append(": ").append(McI18n.get("chatupgrade.detail.not_cached")).append('\n');
             return;
         }
         switch (type) {
             case IMAGE -> {
                 ImageEntry e = ImageLoader.getIfPresent(url);
                 if (e == null) {
-                    sb.append(I18n.get("chatupgrade.detail.status")).append(": ").append(I18n.get("chatupgrade.detail.not_cached")).append('\n');
+                    sb.append(McI18n.get("chatupgrade.detail.status")).append(": ").append(McI18n.get("chatupgrade.detail.not_cached")).append('\n');
                     return;
                 }
-                sb.append(I18n.get("chatupgrade.detail.status")).append(": ").append(switch (e.getState()) {
-                    case LOADING -> I18n.get("chatupgrade.detail.loading", e.getLoadPhase() == ImageEntry.LoadPhase.DECODE
-                            ? I18n.get("chatupgrade.detail.phase.decode")
-                            : I18n.get("chatupgrade.detail.phase.download"));
-                    case LOADED -> I18n.get("chatupgrade.detail.loaded");
+                sb.append(McI18n.get("chatupgrade.detail.status")).append(": ").append(switch (e.getState()) {
+                    case LOADING -> McI18n.get("chatupgrade.detail.loading", e.getLoadPhase() == ImageEntry.LoadPhase.DECODE
+                            ? McI18n.get("chatupgrade.detail.phase.decode")
+                            : McI18n.get("chatupgrade.detail.phase.download"));
+                    case LOADED -> McI18n.get("chatupgrade.detail.loaded");
                     case FAILED -> {
                         MediaFailureKind fk = e.getFailureKind();
                         yield switch (fk) {
-                            case RESPONSE_BODY_TOO_LARGE -> I18n.get("chatupgrade.detail.failed.too_large");
-                            case INVALID_FILE -> I18n.get("chatupgrade.detail.failed.invalid");
-                            case EXPIRED_FILE -> I18n.get("chatupgrade.detail.failed.expired");
-                            case MISSING_FILE -> I18n.get("chatupgrade.detail.failed.missing");
-                            case UNAVAILABLE_FILE -> I18n.get("chatupgrade.detail.failed.unavailable");
-                            case NETWORK_ERROR -> I18n.get("chatupgrade.detail.failed.network_error");
-                            case DECODER_UNAVAILABLE, UNSUPPORTED_FORMAT -> I18n.get("chatupgrade.detail.failed.unknown");
-                            case UNKNOWN -> I18n.get("chatupgrade.detail.failed.unknown");
+                            case RESPONSE_BODY_TOO_LARGE -> McI18n.get("chatupgrade.detail.failed.too_large");
+                            case INVALID_FILE -> McI18n.get("chatupgrade.detail.failed.invalid");
+                            case EXPIRED_FILE -> McI18n.get("chatupgrade.detail.failed.expired");
+                            case MISSING_FILE -> McI18n.get("chatupgrade.detail.failed.missing");
+                            case UNAVAILABLE_FILE -> McI18n.get("chatupgrade.detail.failed.unavailable");
+                            case NETWORK_ERROR -> McI18n.get("chatupgrade.detail.failed.network_error");
+                            case DECODER_UNAVAILABLE, UNSUPPORTED_FORMAT -> McI18n.get("chatupgrade.detail.failed.unknown");
+                            case UNKNOWN -> McI18n.get("chatupgrade.detail.failed.unknown");
                         };
                     }
                 }).append('\n');
-                sb.append(I18n.get("chatupgrade.detail.transferred")).append(": ")
+                sb.append(McI18n.get("chatupgrade.detail.transferred")).append(": ")
                         .append(ChatUpgradeFormatters.formatBytes(e.getFetchedByteLength())).append('\n');
-                sb.append("MD5: ").append(e.getMd5Hex() == null ? I18n.get("chatupgrade.common.na") : e.getMd5Hex()).append('\n');
+                sb.append("MD5: ").append(e.getMd5Hex() == null ? McI18n.get("chatupgrade.common.na") : e.getMd5Hex()).append('\n');
                 if (e.isLoaded()) {
-                    sb.append(I18n.get("chatupgrade.detail.pixel_size")).append(": ").append(e.getRawPixelWidth()).append('×').append(e.getRawPixelHeight())
+                    sb.append(McI18n.get("chatupgrade.detail.pixel_size")).append(": ").append(e.getRawPixelWidth()).append('×').append(e.getRawPixelHeight())
                             .append('\n');
-                    sb.append(I18n.get("chatupgrade.detail.preview_size")).append(": ").append(e.getWidth()).append('×').append(e.getHeight()).append('\n');
-                    sb.append(I18n.get("chatupgrade.detail.texture_size")).append(": ").append(e.getTextureWidth()).append('×').append(e.getTextureHeight())
+                    sb.append(McI18n.get("chatupgrade.detail.preview_size")).append(": ").append(e.getWidth()).append('×').append(e.getHeight()).append('\n');
+                    sb.append(McI18n.get("chatupgrade.detail.texture_size")).append(": ").append(e.getTextureWidth()).append('×').append(e.getTextureHeight())
                             .append('\n');
                     if (e.isAnimated()) {
-                        sb.append(I18n.get("chatupgrade.detail.animated", e.getAnimationFrameCount())).append('\n');
+                        sb.append(McI18n.get("chatupgrade.detail.animated", e.getAnimationFrameCount())).append('\n');
                     }
-                    sb.append(I18n.get("chatupgrade.detail.pixel_format")).append(": ")
-                            .append(e.getDecodedFormatName() == null ? I18n.get("chatupgrade.common.na") : e.getDecodedFormatName())
+                    sb.append(McI18n.get("chatupgrade.detail.pixel_format")).append(": ")
+                            .append(e.getDecodedFormatName() == null ? McI18n.get("chatupgrade.common.na") : e.getDecodedFormatName())
                             .append('\n');
                 }
-                sb.append(I18n.get("chatupgrade.detail.manual_reveal")).append('=')
-                        .append(ChatUpgradeConfig.get().manualImageReveal ? I18n.get("chatupgrade.common.on") : I18n.get("chatupgrade.common.off"))
+                sb.append(McI18n.get("chatupgrade.detail.manual_reveal")).append('=')
+                        .append(ChatUpgradeConfig.get().manualImageReveal ? McI18n.get("chatupgrade.common.on") : McI18n.get("chatupgrade.common.off"))
                         .append('\n');
             }
             case AUDIO -> {
                 AudioEntry e = AudioLoader.getIfPresent(url);
                 if (e == null) {
-                    sb.append(I18n.get("chatupgrade.detail.status")).append(": ").append(I18n.get("chatupgrade.detail.not_cached")).append('\n');
+                    sb.append(McI18n.get("chatupgrade.detail.status")).append(": ").append(McI18n.get("chatupgrade.detail.not_cached")).append('\n');
                     return;
                 }
-                sb.append(I18n.get("chatupgrade.detail.status")).append(": ").append(switch (e.getState()) {
-                    case LOADING -> I18n.get("chatupgrade.detail.loading", e.getLoadPhase() == AudioEntry.LoadPhase.DECODE
-                            ? I18n.get("chatupgrade.detail.phase.decode")
-                            : I18n.get("chatupgrade.detail.phase.download"));
-                    case LOADED -> AudioPlayerService.isPlaying(url) ? I18n.get("chatupgrade.detail.playing")
-                            : I18n.get("chatupgrade.detail.loaded_paused");
+                sb.append(McI18n.get("chatupgrade.detail.status")).append(": ").append(switch (e.getState()) {
+                    case LOADING -> McI18n.get("chatupgrade.detail.loading", e.getLoadPhase() == AudioEntry.LoadPhase.DECODE
+                            ? McI18n.get("chatupgrade.detail.phase.decode")
+                            : McI18n.get("chatupgrade.detail.phase.download"));
+                    case LOADED -> AudioPlayerService.isPlaying(url) ? McI18n.get("chatupgrade.detail.playing")
+                            : McI18n.get("chatupgrade.detail.loaded_paused");
                     case FAILED -> {
                         MediaFailureKind fk = e.getFailureKind();
                         yield switch (fk) {
-                            case RESPONSE_BODY_TOO_LARGE -> I18n.get("chatupgrade.detail.failed.too_large");
-                            case INVALID_FILE -> I18n.get("chatupgrade.detail.failed.invalid");
-                            case EXPIRED_FILE -> I18n.get("chatupgrade.detail.failed.expired");
-                            case MISSING_FILE -> I18n.get("chatupgrade.detail.failed.missing");
-                            case UNAVAILABLE_FILE -> I18n.get("chatupgrade.detail.failed.unavailable");
-                            case NETWORK_ERROR -> I18n.get("chatupgrade.detail.failed.network_error");
-                            case DECODER_UNAVAILABLE, UNSUPPORTED_FORMAT -> I18n.get("chatupgrade.detail.failed.audio_unsupported");
-                            case UNKNOWN -> I18n.get("chatupgrade.detail.failed.unknown");
+                            case RESPONSE_BODY_TOO_LARGE -> McI18n.get("chatupgrade.detail.failed.too_large");
+                            case INVALID_FILE -> McI18n.get("chatupgrade.detail.failed.invalid");
+                            case EXPIRED_FILE -> McI18n.get("chatupgrade.detail.failed.expired");
+                            case MISSING_FILE -> McI18n.get("chatupgrade.detail.failed.missing");
+                            case UNAVAILABLE_FILE -> McI18n.get("chatupgrade.detail.failed.unavailable");
+                            case NETWORK_ERROR -> McI18n.get("chatupgrade.detail.failed.network_error");
+                            case DECODER_UNAVAILABLE, UNSUPPORTED_FORMAT -> McI18n.get("chatupgrade.detail.failed.audio_unsupported");
+                            case UNKNOWN -> McI18n.get("chatupgrade.detail.failed.unknown");
                         };
                     }
                 }).append('\n');
-                sb.append(I18n.get("chatupgrade.detail.transferred")).append(": ")
+                sb.append(McI18n.get("chatupgrade.detail.transferred")).append(": ")
                         .append(ChatUpgradeFormatters.formatBytes(e.getFetchedByteLength())).append('\n');
-                sb.append("MD5: ").append(e.getMd5Hex() == null ? I18n.get("chatupgrade.common.na") : e.getMd5Hex()).append('\n');
-                sb.append(I18n.get("chatupgrade.detail.duration")).append(": ").append(ChatUpgradeFormatters.formatMs(e.getDurationMs())).append('\n');
-                sb.append(I18n.get("chatupgrade.detail.volume")).append(": ").append(ChatUpgradeConfig.get().audioVolumePercent).append("%\n");
-                sb.append(I18n.get("chatupgrade.detail.manual_reveal")).append('=')
-                        .append(ChatUpgradeConfig.get().manualAudioReveal ? I18n.get("chatupgrade.common.on") : I18n.get("chatupgrade.common.off")).append('\n');
+                sb.append("MD5: ").append(e.getMd5Hex() == null ? McI18n.get("chatupgrade.common.na") : e.getMd5Hex()).append('\n');
+                sb.append(McI18n.get("chatupgrade.detail.duration")).append(": ").append(ChatUpgradeFormatters.formatMs(e.getDurationMs())).append('\n');
+                sb.append(McI18n.get("chatupgrade.detail.volume")).append(": ").append(ChatUpgradeConfig.get().audioVolumePercent).append("%\n");
+                sb.append(McI18n.get("chatupgrade.detail.manual_reveal")).append('=')
+                        .append(ChatUpgradeConfig.get().manualAudioReveal ? McI18n.get("chatupgrade.common.on") : McI18n.get("chatupgrade.common.off")).append('\n');
             }
             case VIDEO -> {
                 VideoEntry e = VideoLoader.getIfPresent(url);
                 if (e == null) {
-                    sb.append(I18n.get("chatupgrade.detail.status")).append(": ").append(I18n.get("chatupgrade.detail.not_cached")).append('\n');
+                    sb.append(McI18n.get("chatupgrade.detail.status")).append(": ").append(McI18n.get("chatupgrade.detail.not_cached")).append('\n');
                     return;
                 }
-                sb.append(I18n.get("chatupgrade.detail.status")).append(": ").append(switch (e.getState()) {
-                    case LOADING -> I18n.get("chatupgrade.detail.loading", e.getLoadPhase() == VideoEntry.LoadPhase.DECODE
-                            ? I18n.get("chatupgrade.detail.phase.decode")
-                            : I18n.get("chatupgrade.detail.phase.download"));
-                    case LOADED -> VideoPlayerService.isPlaying(url) ? I18n.get("chatupgrade.detail.playing")
-                            : I18n.get("chatupgrade.detail.loaded_paused");
+                sb.append(McI18n.get("chatupgrade.detail.status")).append(": ").append(switch (e.getState()) {
+                    case LOADING -> McI18n.get("chatupgrade.detail.loading", e.getLoadPhase() == VideoEntry.LoadPhase.DECODE
+                            ? McI18n.get("chatupgrade.detail.phase.decode")
+                            : McI18n.get("chatupgrade.detail.phase.download"));
+                    case LOADED -> VideoPlayerService.isPlaying(url) ? McI18n.get("chatupgrade.detail.playing")
+                            : McI18n.get("chatupgrade.detail.loaded_paused");
                     case FAILED -> {
                         MediaFailureKind fk = e.getFailureKind();
                         yield switch (fk) {
-                            case RESPONSE_BODY_TOO_LARGE -> I18n.get("chatupgrade.detail.failed.too_large");
-                            case INVALID_FILE -> I18n.get("chatupgrade.detail.failed.invalid");
-                            case EXPIRED_FILE -> I18n.get("chatupgrade.detail.failed.expired");
-                            case MISSING_FILE -> I18n.get("chatupgrade.detail.failed.missing");
-                            case UNAVAILABLE_FILE -> I18n.get("chatupgrade.detail.failed.unavailable");
-                            case NETWORK_ERROR -> I18n.get("chatupgrade.detail.failed.network_error");
-                            case DECODER_UNAVAILABLE -> I18n.get("chatupgrade.detail.failed.decoder_unavailable");
-                            case UNSUPPORTED_FORMAT -> I18n.get("chatupgrade.detail.failed.video_unsupported");
-                            case UNKNOWN -> I18n.get("chatupgrade.detail.failed.unknown");
+                            case RESPONSE_BODY_TOO_LARGE -> McI18n.get("chatupgrade.detail.failed.too_large");
+                            case INVALID_FILE -> McI18n.get("chatupgrade.detail.failed.invalid");
+                            case EXPIRED_FILE -> McI18n.get("chatupgrade.detail.failed.expired");
+                            case MISSING_FILE -> McI18n.get("chatupgrade.detail.failed.missing");
+                            case UNAVAILABLE_FILE -> McI18n.get("chatupgrade.detail.failed.unavailable");
+                            case NETWORK_ERROR -> McI18n.get("chatupgrade.detail.failed.network_error");
+                            case DECODER_UNAVAILABLE -> McI18n.get("chatupgrade.detail.failed.decoder_unavailable");
+                            case UNSUPPORTED_FORMAT -> McI18n.get("chatupgrade.detail.failed.video_unsupported");
+                            case UNKNOWN -> McI18n.get("chatupgrade.detail.failed.unknown");
                         };
                     }
                 }).append('\n');
-                sb.append(I18n.get("chatupgrade.detail.transferred")).append(": ")
+                sb.append(McI18n.get("chatupgrade.detail.transferred")).append(": ")
                         .append(ChatUpgradeFormatters.formatBytes(e.getFetchedByteLength())).append('\n');
-                sb.append("MD5: ").append(e.getMd5Hex() == null ? I18n.get("chatupgrade.common.na") : e.getMd5Hex()).append('\n');
-                sb.append(I18n.get("chatupgrade.detail.duration")).append(": ").append(ChatUpgradeFormatters.formatMs(e.getDurationMs())).append('\n');
-                sb.append(I18n.get("chatupgrade.detail.volume")).append(": ").append(ChatUpgradeConfig.get().videoVolumePercent).append("%\n");
-                sb.append(I18n.get("chatupgrade.detail.manual_reveal")).append('=')
-                        .append(ChatUpgradeConfig.get().manualVideoReveal ? I18n.get("chatupgrade.common.on") : I18n.get("chatupgrade.common.off")).append('\n');
+                sb.append("MD5: ").append(e.getMd5Hex() == null ? McI18n.get("chatupgrade.common.na") : e.getMd5Hex()).append('\n');
+                sb.append(McI18n.get("chatupgrade.detail.duration")).append(": ").append(ChatUpgradeFormatters.formatMs(e.getDurationMs())).append('\n');
+                sb.append(McI18n.get("chatupgrade.detail.volume")).append(": ").append(ChatUpgradeConfig.get().videoVolumePercent).append("%\n");
+                sb.append(McI18n.get("chatupgrade.detail.manual_reveal")).append('=')
+                        .append(ChatUpgradeConfig.get().manualVideoReveal ? McI18n.get("chatupgrade.common.on") : McI18n.get("chatupgrade.common.off")).append('\n');
                 if (e.isLoaded()) {
-                    sb.append(I18n.get("chatupgrade.detail.pixel_size")).append(": ").append(e.getRawWidth()).append('×').append(e.getRawHeight()).append('\n');
-                    sb.append(I18n.get("chatupgrade.detail.preview_size")).append(": ").append(e.getDisplayWidth()).append('×').append(e.getDisplayHeight())
+                    sb.append(McI18n.get("chatupgrade.detail.pixel_size")).append(": ").append(e.getRawWidth()).append('×').append(e.getRawHeight()).append('\n');
+                    sb.append(McI18n.get("chatupgrade.detail.preview_size")).append(": ").append(e.getDisplayWidth()).append('×').append(e.getDisplayHeight())
                             .append('\n');
                 }
             }
@@ -512,36 +511,36 @@ public final class UpgradeBracketCodec {
      * @return a new sequence if a placeholder was replaced; {@code null} if none
      *         matched
      */
-    public static @Nullable FormattedCharSequence replaceVisiblePlaceholderWithLoadFailed(FormattedCharSequence seq) {
+    public static @Nullable McFormattedText replaceVisiblePlaceholderWithLoadFailed(McFormattedText seq) {
         return replaceVisiblePlaceholderWithVisibleText(seq, LOAD_FAILED_VISIBLE);
     }
 
-    public static @Nullable FormattedCharSequence replaceVisiblePlaceholderWithOversize(FormattedCharSequence seq) {
+    public static @Nullable McFormattedText replaceVisiblePlaceholderWithOversize(McFormattedText seq) {
         return replaceVisiblePlaceholderWithVisibleText(seq, IMAGE_OVERSIZE_VISIBLE);
     }
 
-    public static @Nullable FormattedCharSequence replaceVisibleAudioPlaceholderWithLoadFailed(
-            FormattedCharSequence seq) {
+    public static @Nullable McFormattedText replaceVisibleAudioPlaceholderWithLoadFailed(
+            McFormattedText seq) {
         return replaceVisiblePlaceholderWithVisibleText(seq, AUDIO_LOAD_FAILED_VISIBLE);
     }
 
-    public static @Nullable FormattedCharSequence replaceVisibleAudioPlaceholderWithOversize(
-            FormattedCharSequence seq) {
+    public static @Nullable McFormattedText replaceVisibleAudioPlaceholderWithOversize(
+            McFormattedText seq) {
         return replaceVisiblePlaceholderWithVisibleText(seq, AUDIO_OVERSIZE_VISIBLE);
     }
 
-    public static @Nullable FormattedCharSequence replaceVisibleVideoPlaceholderWithLoadFailed(
-            FormattedCharSequence seq) {
+    public static @Nullable McFormattedText replaceVisibleVideoPlaceholderWithLoadFailed(
+            McFormattedText seq) {
         return replaceVisiblePlaceholderWithVisibleText(seq, VIDEO_LOAD_FAILED_VISIBLE);
     }
 
-    public static @Nullable FormattedCharSequence replaceVisibleVideoPlaceholderWithOversize(
-            FormattedCharSequence seq) {
+    public static @Nullable McFormattedText replaceVisibleVideoPlaceholderWithOversize(
+            McFormattedText seq) {
         return replaceVisiblePlaceholderWithVisibleText(seq, VIDEO_OVERSIZE_VISIBLE);
     }
 
-    public static @Nullable FormattedCharSequence replaceVisibleVideoPlaceholderWithFailure(
-            FormattedCharSequence seq,
+    public static @Nullable McFormattedText replaceVisibleVideoPlaceholderWithFailure(
+            McFormattedText seq,
             MediaFailureKind failureKind) {
         String key = switch (failureKind) {
             case RESPONSE_BODY_TOO_LARGE -> "chatupgrade.visible.video.oversize";
@@ -554,7 +553,7 @@ public final class UpgradeBracketCodec {
             case UNSUPPORTED_FORMAT -> "chatupgrade.visible.video.unsupported";
             case UNKNOWN -> "chatupgrade.visible.video.load_failed";
         };
-        return replaceVisiblePlaceholderWithVisibleText(seq, I18n.get(key));
+        return replaceVisiblePlaceholderWithVisibleText(seq, McI18n.get(key));
     }
 
     /**
@@ -563,8 +562,8 @@ public final class UpgradeBracketCodec {
      *
      * @return a new sequence if matched; {@code null} if none
      */
-    public static @Nullable FormattedCharSequence replaceVisiblePlaceholderWithVisibleText(
-            FormattedCharSequence seq,
+    public static @Nullable McFormattedText replaceVisiblePlaceholderWithVisibleText(
+            McFormattedText seq,
             String visibleReplacement) {
         PlainAndStyles ps = extractPlainAndStyles(seq);
         Matcher m = VISIBLE_PLACEHOLDER.matcher(ps.plain);
@@ -573,19 +572,19 @@ public final class UpgradeBracketCodec {
         }
         int start = m.start();
         int end = m.end();
-        List<FormattedCharSequence> parts = new ArrayList<>(3);
+        List<McFormattedText> parts = new ArrayList<>(3);
         if (start > 0) {
             parts.add(span(ps, 0, start));
         }
-        parts.add(FormattedCharSequence.forward(visibleReplacement, ps.styleAt(start)));
+        parts.add(McFormattedText.fromString(visibleReplacement, ps.styleAt(start)));
         if (end < ps.plain.length()) {
             parts.add(span(ps, end, ps.plain.length()));
         }
         return compositeSequences(parts);
     }
 
-    public static @Nullable FormattedCharSequence refreshVisiblePlaceholderHover(
-            FormattedCharSequence seq,
+    public static @Nullable McFormattedText refreshVisiblePlaceholderHover(
+            McFormattedText seq,
             InlineResourceType type,
             @Nullable String url,
             @Nullable String nameHint) {
@@ -599,14 +598,14 @@ public final class UpgradeBracketCodec {
         String matched = ps.plain.substring(start, end);
         String parsedName = parseNameFromVisiblePlaceholder(matched);
         String name = (nameHint != null && !nameHint.isBlank()) ? nameHint : parsedName;
-        Style base = ps.styleAt(start);
-        Style refreshed = base
-                .withHoverEvent(new HoverEvent.ShowText(Component.literal(buildLabelHoverText(type, name, url))));
-        List<FormattedCharSequence> parts = new ArrayList<>(3);
+        McStyle base = ps.styleAt(start);
+        McStyle refreshed = base
+                .withHoverEvent(McHoverEvent.showText(McText.literal(buildLabelHoverText(type, name, url))));
+        List<McFormattedText> parts = new ArrayList<>(3);
         if (start > 0) {
             parts.add(span(ps, 0, start));
         }
-        parts.add(FormattedCharSequence.forward(matched, refreshed));
+        parts.add(McFormattedText.fromString(matched, refreshed));
         if (end < ps.plain.length()) {
             parts.add(span(ps, end, ps.plain.length()));
         }
@@ -629,38 +628,38 @@ public final class UpgradeBracketCodec {
         return raw.isBlank() ? "—" : raw;
     }
 
-    private static FormattedCharSequence compositeSequences(List<FormattedCharSequence> parts) {
-        parts.removeIf(p -> p == FormattedCharSequence.EMPTY);
+    private static McFormattedText compositeSequences(List<McFormattedText> parts) {
+        parts.removeIf(p -> p == McFormattedText.EMPTY);
         if (parts.isEmpty()) {
-            return FormattedCharSequence.EMPTY;
+            return McFormattedText.EMPTY;
         }
         if (parts.size() == 1) {
             return parts.getFirst();
         }
-        return FormattedCharSequence.composite(parts);
+        return McFormattedText.composite(parts);
     }
 
-    private static FormattedCharSequence span(PlainAndStyles ps, int from, int to) {
+    private static McFormattedText span(PlainAndStyles ps, int from, int to) {
         if (from >= to) {
-            return FormattedCharSequence.EMPTY;
+            return McFormattedText.EMPTY;
         }
-        List<FormattedCharSequence> sub = new ArrayList<>();
+        List<McFormattedText> sub = new ArrayList<>();
         int i = from;
         while (i < to) {
-            Style s = ps.styles.get(i);
+            McStyle s = ps.styles.get(i);
             int j = i + 1;
             while (j < to && ps.styles.get(j).equals(s)) {
                 j++;
             }
-            sub.add(FormattedCharSequence.forward(ps.plain.substring(i, j), s));
+            sub.add(McFormattedText.fromString(ps.plain.substring(i, j), s));
             i = j;
         }
         return compositeSequences(sub);
     }
 
-    private static PlainAndStyles extractPlainAndStyles(FormattedCharSequence seq) {
+    private static PlainAndStyles extractPlainAndStyles(McFormattedText seq) {
         StringBuilder sb = new StringBuilder();
-        List<Style> styles = new ArrayList<>();
+        List<McStyle> styles = new ArrayList<>();
         seq.accept((index, style, codePoint) -> {
             if (Character.isBmpCodePoint(codePoint)) {
                 sb.append((char) codePoint);
@@ -677,14 +676,14 @@ public final class UpgradeBracketCodec {
 
     private static final class PlainAndStyles {
         final String plain;
-        final List<Style> styles;
+        final List<McStyle> styles;
 
-        PlainAndStyles(String plain, List<Style> styles) {
+        PlainAndStyles(String plain, List<McStyle> styles) {
             this.plain = plain;
             this.styles = styles;
         }
 
-        Style styleAt(int index) {
+        McStyle styleAt(int index) {
             return styles.get(index);
         }
     }

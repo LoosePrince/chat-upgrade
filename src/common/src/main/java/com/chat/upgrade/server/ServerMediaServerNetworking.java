@@ -13,8 +13,10 @@ import com.chat.upgrade.platform.net.ServerPlayContext;
 import com.chat.upgrade.server.store.StoredAttachment;
 import com.chat.upgrade.server.store.StoredMedia;
 
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
+import com.chat.upgrade.mc.McFormatting;
+import com.chat.upgrade.mc.McServer;
+import com.chat.upgrade.mc.McServerPlayer;
+import com.chat.upgrade.mc.McText;
 
 /**
  * Server-side media networking. Loader entry points call {@link #init()} once, register the
@@ -54,7 +56,7 @@ public final class ServerMediaServerNetworking {
 
     // --- Lifecycle hooks (wired by each loader to its native events) ---
 
-    public static void onServerTick(MinecraftServer server) {
+    public static void onServerTick(McServer server) {
         ticks++;
         if (ticks % CLEANUP_INTERVAL_TICKS == 0) {
             ServerMediaService.cleanup();
@@ -63,14 +65,14 @@ public final class ServerMediaServerNetworking {
         }
     }
 
-    public static void onPlayerJoin(ServerPlayer player) {
+    public static void onPlayerJoin(McServerPlayer player) {
         sendCapability(player);
         ServerChatRouteService.replayRecentMutations(player);
     }
 
-    public static void onPlayerDisconnect(ServerPlayer player) {
-        ServerMediaService.discardUploads(player.getUUID());
-        ServerChatRouteService.onPlayerDisconnect(player.getUUID());
+    public static void onPlayerDisconnect(McServerPlayer player) {
+        ServerMediaService.discardUploads(player.uuid());
+        ServerChatRouteService.onPlayerDisconnect(player.uuid());
     }
 
     // --- Payload handlers ---
@@ -82,14 +84,14 @@ public final class ServerMediaServerNetworking {
         }
         context.execute(() -> {
             if (!ServerRequestLimiter.allow(
-                    context.player().getUUID(),
+                    context.player().uuid(),
                     ServerRequestLimiter.Kind.UPLOAD_PACKET,
                     System.currentTimeMillis())) {
                 sendUploadError(context.player(), payload.uploadId(), "rate_limited");
                 return;
             }
             ServerMediaService.beginUpload(
-                    context.player().getUUID(),
+                    context.player().uuid(),
                     payload.uploadId(),
                     payload.typeWire(),
                     payload.contentType(),
@@ -106,15 +108,15 @@ public final class ServerMediaServerNetworking {
         }
         context.execute(() -> {
             if (!ServerRequestLimiter.allow(
-                    context.player().getUUID(),
+                    context.player().uuid(),
                     ServerRequestLimiter.Kind.UPLOAD_PACKET,
                     System.currentTimeMillis())) {
-                ServerMediaService.discardUpload(context.player().getUUID(), payload.uploadId());
+                ServerMediaService.discardUpload(context.player().uuid(), payload.uploadId());
                 sendUploadError(context.player(), payload.uploadId(), "rate_limited");
                 return;
             }
             Optional<ServerMediaService.UploadCompleted> completedOpt = ServerMediaService.acceptUploadChunk(
-                    context.player().getUUID(), payload.uploadId(), payload.idx(), payload.chunk());
+                    context.player().uuid(), payload.uploadId(), payload.idx(), payload.chunk());
             if (completedOpt.isEmpty()) {
                 return;
             }
@@ -140,14 +142,14 @@ public final class ServerMediaServerNetworking {
         }
         context.execute(() -> {
             if (!ServerRequestLimiter.allow(
-                    context.player().getUUID(),
+                    context.player().uuid(),
                     ServerRequestLimiter.Kind.MEDIA_READ,
                     System.currentTimeMillis())) {
                 sendMediaError(context.player(), payload.mediaId(), "rate_limited");
                 return;
             }
             ServerMediaService.MediaReadResult media = ServerMediaService.readForPlayer(
-                    context.player().getUUID(), payload.mediaId());
+                    context.player().uuid(), payload.mediaId());
             if (!media.found()) {
                 sendMediaError(context.player(), payload.mediaId(), switch (media.failure()) {
                     case EXPIRED -> "expired";
@@ -203,13 +205,12 @@ public final class ServerMediaServerNetworking {
             ServerMediaPayloads.C2SRetractChatMessage payload, ServerPlayContext context) {
         context.execute(() -> {
             if (!ServerRequestLimiter.allow(
-                    context.player().getUUID(),
+                    context.player().uuid(),
                     ServerRequestLimiter.Kind.CHAT,
                     System.currentTimeMillis())
                     || !ServerChatRouteService.retract(context.player(), payload.messageId())) {
                 context.player().sendSystemMessage(
-                        net.minecraft.network.chat.Component.translatable("chatupgrade.retract.denied")
-                                .withStyle(net.minecraft.ChatFormatting.RED),
+                        McText.translatable("chatupgrade.retract.denied").withStyle(McFormatting.RED),
                         false);
             }
         });
@@ -220,7 +221,7 @@ public final class ServerMediaServerNetworking {
             ServerPlayContext context) {
         context.execute(() -> {
             if (!ServerRequestLimiter.allow(
-                    context.player().getUUID(),
+                    context.player().uuid(),
                     ServerRequestLimiter.Kind.HISTORY_READ,
                     System.currentTimeMillis())) {
                 Net.sendToClient(context.player(), new ServerMediaPayloads.S2CChatHistoryComplete(0));
@@ -246,7 +247,7 @@ public final class ServerMediaServerNetworking {
         });
     }
 
-    private static void sendCapability(ServerPlayer player) {
+    private static void sendCapability(McServerPlayer player) {
         ServerMediaServerConfig cfg = ServerMediaServerConfig.get();
         byte storage = (byte) (cfg.storageMode == ServerMediaServerConfig.StorageMode.DISK ? 1 : 0);
         Net.sendToClient(player, new ServerMediaPayloads.S2CCapability(
@@ -257,7 +258,7 @@ public final class ServerMediaServerNetworking {
                 cfg.ttlSeconds));
     }
 
-    private static void sendUploadAck(ServerPlayer player, long uploadId, String mediaId, String typeWire) {
+    private static void sendUploadAck(McServerPlayer player, long uploadId, String mediaId, String typeWire) {
         String safeType = typeWire == null ? "image" : typeWire;
         Net.sendToClient(player, new ServerMediaPayloads.S2CUploadAck(
                 uploadId,
@@ -266,7 +267,7 @@ public final class ServerMediaServerNetworking {
                 ServerMediaUrl.format(mediaId, safeType)));
     }
 
-    private static void sendUploadError(ServerPlayer player, long uploadId, String message) {
+    private static void sendUploadError(McServerPlayer player, long uploadId, String message) {
         Net.sendToClient(player, new ServerMediaPayloads.S2CUploadAck(
                 uploadId,
                 "",
@@ -275,9 +276,9 @@ public final class ServerMediaServerNetworking {
         ChatUpgrade.LOGGER.warn("chat-upgrade: server upload error uploadId={} msg={}", uploadId, message);
     }
 
-    private static void handleAttachMetadata(ServerPlayer player, ServerMediaPayloads.C2SAttachMetadata payload) {
+    private static void handleAttachMetadata(McServerPlayer player, ServerMediaPayloads.C2SAttachMetadata payload) {
         if (!ServerRequestLimiter.allow(
-                player.getUUID(),
+                player.uuid(),
                 ServerRequestLimiter.Kind.ATTACHMENT_WRITE,
                 System.currentTimeMillis())) {
             sendAttachmentError(
@@ -293,7 +294,7 @@ public final class ServerMediaServerNetworking {
                     payload.displayName(),
                     normalizeOptional(payload.fallbackUrl()));
             if (descriptor.hasMedia()
-                    && !ServerMediaService.isOwner(player.getUUID(), descriptor.mediaId())) {
+                    && !ServerMediaService.isOwner(player.uuid(), descriptor.mediaId())) {
                 sendAttachmentError(player, payload.requestId(), payload.attachmentId(), payload.mediaId(), "media_not_owned");
                 return;
             }
@@ -303,7 +304,7 @@ public final class ServerMediaServerNetworking {
                 sendAttachmentError(player, payload.requestId(), payload.attachmentId(), payload.mediaId(), "external_url_disabled");
                 return;
             }
-            Optional<StoredAttachment> stored = ServerAttachmentService.put(player.getUUID(), descriptor);
+            Optional<StoredAttachment> stored = ServerAttachmentService.put(player.uuid(), descriptor);
             if (stored.isEmpty()) {
                 sendAttachmentError(player, payload.requestId(), payload.attachmentId(), payload.mediaId(), "attachment_id_conflict");
                 return;
@@ -315,20 +316,20 @@ public final class ServerMediaServerNetworking {
     }
 
     private static void handleRequestAttachmentMeta(
-            ServerPlayer player,
+            McServerPlayer player,
             ServerMediaPayloads.C2SRequestAttachmentMeta payload) {
         if (!ServerRequestLimiter.allow(
-                player.getUUID(),
+                player.uuid(),
                 ServerRequestLimiter.Kind.MEDIA_READ,
                 System.currentTimeMillis())) {
             sendAttachmentError(player, payload.requestId(), payload.attachmentId(), payload.mediaId(), "rate_limited");
             return;
         }
         Optional<StoredAttachment> attachmentOpt = ServerAttachmentService.getForPlayer(
-                player.getUUID(), payload.attachmentId());
+                player.uuid(), payload.attachmentId());
         if (attachmentOpt.isEmpty()) {
             attachmentOpt = ServerAttachmentService.findByMediaIdForPlayer(
-                    player.getUUID(), payload.mediaId());
+                    player.uuid(), payload.mediaId());
         }
         if (attachmentOpt.isEmpty()) {
             sendAttachmentError(player, payload.requestId(), payload.attachmentId(), payload.mediaId(), "not_found");
@@ -337,7 +338,7 @@ public final class ServerMediaServerNetworking {
         sendAttachmentMeta(player, payload.requestId(), attachmentOpt.get());
     }
 
-    private static void sendAttachmentAck(ServerPlayer player, long requestId, StoredAttachment attachment) {
+    private static void sendAttachmentAck(McServerPlayer player, long requestId, StoredAttachment attachment) {
         Net.sendToClient(player, new ServerMediaPayloads.S2CAttachmentAck(
                 requestId,
                 attachment.schemaVersion(),
@@ -348,7 +349,7 @@ public final class ServerMediaServerNetworking {
                 attachment.fallbackUrl()));
     }
 
-    private static void sendAttachmentMeta(ServerPlayer player, long requestId, StoredAttachment attachment) {
+    private static void sendAttachmentMeta(McServerPlayer player, long requestId, StoredAttachment attachment) {
         Net.sendToClient(player, new ServerMediaPayloads.S2CAttachmentMeta(
                 requestId,
                 attachment.schemaVersion(),
@@ -360,7 +361,7 @@ public final class ServerMediaServerNetworking {
     }
 
     private static void sendAttachmentError(
-            ServerPlayer player,
+            McServerPlayer player,
             long requestId,
             String attachmentId,
             String mediaId,
@@ -374,7 +375,7 @@ public final class ServerMediaServerNetworking {
                 attachmentId, mediaId, message);
     }
 
-    private static void sendMedia(ServerPlayer player, StoredMedia media) {
+    private static void sendMedia(McServerPlayer player, StoredMedia media) {
         ServerMediaServerConfig cfg = ServerMediaServerConfig.get();
         int maxChunk = Math.max(1024, cfg.maxChunkBytes);
         byte[] body = media.body();
@@ -398,7 +399,7 @@ public final class ServerMediaServerNetworking {
         }
     }
 
-    private static void sendMediaError(ServerPlayer player, String mediaId, String message) {
+    private static void sendMediaError(McServerPlayer player, String mediaId, String message) {
         Net.sendToClient(player, new ServerMediaPayloads.S2CMediaError(
                 mediaId == null ? "" : mediaId,
                 message == null ? "error" : message));

@@ -3,6 +3,7 @@ package com.chat.upgrade.client.mixin;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.chat.upgrade.client.ui.chat.ChatGraphicsAccessBridge;
 import com.chat.upgrade.client.ui.chat.ChatUpgradeRenderScope;
+import com.chat.upgrade.mc.McGraphics;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ChatComponent;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,7 +27,7 @@ public abstract class ChatComponentGraphicsScopeMixin {
             CallbackInfo ci,
             @Local(argsOnly = true) GuiGraphicsExtractor guiGraphics
     ) {
-        ChatUpgradeRenderScope.push(guiGraphics);
+        ChatUpgradeRenderScope.push(McGraphics.of(guiGraphics));
     }
     //? } else {
      /* @Inject( */
@@ -37,7 +38,7 @@ public abstract class ChatComponentGraphicsScopeMixin {
             /* CallbackInfo ci, */
             /* @Local(argsOnly = true) GuiGraphicsExtractor guiGraphics */
     /* ) { */
-        /* ChatUpgradeRenderScope.push(guiGraphics); */
+        /* ChatUpgradeRenderScope.push(McGraphics.of(guiGraphics)); */
     /* } */
     //? }
 

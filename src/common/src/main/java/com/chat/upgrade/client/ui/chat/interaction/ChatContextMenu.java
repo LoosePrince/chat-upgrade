@@ -1,6 +1,6 @@
 package com.chat.upgrade.client.ui.chat.interaction;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.chat.upgrade.mc.McInput;
 import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
@@ -13,8 +13,8 @@ import com.chat.upgrade.client.ui.chat.surface.ChatAppearanceSnapshot;
 import com.chat.upgrade.client.ui.chat.viewport.RichChatBounds;
 import com.chat.upgrade.client.ui.render.UiPrimitives;
 
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
 
 public final class ChatContextMenu {
     private static final int SCREEN_MARGIN = 3;
@@ -53,7 +53,7 @@ public final class ChatContextMenu {
             int pointerY,
             int screenWidth,
             int screenHeight,
-            Font font) {
+            McFont font) {
         if (target == null) {
             close();
             return false;
@@ -68,7 +68,7 @@ public final class ChatContextMenu {
             int pointerY,
             int screenWidth,
             int screenHeight,
-            Font font) {
+            McFont font) {
         return open(nextMessage, null, pointerX, pointerY, screenWidth, screenHeight, font);
     }
 
@@ -79,7 +79,7 @@ public final class ChatContextMenu {
             int pointerY,
             int screenWidth,
             int screenHeight,
-            Font font) {
+            McFont font) {
         List<ChatMessageActionCatalog.Item> nextItems = ChatMessageActionCatalog.actionsFor(
                 nextMessage,
                 nextAttachment);
@@ -119,7 +119,7 @@ public final class ChatContextMenu {
     }
 
     public ClickResult mouseClicked(double mouseX, double mouseY, int button) {
-        if (!isOpen() || button != InputConstants.MOUSE_BUTTON_LEFT) {
+        if (!isOpen() || button != McInput.MOUSE_BUTTON_LEFT) {
             return ClickResult.ignored();
         }
         if (UiMotion.isEntering(UiMotion.CONTEXT_MENU)) {
@@ -142,8 +142,8 @@ public final class ChatContextMenu {
     }
 
     public void render(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             ChatAppearanceSnapshot appearance,
             int mouseX,
             int mouseY) {
@@ -187,7 +187,7 @@ public final class ChatContextMenu {
                     font,
                     label,
                     bounds.left() + density.horizontalPadding(),
-                    rowTop + Math.max(1, (density.rowHeight() - font.lineHeight) / 2),
+                    rowTop + Math.max(1, (density.rowHeight() - font.lineHeight()) / 2),
                     color,
                     false);
         }

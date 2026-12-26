@@ -1,7 +1,7 @@
 package com.chat.upgrade.client.media.image;
-import com.mojang.blaze3d.platform.NativeImage;
+import com.chat.upgrade.mc.McImage;
 
 /**
  * Multi-frame image decode for chat preview (GIF / WebP / APNG).
  */
-public record AnimatedDecodeResult(NativeImage[] frames, int[] delayMs) {}
+public record AnimatedDecodeResult(McImage[] frames, int[] delayMs) {}

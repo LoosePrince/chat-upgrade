@@ -1,6 +1,6 @@
 package com.chat.upgrade.client.ui.chat;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.chat.upgrade.mc.McInput;
 import com.chat.upgrade.client.media.audio.AudioPlayerService;
 import com.chat.upgrade.client.ui.chat.surface.ChatAppearanceRuntime;
 import com.chat.upgrade.client.ui.chat.surface.ChatAppearanceSnapshot;
@@ -9,10 +9,10 @@ import com.chat.upgrade.client.ui.chat.viewport.RichChatBounds;
 import com.chat.upgrade.client.ui.render.UiPrimitives;
 import com.chat.upgrade.client.ui.render.UiTextureAtlas;
 
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.resources.language.I18n;
+import com.chat.upgrade.mc.McFont;
+import com.chat.upgrade.mc.McGraphics;
+import com.chat.upgrade.mc.McMouseEvent;
+import com.chat.upgrade.mc.McI18n;
 
 /** Lightweight card-level menu for compact audio actions. */
 public final class CompactAudioOptionsMenu {
@@ -40,7 +40,7 @@ public final class CompactAudioOptionsMenu {
             String targetName,
             int anchorX,
             int anchorY,
-            Font font,
+            McFont font,
             int screenWidth,
             int screenHeight) {
         if (targetUrl == null || targetUrl.isBlank() || font == null) {
@@ -70,7 +70,7 @@ public final class CompactAudioOptionsMenu {
         displayName = null;
     }
 
-    public static boolean mouseClicked(MouseButtonEvent event, Font font, int screenWidth, int screenHeight) {
+    public static boolean mouseClicked(McMouseEvent event, McFont font, int screenWidth, int screenHeight) {
         if (!isVisible() || font == null) {
             return false;
         }
@@ -78,7 +78,7 @@ public final class CompactAudioOptionsMenu {
             return true;
         }
         updateGeometry(font, screenWidth, screenHeight);
-        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
+        if (event.button() != McInput.MOUSE_BUTTON_LEFT) {
             close();
             return true;
         }
@@ -97,7 +97,7 @@ public final class CompactAudioOptionsMenu {
         return true;
     }
 
-    public static void render(GuiGraphicsExtractor graphics, Font font, int mouseX, int mouseY, int screenWidth,
+    public static void render(McGraphics graphics, McFont font, int mouseX, int mouseY, int screenWidth,
             int screenHeight) {
         if (!isVisible() || graphics == null || font == null) {
             return;
@@ -123,7 +123,7 @@ public final class CompactAudioOptionsMenu {
                 rowBounds(panel, 0),
                 UiTextureAtlas.Icon.LOOP,
                 AudioPlayerService.isLoopEnabled(url),
-                I18n.get(AudioPlayerService.isLoopEnabled(url)
+                McI18n.get(AudioPlayerService.isLoopEnabled(url)
                         ? "chatupgrade.audio.options.loop.disable"
                         : "chatupgrade.audio.options.loop.enable"),
                 mouseX,
@@ -136,7 +136,7 @@ public final class CompactAudioOptionsMenu {
                 rowBounds(panel, 1),
                 UiTextureAtlas.Icon.POPOUT,
                 floating,
-                I18n.get(floating
+                McI18n.get(floating
                         ? "chatupgrade.audio.options.floating.disable"
                         : "chatupgrade.audio.options.floating.enable"),
                 mouseX,
@@ -145,8 +145,8 @@ public final class CompactAudioOptionsMenu {
     }
 
     private static void paintRow(
-            GuiGraphicsExtractor graphics,
-            Font font,
+            McGraphics graphics,
+            McFont font,
             ChatAppearanceSnapshot appearance,
             RichChatBounds bounds,
             UiTextureAtlas.Icon iconType,
@@ -174,16 +174,16 @@ public final class CompactAudioOptionsMenu {
                 font,
                 visibleLabel,
                 bounds.left() + LABEL_LEFT,
-                bounds.top() + Math.max(1, (ROW_HEIGHT - font.lineHeight) / 2),
+                bounds.top() + Math.max(1, (ROW_HEIGHT - font.lineHeight()) / 2),
                 appearance.surface().title(),
                 false);
     }
 
-    private static void updateGeometry(Font font, int screenWidth, int screenHeight) {
-        String loopLabel = I18n.get(AudioPlayerService.isLoopEnabled(url)
+    private static void updateGeometry(McFont font, int screenWidth, int screenHeight) {
+        String loopLabel = McI18n.get(AudioPlayerService.isLoopEnabled(url)
                 ? "chatupgrade.audio.options.loop.disable"
                 : "chatupgrade.audio.options.loop.enable");
-        String floatingLabel = I18n.get(AudioFloatingWindow.isVisibleFor(url)
+        String floatingLabel = McI18n.get(AudioFloatingWindow.isVisibleFor(url)
                 ? "chatupgrade.audio.options.floating.disable"
                 : "chatupgrade.audio.options.floating.enable");
         int labelWidth = Math.max(font.width(loopLabel), font.width(floatingLabel));

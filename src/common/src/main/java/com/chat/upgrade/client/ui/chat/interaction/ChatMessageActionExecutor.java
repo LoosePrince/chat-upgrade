@@ -9,28 +9,28 @@ import com.chat.upgrade.client.ui.chat.input.ChatComposerState;
 import com.chat.upgrade.client.ui.chat.state.ChatMessageGroupStore;
 import com.chat.upgrade.client.ui.screen.ChatDetailsScreen;
 
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
+import com.chat.upgrade.mc.McClickEvent;
+import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.mc.McFormatting;
+import com.chat.upgrade.mc.McStyle;
+import com.chat.upgrade.mc.McText;
 
 public final class ChatMessageActionExecutor {
     private ChatMessageActionExecutor() {
     }
 
-    public static Optional<Component> execute(
+    public static Optional<McText> execute(
             ChatContextMenu.Selection selection,
             ChatComposerState composerState,
-            Minecraft minecraft) {
+            McClient minecraft) {
         return execute(selection, composerState, minecraft, ignored -> {
         });
     }
 
-    public static Optional<Component> execute(
+    public static Optional<McText> execute(
             ChatContextMenu.Selection selection,
             ChatComposerState composerState,
-            Minecraft minecraft,
+            McClient minecraft,
             Consumer<String> insertText) {
         if (selection == null || composerState == null || minecraft == null) {
             return Optional.empty();
@@ -79,8 +79,8 @@ public final class ChatMessageActionExecutor {
         if (action instanceof ChatAction.HideMessage hide) {
             ChatMessageVisibilityStore.hideMessage(hide.messageId());
             ChatTextSelectionState.clearIfMessage(hide.messageId());
-            return Optional.of(Component.translatable("chatupgrade.action.hide.done")
-                    .withStyle(ChatFormatting.GRAY));
+            return Optional.of(McText.translatable("chatupgrade.action.hide.done")
+                    .withStyle(McFormatting.GRAY));
         }
         if (action instanceof ChatAction.ToggleBlockAuthor) {
             boolean blocked = ChatMessageVisibilityStore.toggleAuthor(selection.message().author());
@@ -90,41 +90,41 @@ public final class ChatMessageActionExecutor {
             return Optional.of(blockResult(selection.message().author().identityKey(), blocked));
         }
         if (action instanceof ChatAction.CopyText copy) {
-            minecraft.keyboardHandler.setClipboard(copy.text());
+            minecraft.setClipboard(copy.text());
             ChatTextSelectionState.clear();
-            return Optional.of(Component.translatable("chatupgrade.action.copy.done")
-                    .withStyle(ChatFormatting.GRAY));
+            return Optional.of(McText.translatable("chatupgrade.action.copy.done")
+                    .withStyle(McFormatting.GRAY));
         }
         if (action instanceof ChatAction.DebugInfo) {
             String debug = debugMessage(selection.message());
-            minecraft.keyboardHandler.setClipboard(debug);
+            minecraft.setClipboard(debug);
             ChatTextSelectionState.clear();
-            return Optional.of(Component.translatable("chatupgrade.action.debug.done")
-                    .withStyle(ChatFormatting.GRAY));
+            return Optional.of(McText.translatable("chatupgrade.action.debug.done")
+                    .withStyle(McFormatting.GRAY));
         }
         if (action instanceof ChatAction.Retract retract) {
             if (!AttachmentSendController.retractMessage(retract.messageId())) {
-                return Optional.of(Component.translatable("chatupgrade.retract.denied")
-                        .withStyle(ChatFormatting.RED));
+                return Optional.of(McText.translatable("chatupgrade.retract.denied")
+                        .withStyle(McFormatting.RED));
             }
             ChatTextSelectionState.clearIfMessage(retract.messageId());
         }
         return Optional.empty();
     }
 
-    private static Component blockResult(String authorKey, boolean blocked) {
+    private static McText blockResult(String authorKey, boolean blocked) {
         if (!blocked || authorKey == null || authorKey.isBlank()) {
-            return Component.translatable("chatupgrade.action.unblock.done")
-                    .withStyle(ChatFormatting.GRAY);
+            return McText.translatable("chatupgrade.action.unblock.done")
+                    .withStyle(McFormatting.GRAY);
         }
-        Component undo = Component.translatable("chatupgrade.action.block.undo")
-                .withStyle(Style.EMPTY
-                        .withColor(ChatFormatting.AQUA)
+        McText undo = McText.translatable("chatupgrade.action.block.undo")
+                .withStyle(McStyle.EMPTY
+                        .withColor(McFormatting.AQUA)
                         .withUnderlined(true)
-                        .withClickEvent(new ClickEvent.SuggestCommand(
+                        .withClickEvent(McClickEvent.suggestCommand(
                                 "/chatupgrade visibility unblock " + authorKey)));
-        return Component.translatable("chatupgrade.action.block.done")
-                .withStyle(ChatFormatting.GRAY)
+        return McText.translatable("chatupgrade.action.block.done")
+                .withStyle(McFormatting.GRAY)
                 .append(" ")
                 .append(undo);
     }
