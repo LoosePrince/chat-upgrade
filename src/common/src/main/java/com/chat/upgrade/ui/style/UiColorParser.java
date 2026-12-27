@@ -61,19 +61,17 @@ public final class UiColorParser {
     private static Integer parseValue(String text) {
         char first = text.charAt(0);
         if (first == '#') {
-            int parsed = parseHex(text.substring(1), Integer.MIN_VALUE);
-            return parsed == Integer.MIN_VALUE ? null : parsed;
+            return parseHex(text.substring(1));
         }
         if ((first == 'r' || first == 'R') && text.length() >= 4
                 && (text.regionMatches(true, 0, "rgb(", 0, 4)
                 || (text.length() >= 5 && text.regionMatches(true, 0, "rgba(", 0, 5)))) {
-            int parsed = parseRgb(text, Integer.MIN_VALUE);
-            return parsed == Integer.MIN_VALUE ? null : parsed;
+            return parseRgb(text);
         }
         return NAMED.get(text.toLowerCase(Locale.ROOT));
     }
 
-    private static int parseHex(String hex, int defaultValue) {
+    private static Integer parseHex(String hex) {
         try {
             if (hex.length() == 3) {
                 int r = Integer.parseInt(hex.substring(0, 1), 16) * 17;
@@ -98,18 +96,18 @@ public final class UiColorParser {
             }
         } catch (NumberFormatException ignored) {
         }
-        return defaultValue;
+        return null;
     }
 
-    private static int parseRgb(String text, int defaultValue) {
+    private static Integer parseRgb(String text) {
         int open = text.indexOf('(');
         int close = text.lastIndexOf(')');
         if (open < 0 || close <= open) {
-            return defaultValue;
+            return null;
         }
         String[] parts = text.substring(open + 1, close).split(",");
         if (parts.length < 3) {
-            return defaultValue;
+            return null;
         }
         try {
             int r = parseChannel(parts[0]);
@@ -118,7 +116,7 @@ public final class UiColorParser {
             int a = parts.length >= 4 ? parseAlpha(parts[3]) : 255;
             return (a << 24) | (r << 16) | (g << 8) | b;
         } catch (NumberFormatException ignored) {
-            return defaultValue;
+            return null;
         }
     }
 

@@ -22,6 +22,7 @@ import com.chat.upgrade.bootstrap.ChatUpgradeConfig;
 import com.chat.upgrade.feature.history.ChatHistorySession;
 import com.chat.upgrade.feature.history.ChatHistoryStore;
 import com.chat.upgrade.feature.history.ChatHistoryStore.HistorySnapshot;
+import com.chat.upgrade.feature.media.MediaContentTypes;
 import com.chat.upgrade.feature.media.audio.AudioLoader;
 import com.chat.upgrade.feature.media.image.ImageLoader;
 import com.chat.upgrade.feature.media.model.InlineResourceType;
@@ -702,7 +703,9 @@ public final class ServerMediaNetworking {
                     uploadId,
                     type.toWire(),
                     fileName == null ? "" : fileName,
-                    contentType == null ? "application/octet-stream" : contentType,
+                    contentType == null || contentType.isBlank()
+                            ? MediaContentTypes.detect(body, fileName, type)
+                            : contentType,
                     body.length,
                     totalChunks));
 

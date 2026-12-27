@@ -351,9 +351,11 @@ public final class FfmpegNativeBootstrap {
             throw new IOException("unsafe FFmpeg native directory");
         }
         preloadVerifiedLibraries(nativeDirectory, platform);
+        String nativePath = nativeDirectory.toAbsolutePath().toString();
+        System.setProperty("org.bytedeco.javacpp.platform.preloadpath", nativePath);
+        System.setProperty("org.bytedeco.javacpp.platform.linkpath", nativePath);
         Properties properties = new Properties();
         properties.putAll(Loader.loadProperties());
-        String nativePath = nativeDirectory.toAbsolutePath().toString();
         properties.setProperty("platform.preloadpath", nativePath);
         properties.setProperty("platform.linkpath", nativePath);
         try {
@@ -383,12 +385,7 @@ public final class FfmpegNativeBootstrap {
                     "swresample-6.dll",
                     "swscale-9.dll",
                     "avcodec-62.dll",
-                    "avformat-62.dll",
-                    "jniavutil.dll",
-                    "jniavcodec.dll",
-                    "jniavformat.dll",
-                    "jniswresample.dll",
-                    "jniswscale.dll");
+                    "avformat-62.dll");
             case "linux-x86_64", "linux-arm64" -> List.of(
                     "libdrm.so.2",
                     "libva.so.2",
@@ -397,24 +394,14 @@ public final class FfmpegNativeBootstrap {
                     "libswresample.so.6",
                     "libswscale.so.9",
                     "libavcodec.so.62",
-                    "libavformat.so.62",
-                    "libjniavutil.so",
-                    "libjniavcodec.so",
-                    "libjniavformat.so",
-                    "libjniswresample.so",
-                    "libjniswscale.so");
+                    "libavformat.so.62");
             case "macosx-x86_64", "macosx-arm64" -> List.of(
                     "libatomic.1.dylib",
                     "libavutil.60.dylib",
                     "libswresample.6.dylib",
                     "libswscale.9.dylib",
                     "libavcodec.62.dylib",
-                    "libavformat.62.dylib",
-                    "libjniavutil.dylib",
-                    "libjniavcodec.dylib",
-                    "libjniavformat.dylib",
-                    "libjniswresample.dylib",
-                    "libjniswscale.dylib");
+                    "libavformat.62.dylib");
             default -> throw new IOException("unsupported FFmpeg runtime platform");
         };
         for (String library : libraries) {

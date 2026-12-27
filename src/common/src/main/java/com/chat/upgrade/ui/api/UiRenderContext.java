@@ -189,35 +189,54 @@ public final class UiRenderContext {
         if (node == null) {
             return styleResolver.resolve(null, ancestors, state);
         }
-        UiNode parent = ancestors == null || ancestors.isEmpty() ? null : ancestors.get(ancestors.size() - 1);
-        int ancestorCount = ancestors == null ? 0 : ancestors.size();
+        List<UiNode> safeAncestors = ancestors == null ? List.of() : ancestors;
         UiState safeState = state == null ? UiState.EMPTY : state;
         StyleCacheEntry entry = styleCache.get(node);
         for (; entry != null; entry = entry.next) {
-            if (entry.parent == parent
-                    && entry.ancestorCount == ancestorCount
-                    && (entry.state == safeState || entry.state.equals(safeState))) {
+            if ((entry.state == safeState || entry.state.equals(safeState))
+                    && sameAncestors(entry.ancestorOrigins, safeAncestors)) {
                 return entry.style;
             }
         }
-        UiComputedStyle style = styleResolver.resolve(node, ancestors, safeState);
-        StyleCacheEntry next = new StyleCacheEntry(parent, ancestorCount, safeState, style);
+        UiComputedStyle style = styleResolver.resolve(node, safeAncestors, safeState);
+        StyleCacheEntry next = new StyleCacheEntry(safeState, ancestorOrigins(safeAncestors), style);
         next.next = styleCache.get(node);
         styleCache.put(node, next);
         return style;
     }
 
+    private static UiNode[] ancestorOrigins(List<UiNode> ancestors) {
+        if (ancestors.isEmpty()) {
+            return new UiNode[0];
+        }
+        UiNode[] origins = new UiNode[ancestors.size()];
+        for (int i = 0; i < origins.length; i++) {
+            origins[i] = ancestors.get(i).origin();
+        }
+        return origins;
+    }
+
+    private static boolean sameAncestors(UiNode[] origins, List<UiNode> ancestors) {
+        if (origins.length != ancestors.size()) {
+            return false;
+        }
+        for (int i = 0; i < origins.length; i++) {
+            if (origins[i] != ancestors.get(i).origin()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private static final class StyleCacheEntry {
-        private final UiNode parent;
-        private final int ancestorCount;
         private final UiState state;
+        private final UiNode[] ancestorOrigins;
         private final UiComputedStyle style;
         private StyleCacheEntry next;
 
-        private StyleCacheEntry(UiNode parent, int ancestorCount, UiState state, UiComputedStyle style) {
-            this.parent = parent;
-            this.ancestorCount = ancestorCount;
+        private StyleCacheEntry(UiState state, UiNode[] ancestorOrigins, UiComputedStyle style) {
             this.state = state;
+            this.ancestorOrigins = ancestorOrigins;
             this.style = style;
         }
     }

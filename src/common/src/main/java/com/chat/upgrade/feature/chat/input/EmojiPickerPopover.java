@@ -250,7 +250,7 @@ public final class EmojiPickerPopover {
     }
 
     public void scrollGroups(double scrollY, float viewportWidth) {
-        UiLayoutBox step = UiRuntime.boundsOf(
+        UiLayoutBox step = UiRuntime.boundsOfExpanded(
                 UiDocuments.EMOJI_PICKER,
                 null,
                 font(),
@@ -259,7 +259,7 @@ public final class EmojiPickerPopover {
                 "tab-step",
                 runtimeVariables(0, 0, 0),
                 variables(0, 0, 0, 0, 0));
-        UiLayoutBox content = UiRuntime.boundsOf(
+        UiLayoutBox content = UiRuntime.boundsOfExpanded(
                 UiDocuments.EMOJI_PICKER,
                 null,
                 font(),
@@ -275,7 +275,7 @@ public final class EmojiPickerPopover {
     }
 
     public void scrollGrid(double scrollY, float viewportWidth, float viewportHeight) {
-        UiLayoutBox step = UiRuntime.boundsOf(
+        UiLayoutBox step = UiRuntime.boundsOfExpanded(
                 UiDocuments.EMOJI_PICKER,
                 null,
                 font(),
@@ -284,7 +284,7 @@ public final class EmojiPickerPopover {
                 "grid-step",
                 runtimeVariables(0, 0, 0),
                 variables(0, 0, 0, 0, 0));
-        UiLayoutBox content = UiRuntime.boundsOf(
+        UiLayoutBox content = UiRuntime.boundsOfExpanded(
                 UiDocuments.EMOJI_PICKER,
                 null,
                 font(),

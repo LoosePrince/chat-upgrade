@@ -143,13 +143,10 @@ public final class UiStyleResolver {
         List<UiNode> safeAncestors = ancestors == null ? List.of() : ancestors;
         UiState safeState = state == null ? UiState.EMPTY : state;
         UiNode origin = node.origin();
-        UiNode parent = safeAncestors.isEmpty() ? null : safeAncestors.get(safeAncestors.size() - 1).origin();
-        int ancestorCount = safeAncestors.size();
         StyleEntry entry = cache.get(origin);
         for (; entry != null; entry = entry.next) {
-            if (entry.parent == parent
-                    && entry.ancestorCount == ancestorCount
-                    && (entry.state == safeState || entry.state.equals(safeState))) {
+            if ((entry.state == safeState || entry.state.equals(safeState))
+                    && sameAncestors(entry.ancestorOrigins, safeAncestors)) {
                 return entry.style;
             }
         }
@@ -160,15 +157,39 @@ public final class UiStyleResolver {
             candidateCache.clear();
             cacheEntries = 0;
         }
-        StyleEntry next = new StyleEntry(safeState, parent, ancestorCount, resolved);
+        StyleEntry next = new StyleEntry(safeState, ancestorOrigins(safeAncestors), resolved);
         next.next = cache.get(origin);
         cache.put(origin, next);
         cacheEntries++;
         return resolved;
     }
 
+    private static UiNode[] ancestorOrigins(List<UiNode> ancestors) {
+        if (ancestors.isEmpty()) {
+            return new UiNode[0];
+        }
+        UiNode[] origins = new UiNode[ancestors.size()];
+        for (int i = 0; i < origins.length; i++) {
+            origins[i] = ancestors.get(i).origin();
+        }
+        return origins;
+    }
+
+    private static boolean sameAncestors(UiNode[] origins, List<UiNode> ancestors) {
+        if (origins.length != ancestors.size()) {
+            return false;
+        }
+        for (int i = 0; i < origins.length; i++) {
+            if (origins[i] != ancestors.get(i).origin()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private UiComputedStyle compute(UiNode node, List<UiNode> ancestors, UiState state) {
         Map<String, String> values = new LinkedHashMap<>();
+        applyPresentationAttributes(node, values);
         List<CompiledDeclaration> candidates = candidatesFor(node);
         String inline = node.attribute("style");
         if (inline == null || inline.isBlank()) {
@@ -200,6 +221,17 @@ public final class UiStyleResolver {
             values.put(declaration.property(), next.resolvedValue());
         }
         return new UiComputedStyle(values, false);
+    }
+
+    private void applyPresentationAttributes(UiNode node, Map<String, String> values) {
+        for (Map.Entry<String, String> entry : node.attributes().entrySet()) {
+            String name = entry.getKey();
+            String value = entry.getValue();
+            if (value == null || value.isBlank() || "style".equals(name) || value.indexOf('{') >= 0) {
+                continue;
+            }
+            values.put(name, resolveVariables(value, variables, 0));
+        }
     }
 
     private List<CompiledDeclaration> candidatesFor(UiNode node) {
@@ -397,15 +429,13 @@ public final class UiStyleResolver {
 
     private static final class StyleEntry {
         private final UiState state;
-        private final UiNode parent;
-        private final int ancestorCount;
+        private final UiNode[] ancestorOrigins;
         private final UiComputedStyle style;
         private StyleEntry next;
 
-        private StyleEntry(UiState state, UiNode parent, int ancestorCount, UiComputedStyle style) {
+        private StyleEntry(UiState state, UiNode[] ancestorOrigins, UiComputedStyle style) {
             this.state = state;
-            this.parent = parent;
-            this.ancestorCount = ancestorCount;
+            this.ancestorOrigins = ancestorOrigins;
             this.style = style;
         }
     }

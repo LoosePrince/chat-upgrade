@@ -232,8 +232,9 @@ public final class ChatSettingsView {
             row.put("colorCss", colorOption
                     ? UiColorParser.toCss(0xFF000000 | (((SettingsOption.ColorOption) option).getter().getAsInt() & 0xFFFFFF))
                     : "transparent");
-            row.put("hasTextEditor", textOption && overlay.textEditor != null && overlay.visibleTextOption == option);
-            row.put("textEditor", overlay.textEditor);
+            McEditBox textEditor = textOption ? overlay.textEditor((SettingsOption.TextOption) option) : null;
+            row.put("hasTextEditor", textEditor != null);
+            row.put("textEditor", textEditor);
             McEditBox colorEditor = colorOption ? overlay.colorEditor((SettingsOption.ColorOption) option) : null;
             row.put("hasColorEditor", colorEditor != null);
             row.put("colorEditor", colorEditor);

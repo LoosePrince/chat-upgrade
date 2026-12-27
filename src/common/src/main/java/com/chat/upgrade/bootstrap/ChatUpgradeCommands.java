@@ -11,6 +11,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.jetbrains.annotations.Nullable;
 
 import com.chat.upgrade.ChatUpgrade;
+import com.chat.upgrade.feature.media.MediaContentTypes;
 import com.chat.upgrade.feature.media.model.InlineResourceType;
 import com.chat.upgrade.feature.net.servermedia.ServerMediaClient;
 import com.chat.upgrade.feature.media.plugin.ExternalImageIoPluginLoader;
@@ -655,7 +656,7 @@ public final class ChatUpgradeCommands {
         }
         sink.feedback(McText.literal(uploadHint()).withStyle(McFormatting.GRAY));
         finishUploadAndSend(sink, UploadRouter.uploadBytes(
-                InlineResourceType.IMAGE, bytes, file.getFileName().toString(), "application/octet-stream"), displayName);
+                InlineResourceType.IMAGE, bytes, file.getFileName().toString(), MediaContentTypes.detect(bytes, file.getFileName().toString(), InlineResourceType.IMAGE)), displayName);
         return 1;
     }
 
@@ -690,7 +691,7 @@ public final class ChatUpgradeCommands {
                     }
                     sink.feedback(McText.literal(uploadHint()).withStyle(McFormatting.GRAY));
                     finishUploadAndSend(sink, UploadRouter.uploadBytes(
-                            InlineResourceType.IMAGE, bytes, file.getFileName().toString(), "application/octet-stream"), displayName);
+                            InlineResourceType.IMAGE, bytes, file.getFileName().toString(), MediaContentTypes.detect(bytes, file.getFileName().toString(), InlineResourceType.IMAGE)), displayName);
                 }));
         return 1;
     }
@@ -726,7 +727,7 @@ public final class ChatUpgradeCommands {
         }
         sink.feedback(McText.literal(uploadHint()).withStyle(McFormatting.GRAY));
         finishUploadAndSendAudio(sink, UploadRouter.uploadBytes(
-                InlineResourceType.AUDIO, bytes, file.getFileName().toString(), "application/octet-stream"), displayName);
+                InlineResourceType.AUDIO, bytes, file.getFileName().toString(), MediaContentTypes.detect(bytes, file.getFileName().toString(), InlineResourceType.AUDIO)), displayName);
         return 1;
     }
 
@@ -761,7 +762,7 @@ public final class ChatUpgradeCommands {
                     }
                     sink.feedback(McText.literal(uploadHint()).withStyle(McFormatting.GRAY));
                     finishUploadAndSendAudio(sink, UploadRouter.uploadBytes(
-                            InlineResourceType.AUDIO, bytes, file.getFileName().toString(), "application/octet-stream"), displayName);
+                            InlineResourceType.AUDIO, bytes, file.getFileName().toString(), MediaContentTypes.detect(bytes, file.getFileName().toString(), InlineResourceType.AUDIO)), displayName);
                 }));
         return 1;
     }
@@ -797,7 +798,7 @@ public final class ChatUpgradeCommands {
         }
         sink.feedback(McText.literal(uploadHint()).withStyle(McFormatting.GRAY));
         finishUploadAndSendVideo(sink, UploadRouter.uploadBytes(
-                InlineResourceType.VIDEO, bytes, file.getFileName().toString(), "application/octet-stream"), displayName);
+                InlineResourceType.VIDEO, bytes, file.getFileName().toString(), MediaContentTypes.detect(bytes, file.getFileName().toString(), InlineResourceType.VIDEO)), displayName);
         return 1;
     }
 
@@ -832,7 +833,7 @@ public final class ChatUpgradeCommands {
                     }
                     sink.feedback(McText.literal(uploadHint()).withStyle(McFormatting.GRAY));
                     finishUploadAndSendVideo(sink, UploadRouter.uploadBytes(
-                            InlineResourceType.VIDEO, bytes, file.getFileName().toString(), "application/octet-stream"), displayName);
+                            InlineResourceType.VIDEO, bytes, file.getFileName().toString(), MediaContentTypes.detect(bytes, file.getFileName().toString(), InlineResourceType.VIDEO)), displayName);
                 }));
         return 1;
     }

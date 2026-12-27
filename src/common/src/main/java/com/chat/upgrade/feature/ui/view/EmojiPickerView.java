@@ -192,7 +192,7 @@ public final class EmojiPickerView {
         int anchorX = context.variable("anchorX") instanceof Number number ? number.intValue() : 0;
         int anchorY = context.variable("anchorY") instanceof Number number ? number.intValue() : 0;
         int anchorWidth = context.variable("anchorWidth") instanceof Number number ? number.intValue() : 0;
-        UiLayoutBox content = UiRuntime.boundsOf(
+        UiLayoutBox content = UiRuntime.boundsOfExpanded(
                 UiDocuments.EMOJI_PICKER,
                 null,
                 context.render() == null ? null : context.render().font(),

@@ -85,6 +85,7 @@ public final class ImageLoader {
                 return false;
             }
             image.forEachRegisteredTexture(McTextures::release);
+            ServerMediaClient.forgetRequestForUrl(entry.getKey());
             return true;
         });
         clearCompatLayoutRegistrations();

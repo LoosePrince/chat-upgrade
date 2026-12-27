@@ -30,7 +30,6 @@
     left: 10px;
     top: 10px;
     color: #F2F2F2FF;
-    font-scale: 0.75;
     text-shadow: false;
 }
 
@@ -92,7 +91,6 @@
     left: 7px;
     top: 8px;
     color: #B8B8B8FF;
-    font-scale: 0.75;
     text-shadow: false;
 }
 
@@ -173,7 +171,6 @@
     top: 7px;
     right: 2px;
     color: #D0D0D0FF;
-    font-scale: 0.75;
     text-shadow: false;
 }
 
@@ -183,7 +180,6 @@
     top: 9px;
     right: 7px;
     color: #F2F2F2FF;
-    font-scale: 0.75;
     text-shadow: false;
 }
 
@@ -193,7 +189,6 @@
     top: 7px;
     right: 7px;
     color: #F2F2F2FF;
-    font-scale: 0.75;
     text-shadow: false;
 }
 
@@ -203,7 +198,6 @@
     top: 21px;
     right: 7px;
     color: #B8B8B8FF;
-    font-scale: 0.75;
     text-shadow: false;
 }
 
@@ -213,7 +207,6 @@
     top: 22px;
     right: 80px;
     color: #B8B8B8FF;
-    font-scale: 0.75;
     text-shadow: false;
 }
 
@@ -244,7 +237,6 @@
     left: 18px;
     top: 5px;
     color: #B8B8B8FF;
-    font-scale: 0.75;
     text-shadow: false;
 }
 
@@ -273,7 +265,6 @@
     top: 5px;
     height: 10px;
     color: #F2F2F2FF;
-    font-scale: 0.75;
     text-align: center;
     text-shadow: false;
 }
@@ -296,7 +287,6 @@
     top: 9px;
     width: 40px;
     color: #B8B8B8FF;
-    font-scale: 0.75;
     text-shadow: false;
 }
 
@@ -343,7 +333,6 @@
     top: 13px;
     height: 10px;
     color: #FF8585FF;
-    font-scale: 0.75;
     text-shadow: false;
 }
 
@@ -368,7 +357,6 @@
 
 .settings-button-text {
     color: #F2F2F2FF;
-    font-scale: 0.75;
     text-shadow: false;
 }
 

@@ -114,6 +114,15 @@ public final class UiRenderer {
             style = dynamicStyle(node, style, context, "color");
             style = dynamicStyle(node, style, context, "border-color");
             style = dynamicStyle(node, style, context, "border-radius");
+            style = dynamicStyle(node, style, context, "texture-width");
+            style = dynamicStyle(node, style, context, "texture-height");
+            style = dynamicStyle(node, style, context, "source-x");
+            style = dynamicStyle(node, style, context, "source-y");
+            style = dynamicStyle(node, style, context, "source-width");
+            style = dynamicStyle(node, style, context, "source-height");
+            style = dynamicStyle(node, style, context, "object-fit");
+            style = dynamicStyle(node, style, context, "text-align");
+            style = dynamicStyle(node, style, context, "vertical-align");
         }
         String opacityExpression = node.dynamicAttribute("opacity");
         if (opacityExpression != null) {

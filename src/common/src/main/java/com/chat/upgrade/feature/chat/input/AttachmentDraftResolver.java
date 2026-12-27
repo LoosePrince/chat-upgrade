@@ -18,6 +18,7 @@ import javax.swing.SwingUtilities;
 
 import com.chat.upgrade.ChatUpgrade;
 import com.chat.upgrade.bootstrap.ChatUpgradeConfig;
+import com.chat.upgrade.feature.media.MediaContentTypes;
 import com.chat.upgrade.feature.media.model.InlineResourceType;
 import com.chat.upgrade.feature.upload.LocalImageSources;
 
@@ -136,7 +137,7 @@ public final class AttachmentDraftResolver {
                     bytes,
                     displayName,
                     source,
-                    contentType(file, type)));
+                    contentType(file, bytes, type)));
         } catch (IOException e) {
             ChatUpgrade.LOGGER.warn("ChatUpgrade: attachment draft read failed: {}", e.getMessage());
             return ResolveResult.message(McText.translatable("chatupgrade.input.error.read_failed")
@@ -304,26 +305,8 @@ public final class AttachmentDraftResolver {
         return dot > 0 ? name.substring(0, dot) : name;
     }
 
-    private static String contentType(Path file, InlineResourceType type) {
-        try {
-            String probed = Files.probeContentType(file);
-            if (probed != null && !probed.isBlank()) {
-                return probed;
-            }
-        } catch (IOException ignored) {
-        }
-        return switch (type) {
-            case IMAGE -> "image/" + normalizeImageExtension(extension(file));
-            case AUDIO -> "audio/" + extension(file);
-            case VIDEO -> "video/" + extension(file);
-        };
-    }
-
-    private static String normalizeImageExtension(String ext) {
-        if ("jpg".equals(ext) || "jfif".equals(ext)) {
-            return "jpeg";
-        }
-        return ext.isBlank() ? "png" : ext;
+    private static String contentType(Path file, byte[] bytes, InlineResourceType type) {
+        return MediaContentTypes.detect(bytes, file.getFileName() == null ? null : file.getFileName().toString(), type);
     }
 
     private static McText tooLargeMessage(long sizeBytes) {

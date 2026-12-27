@@ -45,9 +45,8 @@ public final class ChatSettingsOverlay {
     ChatUpgradeConfig draft;
     double scrollY;
     @Nullable ActiveSlider activeSlider;
-    @Nullable public McEditBox textEditor;
+    public final Map<String, McEditBox> textEditors = new HashMap<>();
     public final Map<String, McEditBox> colorEditors = new HashMap<>();
-    @Nullable public SettingsOption.TextOption visibleTextOption;
     @Nullable public SettingsOption.KeyOption capturingKeyOption;
     private boolean syncingTextEditor;
     @Nullable public String errorMessage;
@@ -68,10 +67,10 @@ public final class ChatSettingsOverlay {
         scrollY = 0.0D;
         activeSlider = null;
         errorMessage = null;
+        textEditors.clear();
         colorEditors.clear();
         UiMotion.begin(UiMotion.SETTINGS);
         open = true;
-        createTextEditor(font);
         ChatSurfaceController.setOverlay(ChatSurfaceState.Overlay.SETTINGS);
         ChatSurfaceController.setFocusOwner(ChatSurfaceState.FocusOwner.OVERLAY);
         previewDraft();
@@ -132,8 +131,10 @@ public final class ChatSettingsOverlay {
             cancel();
             return true;
         }
-        if (textEditor != null && textEditor.isVisible() && textEditor.isFocused()) {
-            textEditor.keyPressed(event);
+        for (McEditBox editor : textEditors.values()) {
+            if (editor.isVisible() && editor.isFocused()) {
+                editor.keyPressed(event);
+            }
         }
         for (McEditBox colorEditor : colorEditors.values()) {
             if (colorEditor.isVisible() && colorEditor.isFocused()) {
@@ -147,8 +148,10 @@ public final class ChatSettingsOverlay {
         if (!open) {
             return false;
         }
-        if (textEditor != null && textEditor.isVisible() && textEditor.isFocused()) {
-            textEditor.charTyped(event);
+        for (McEditBox editor : textEditors.values()) {
+            if (editor.isVisible() && editor.isFocused()) {
+                editor.charTyped(event);
+            }
         }
         for (McEditBox colorEditor : colorEditors.values()) {
             if (colorEditor.isVisible() && colorEditor.isFocused()) {
@@ -162,8 +165,10 @@ public final class ChatSettingsOverlay {
         if (!open) {
             return false;
         }
-        if (textEditor != null && textEditor.isVisible() && textEditor.isFocused()) {
-            textEditor.preeditUpdated(event);
+        for (McEditBox editor : textEditors.values()) {
+            if (editor.isVisible() && editor.isFocused()) {
+                editor.preeditUpdated(event);
+            }
         }
         for (McEditBox colorEditor : colorEditors.values()) {
             if (colorEditor.isVisible() && colorEditor.isFocused()) {
@@ -185,19 +190,27 @@ public final class ChatSettingsOverlay {
             return true;
         }
         prepareEditors();
-        if (textEditor != null && textEditor.isVisible() && textEditor.isMouseOver(event.x(), event.y())) {
-            textEditor.setFocused(true);
-            textEditor.mouseClicked(event, doubleClick);
-            return true;
+        for (McEditBox editor : textEditors.values()) {
+            if (editor.isVisible() && editor.isMouseOver(event.x(), event.y())) {
+                for (McEditBox other : textEditors.values()) {
+                    other.setFocused(other == editor);
+                }
+                for (McEditBox colorEditor : colorEditors.values()) {
+                    colorEditor.setFocused(false);
+                }
+                editor.mouseClicked(event, doubleClick);
+                return true;
+            }
         }
-        if (textEditor != null && textEditor.isVisible()) {
-            textEditor.setFocused(false);
+        for (McEditBox editor : textEditors.values()) {
+            editor.setFocused(false);
+        }
+        for (McEditBox colorEditor : colorEditors.values()) {
+            colorEditor.setFocused(false);
         }
         for (McEditBox colorEditor : colorEditors.values()) {
             if (colorEditor.isVisible() && colorEditor.isMouseOver(event.x(), event.y())) {
-                for (McEditBox editor : colorEditors.values()) {
-                    editor.setFocused(editor == colorEditor);
-                }
+                colorEditor.setFocused(true);
                 colorEditor.mouseClicked(event, doubleClick);
                 return true;
             }
@@ -211,6 +224,7 @@ public final class ChatSettingsOverlay {
                 round(event.x()),
                 round(event.y()),
                 event.button(),
+                runtimeVariables(),
                 Map.of(
                         "overlay", this,
                         "mouseX", round(event.x()),
@@ -224,8 +238,10 @@ public final class ChatSettingsOverlay {
         if (!open || event.button() != McInput.MOUSE_BUTTON_LEFT) {
             return false;
         }
-        if (textEditor != null && textEditor.isVisible() && textEditor.isFocused()) {
-            textEditor.mouseDragged(event, dx, dy);
+        for (McEditBox editor : textEditors.values()) {
+            if (editor.isVisible() && editor.isFocused()) {
+                editor.mouseDragged(event, dx, dy);
+            }
         }
         for (McEditBox colorEditor : colorEditors.values()) {
             if (colorEditor.isVisible() && colorEditor.isFocused()) {
@@ -242,8 +258,10 @@ public final class ChatSettingsOverlay {
         if (!open) {
             return false;
         }
-        if (textEditor != null && textEditor.isVisible() && textEditor.isFocused()) {
-            textEditor.mouseReleased(event);
+        for (McEditBox editor : textEditors.values()) {
+            if (editor.isVisible() && editor.isFocused()) {
+                editor.mouseReleased(event);
+            }
         }
         for (McEditBox colorEditor : colorEditors.values()) {
             if (colorEditor.isVisible() && colorEditor.isFocused()) {
@@ -270,6 +288,7 @@ public final class ChatSettingsOverlay {
                 round(mouseX),
                 round(mouseY),
                 scrollAmount,
+                runtimeVariables(),
                 Map.of(
                         "overlay", this,
                         "mouseX", round(mouseX),
@@ -280,9 +299,18 @@ public final class ChatSettingsOverlay {
     }
 
     public void activateOption(SettingsOption option) {
-        if (option instanceof SettingsOption.TextOption && textEditor != null) {
-            textEditor.setFocused(true);
-            textEditor.setCursorPosition(textEditor.getValue().length());
+        if (option instanceof SettingsOption.TextOption textOption) {
+            McEditBox editor = textEditor(textOption);
+            if (editor != null) {
+                for (McEditBox other : textEditors.values()) {
+                    other.setFocused(other == editor);
+                }
+                for (McEditBox colorEditor : colorEditors.values()) {
+                    colorEditor.setFocused(false);
+                }
+                editor.setFocused(true);
+                editor.setCursorPosition(editor.getValue().length());
+            }
             return;
         }
         if (option instanceof SettingsOption.BooleanOption booleanOption) {
@@ -656,47 +684,54 @@ public final class ChatSettingsOverlay {
                         "chatupgrade.settings.value.input_compat"));
     }
 
-    private void createTextEditor(McFont font) {
-        if (font == null || draft == null) {
-            textEditor = null;
+    private void createTextEditor(McFont font, SettingsOption.TextOption option) {
+        if (font == null || draft == null || textEditors.containsKey(option.labelKey())) {
             return;
         }
-        textEditor = McEditBox.create(
+        McEditBox editor = McEditBox.create(
                 font,
                 0,
                 0,
                 100,
                 18,
-                McText.translatable("chatupgrade.settings.option.input_placeholder"));
-        textEditor.setMaxLength(PLACEHOLDER_MAX_LENGTH);
-        textEditor.setHint(McText.translatable("chatupgrade.input.placeholder.default"));
-        textEditor.setVisible(false);
-        textEditor.setResponder(value -> {
-            if (syncingTextEditor || visibleTextOption == null) {
+                McText.translatable(option.labelKey()));
+        editor.setMaxLength(option.maxLength());
+        editor.setHint(McText.translatable("chatupgrade.input.placeholder.default"));
+        editor.setVisible(false);
+        editor.setResponder(value -> {
+            if (syncingTextEditor) {
                 return;
             }
-            visibleTextOption.setter().accept(value);
-            if ("chatupgrade.settings.option.private_message_command".equals(visibleTextOption.labelKey())) {
+            option.setter().accept(value);
+            if ("chatupgrade.settings.option.private_message_command".equals(option.labelKey())) {
                 errorMessage = null;
                 return;
             }
             previewDraft();
         });
-        syncTextEditorValue(draft.chatInputPlaceholder);
+        textEditors.put(option.labelKey(), editor);
+        syncTextEditorValue(editor, option.getter().get(), true);
     }
 
     public void prepareEditors() {
         if (!open || draft == null) {
             return;
         }
+        for (McEditBox editor : textEditors.values()) {
+            editor.setVisible(false);
+        }
         for (McEditBox editor : colorEditors.values()) {
             editor.setVisible(false);
-            editor.setFocused(false);
         }
-        SettingsOption.TextOption textOption = null;
         for (SettingsOption option : options()) {
-            if (option instanceof SettingsOption.TextOption typed) {
-                textOption = typed;
+            if (option instanceof SettingsOption.TextOption textOption) {
+                createTextEditor(font, textOption);
+                McEditBox editor = textEditors.get(textOption.labelKey());
+                if (editor != null) {
+                    editor.setVisible(true);
+                    editor.setMaxLength(textOption.maxLength());
+                    syncTextEditorValue(editor, textOption.getter().get(), false);
+                }
             } else if (option instanceof SettingsOption.ColorOption colorOption) {
                 createColorEditor(font, colorOption);
                 McEditBox editor = colorEditors.get(colorOption.labelKey());
@@ -705,18 +740,14 @@ public final class ChatSettingsOverlay {
                 }
             }
         }
-        boolean optionChanged = visibleTextOption == null
-                || (textOption != null && !visibleTextOption.labelKey().equals(textOption.labelKey()));
-        visibleTextOption = textOption;
-        if (textEditor != null) {
-            textEditor.setVisible(textOption != null);
-            if (textOption != null) {
-                textEditor.setMaxLength(textOption.maxLength());
-                if (optionChanged) {
-                    syncTextEditorValue(textOption.getter().get());
-                }
-            } else {
-                textEditor.setFocused(false);
+        for (McEditBox editor : textEditors.values()) {
+            if (!editor.isVisible()) {
+                editor.setFocused(false);
+            }
+        }
+        for (McEditBox editor : colorEditors.values()) {
+            if (!editor.isVisible()) {
+                editor.setFocused(false);
             }
         }
         for (SettingsOption option : options()) {
@@ -726,19 +757,30 @@ public final class ChatSettingsOverlay {
         }
     }
 
-    private void syncTextEditorValue(String value) {
-        if (textEditor == null) {
+    private void syncTextEditorValue(McEditBox editor, String value, boolean force) {
+        if (editor == null || (!force && editor.isFocused())) {
             return;
         }
         String next = value == null ? "" : value;
-        if (next.equals(textEditor.getValue())) {
+        if (next.equals(editor.getValue())) {
             return;
         }
         syncingTextEditor = true;
         try {
-            textEditor.setValue(next);
+            editor.setValue(next);
         } finally {
             syncingTextEditor = false;
+        }
+    }
+
+    private void syncTextEditors(boolean force) {
+        for (SettingsOption option : options()) {
+            if (option instanceof SettingsOption.TextOption textOption) {
+                McEditBox editor = textEditors.get(textOption.labelKey());
+                if (editor != null) {
+                    syncTextEditorValue(editor, textOption.getter().get(), force);
+                }
+            }
         }
     }
 
@@ -812,8 +854,8 @@ public final class ChatSettingsOverlay {
     }
 
     public void setTextEditorFocused(boolean focused) {
-        if (textEditor != null) {
-            textEditor.setFocused(focused);
+        for (McEditBox editor : textEditors.values()) {
+            editor.setFocused(focused);
         }
     }
 
@@ -835,7 +877,6 @@ public final class ChatSettingsOverlay {
                 draft.messageGroupPosition = ChatUpgradeConfig.MessageGroupPosition.LEFT;
                 draft.smoothScrollEnabled = true;
                 draft.debugChatActions = false;
-                syncTextEditorValue("");
             }
             case MEDIA -> {
                 draft.compactMediaCards = false;
@@ -858,6 +899,7 @@ public final class ChatSettingsOverlay {
         }
         activeSlider = null;
         errorMessage = null;
+        syncTextEditors(true);
         previewDraft();
     }
 
@@ -877,13 +919,17 @@ public final class ChatSettingsOverlay {
         baseline = null;
         draft = null;
         activeSlider = null;
-        visibleTextOption = null;
         capturingKeyOption = null;
-        if (textEditor != null) {
-            textEditor.setFocused(false);
-            textEditor.setVisible(false);
+        for (McEditBox editor : textEditors.values()) {
+            editor.setFocused(false);
+            editor.setVisible(false);
         }
-        textEditor = null;
+        textEditors.clear();
+        for (McEditBox editor : colorEditors.values()) {
+            editor.setFocused(false);
+            editor.setVisible(false);
+        }
+        colorEditors.clear();
         scrollY = 0.0D;
         ChatSurfaceController.finishPanelGeometryPreview();
         ChatSurfaceController.setOverlay(ChatSurfaceState.Overlay.NONE);
@@ -913,9 +959,6 @@ public final class ChatSettingsOverlay {
     }
 
     public int contentHeight() {
-        Map<String, String> runtime = new LinkedHashMap<>();
-        runtime.put("--settings-enter-offset", "0");
-        runtime.put("--settings-scroll-offset", String.valueOf(scrollY));
         UiLayoutBox box = UiRuntime.boundsOfExpanded(
                 UiDocuments.SETTINGS_OVERLAY,
                 null,
@@ -923,12 +966,23 @@ public final class ChatSettingsOverlay {
                 screenWidth,
                 screenHeight,
                 "options-content",
-                runtime,
+                runtimeVariables(),
                 Map.of(
                         "overlay", this,
                         "width", screenWidth,
                         "height", screenHeight));
         return box == null ? 0 : Math.round(box.height());
+    }
+
+    private Map<String, String> runtimeVariables() {
+        Map<String, String> runtime = new LinkedHashMap<>();
+        runtime.put("--settings-enter-offset", "0");
+        runtime.put("--settings-scroll-offset", String.valueOf(scrollY));
+        return runtime;
+    }
+
+    public @Nullable McEditBox textEditor(SettingsOption.TextOption option) {
+        return option == null ? null : textEditors.get(option.labelKey());
     }
 
     public @Nullable McEditBox colorEditor(SettingsOption.ColorOption option) {

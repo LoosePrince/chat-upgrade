@@ -42,6 +42,7 @@ public final class RichChatLayoutEngine {
 
     private RichChatLayout cachedLayout;
     private long cachedStoreVersion;
+    private long cachedInvalidationVersion = -1L;
     private RichChatViewportMetrics cachedMetrics;
     private ChatAppearanceSnapshot cachedAppearance;
     private ChatPresentationMode cachedPresentationMode;
@@ -66,9 +67,11 @@ public final class RichChatLayoutEngine {
                 ? ChatPresentationMode.CLOSED_HUD
                 : presentationMode;
         long version = combinedStoreVersion();
+        long invalidationVersion = RichChatViewport.invalidationVersion();
         Object fontHandle = font == null ? null : font.unwrap();
         if (cachedLayout != null
                 && cachedStoreVersion == version
+                && cachedInvalidationVersion == invalidationVersion
                 && cachedMetrics.equals(metrics)
                 && cachedAppearance.equals(policy)
                 && cachedPresentationMode == mode
@@ -84,6 +87,7 @@ public final class RichChatLayoutEngine {
                 mode);
         cachedLayout = result;
         cachedStoreVersion = version;
+        cachedInvalidationVersion = invalidationVersion;
         cachedMetrics = metrics;
         cachedAppearance = policy;
         cachedPresentationMode = mode;

@@ -820,6 +820,46 @@ final class UiFrameworkTest {
     }
 
     @Test
+    void xmlPresentationAttributesResolveIntoStyleAndCssOverrides() {
+        UiDocument document = UiXmlParser.parse("""
+                <ui id="demo">
+                    <style>#avatar { texture-width: 32; }</style>
+                    <image id="avatar" source-x="8" source-y="8" source-width="8" source-height="8" texture-width="64" texture-height="64" object-fit="contain"/>
+                </ui>
+                """, "test");
+        UiStyleResolver resolver = new UiStyleResolver(document.stylesheet(), Map.of());
+        UiComputedStyle style = resolver.resolve(document.node("avatar"), List.of(document.root()), UiState.EMPTY);
+        assertEquals(8, style.getInt("source-x", 0));
+        assertEquals(8, style.getInt("source-y", 0));
+        assertEquals(8, style.getInt("source-width", 0));
+        assertEquals(8, style.getInt("source-height", 0));
+        assertEquals(32, style.getInt("texture-width", 0));
+        assertEquals(64, style.getInt("texture-height", 0));
+        assertEquals("contain", style.get("object-fit", "fill"));
+    }
+
+    @Test
+    void cssHalfTransparentBlackColorIsNotTreatedAsInvalid() {
+        assertEquals(0x80000000, UiColorParser.parse("rgba(0,0,0,0.502)", 0));
+        assertEquals(0x80000000, UiColorParser.parse("#00000080", 0));
+    }
+
+    @Test
+    void styleCacheDistinguishesAncestorClassVariants() {
+        UiStylesheet stylesheet = UiCssParser.parse("""
+                .root.active .child { display: none; }
+                .child { display: block; }
+                """, "test");
+        UiNode root = new UiNode("panel", "root", Set.of("root"), Map.of(), List.of(), "test");
+        UiNode child = new UiNode("panel", "child", Set.of("child"), Map.of(), List.of(), "test");
+        UiNode activeRoot = root.withClasses(Set.of("root", "active"));
+        UiStyleResolver resolver = new UiStyleResolver(stylesheet, Map.of());
+
+        assertEquals("block", resolver.resolve(child, List.of(root), UiState.EMPTY).getDisplay());
+        assertEquals("none", resolver.resolve(child, List.of(activeRoot), UiState.EMPTY).getDisplay());
+    }
+
+    @Test
     void builtInChatSurfaceExpandsSidebarRowsAndSettingsButton() {
         ChatUpgradeUiModule.register();
         UiDocument document = UiRegistry.INSTANCE.document(UiDocuments.CHAT_SURFACE);

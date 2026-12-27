@@ -36,6 +36,7 @@ public final class ChatUpgradeClientBootstrap {
     }
 
     public static void init() {
+        System.setProperty("java.awt.headless", "false");
         ChatUpgradeConfig.load();
         ChatUpgrade.LOGGER.info(
                 "chat-upgrade: loaded config from {} | maxReceive={} maxUpload={} manual(image/audio/video)={}/{}/{} volume(audio/video)={}/{}",
