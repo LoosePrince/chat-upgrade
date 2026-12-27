@@ -1,22 +1,24 @@
 package com.chat.upgrade.server;
 
+import com.chat.upgrade.protocol.StructuredChatEnvelope;
+
 import java.util.List;
 import java.util.Optional;
 
 import com.chat.upgrade.ChatUpgrade;
-import com.chat.upgrade.net.ServerMediaUrl;
-import com.chat.upgrade.net.ServerMediaPayloads;
-import com.chat.upgrade.net.StructuredAttachment;
-import com.chat.upgrade.platform.net.Net;
-import com.chat.upgrade.platform.net.NetworkRegistrar;
-import com.chat.upgrade.platform.net.ServerPlayContext;
+import com.chat.upgrade.protocol.ServerMediaUrl;
+import com.chat.upgrade.protocol.ServerMediaPayloads;
+import com.chat.upgrade.protocol.StructuredAttachment;
+import com.chat.upgrade.api.platform.net.Net;
+import com.chat.upgrade.api.platform.net.NetworkRegistrar;
+import com.chat.upgrade.api.platform.net.ServerPlayContext;
 import com.chat.upgrade.server.store.StoredAttachment;
 import com.chat.upgrade.server.store.StoredMedia;
 
-import com.chat.upgrade.mc.McFormatting;
-import com.chat.upgrade.mc.McServer;
-import com.chat.upgrade.mc.McServerPlayer;
-import com.chat.upgrade.mc.McText;
+import com.chat.upgrade.api.mc.text.McFormatting;
+import com.chat.upgrade.api.mc.server.McServer;
+import com.chat.upgrade.api.mc.server.McServerPlayer;
+import com.chat.upgrade.api.mc.text.McText;
 
 /**
  * Server-side media networking. Loader entry points call {@link #init()} once, register the
@@ -231,12 +233,12 @@ public final class ServerMediaServerNetworking {
                 Net.sendToClient(context.player(), new ServerMediaPayloads.S2CChatHistoryComplete(0));
                 return;
             }
-            List<com.chat.upgrade.net.StructuredChatEnvelope> messages = ServerChatRouteService.historyAfter(
+            List<com.chat.upgrade.protocol.StructuredChatEnvelope> messages = ServerChatRouteService.historyAfter(
                     context.player(),
                     payload.afterTimestampMs(),
                     payload.limit());
             int sent = 0;
-            for (com.chat.upgrade.net.StructuredChatEnvelope message : messages) {
+            for (com.chat.upgrade.protocol.StructuredChatEnvelope message : messages) {
                 if (!Net.canSendToClient(context.player(), ServerMediaPayloads.S2CChatHistoryEntry.TYPE)) {
                     break;
                 }

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui id="audio-floating-window" schemaVersion="1">
+    <panel id="window" class="window">
+        <panel id="drag-area" class="drag-area" action="audio-floating.drag">
+            <text id="title" class="title" text="{windowTitle}" ellipsis="true"/>
+        </panel>
+        <panel id="close" class="control close" action="audio-floating.close">
+            <icon class="control-icon" name="CLOSE"/>
+        </panel>
+        <panel id="controls" class="controls" visible="{controlsVisible}">
+            <panel id="play" class="control" action="audio-floating.play">
+                <icon class="control-icon" name="{playIcon}"/>
+            </panel>
+            <panel id="loop" class="control" action="audio-floating.loop" selected="{loopActive}">
+                <icon class="control-icon" name="LOOP"/>
+            </panel>
+            <panel id="open" class="control" action="audio-floating.open">
+                <icon class="control-icon" name="OPEN"/>
+            </panel>
+        </panel>
+        <text id="state-label" class="state-label" text="{stateLabel}" visible="{showStateLabel}" selected="{stateFailed}"/>
+        <progress id="progress" class="progress" value="{progressRatio}" action="audio-floating.seek"/>
+        <text id="time" class="time" text="{timeLabel}"/>
+    </panel>
+</ui>

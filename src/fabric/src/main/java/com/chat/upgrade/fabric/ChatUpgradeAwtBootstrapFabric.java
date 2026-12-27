@@ -1,6 +1,6 @@
 package com.chat.upgrade.fabric;
 
-import com.chat.upgrade.platform.Platform;
+import com.chat.upgrade.api.platform.Platform;
 
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
 

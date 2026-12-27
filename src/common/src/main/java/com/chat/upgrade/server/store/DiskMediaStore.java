@@ -13,7 +13,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
-import com.chat.upgrade.net.ServerMediaId;
+import com.chat.upgrade.protocol.ServerMediaId;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 

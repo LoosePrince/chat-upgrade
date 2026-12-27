@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui id="chat-composer-placeholder" schemaVersion="1">
+    <text id="placeholder" class="placeholder" text="{placeholderText}" visible="{showPlaceholder}" ellipsis="true"/>
+</ui>

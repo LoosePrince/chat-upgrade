@@ -11,13 +11,13 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.jetbrains.annotations.Nullable;
 
 import com.chat.upgrade.ChatUpgrade;
-import com.chat.upgrade.net.ServerMediaId;
+import com.chat.upgrade.protocol.ServerMediaId;
 import com.chat.upgrade.server.store.DiskMediaStore;
 import com.chat.upgrade.server.store.InMemoryMediaStore;
 import com.chat.upgrade.server.store.MediaStore;
 import com.chat.upgrade.server.store.StoredMedia;
 
-import com.chat.upgrade.platform.Platform;
+import com.chat.upgrade.api.platform.Platform;
 
 public final class ServerMediaService {
     private static final SecureRandom RNG = new SecureRandom();

@@ -10,11 +10,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.chat.upgrade.ChatUpgrade;
-import com.chat.upgrade.net.StructuredChatEnvelope;
+import com.chat.upgrade.protocol.StructuredChatEnvelope;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
-import com.chat.upgrade.mc.McServer;
+import com.chat.upgrade.api.mc.server.McServer;
 
 /** World-scoped, bounded persistent log for structured chat envelopes. */
 public final class ServerChatHistoryStore {

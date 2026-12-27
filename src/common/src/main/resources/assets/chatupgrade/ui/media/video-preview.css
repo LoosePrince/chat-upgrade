@@ -1,0 +1,128 @@
+.preview-panel {
+    position: centered;
+    width: calc(100% - 24px);
+    height: calc(100% - 24px);
+    background-color: var(--media-card-bg);
+    border-width: 1px;
+    border-color: var(--media-card-border-color);
+    border-radius: var(--surface-radius);
+}
+
+.preview-header {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 40px;
+}
+
+.preview-title {
+    position: absolute;
+    left: 8px;
+    top: 6px;
+    width: calc(100% - 46px);
+    height: 11px;
+    color: var(--media-text-color);
+    text-shadow: false;
+}
+
+.preview-metadata {
+    position: absolute;
+    left: 8px;
+    top: 21px;
+    width: calc(100% - 46px);
+    height: 12px;
+    color: var(--media-muted-color);
+    text-shadow: false;
+}
+
+.icon-button {
+    width: 22px;
+    height: 22px;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--media-control-bg);
+    border-radius: var(--surface-radius);
+}
+
+.icon {
+    width: 12px;
+    height: 12px;
+    color: var(--media-text-color);
+}
+
+.close {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+}
+
+.preview-media {
+    position: absolute;
+    left: 8px;
+    top: 40px;
+    width: calc(100% - 16px);
+    height: calc(100% - 80px);
+    overflow: hidden;
+    background-color: var(--media-bg);
+    border-radius: var(--surface-radius);
+}
+
+.preview-image {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.preview-message {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--media-muted-color);
+    text-shadow: false;
+}
+
+.preview-message:selected {
+    color: var(--media-failure-text-color);
+}
+
+.preview-footer {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 40px;
+    padding: 8px;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+}
+
+.play {
+    width: 28px;
+    height: 24px;
+}
+
+.time-label {
+    width: 40px;
+    color: var(--media-muted-color);
+    text-shadow: false;
+}
+
+.duration {
+    width: 52px;
+    text-align: right;
+}
+
+.progress {
+    width: calc(100% - 151px);
+    height: 4px;
+    background-color: var(--media-progress-track-color);
+    color: var(--media-progress-fill-color);
+    border-radius: 2px;
+}

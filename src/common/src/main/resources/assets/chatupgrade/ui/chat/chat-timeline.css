@@ -1,0 +1,157 @@
+.timeline-root {
+    position: fill;
+}
+
+.timeline-message {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.timeline-bubble {
+    position: absolute;
+    border-width: var(--message-bubble-border-width);
+}
+
+.timeline-vanilla-row {
+    position: absolute;
+}
+
+.timeline-reply {
+    position: absolute;
+    border-width: var(--message-bubble-border-width);
+}
+
+.timeline-node {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.timeline-selection {
+    position: absolute;
+}
+
+.timeline-text {
+    position: absolute;
+    text-shadow: false;
+}
+
+.timeline-inline-emoji {
+    position: absolute;
+}
+
+.timeline-attachment {
+    position: absolute;
+}
+
+.timeline-identity {
+    position: absolute;
+    border-width: 1px;
+    overflow: hidden;
+}
+
+.timeline-avatar-face,
+.timeline-avatar-hat {
+    position: fill;
+}
+
+.timeline-avatar-glyph {
+    position: fill;
+    text-shadow: false;
+}
+
+.timeline-metadata {
+    position: absolute;
+    flex-direction: row;
+}
+
+.timeline-author,
+.timeline-timestamp {
+    text-shadow: false;
+}
+
+.timeline-scrollbar {
+    position: absolute;
+    min-thumb-height: 2;
+    border-radius: 1px;
+}
+
+.timeline-media {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.media-card {
+    position: absolute;
+    border-width: 1px;
+    overflow: hidden;
+}
+
+.media-preview {
+    position: absolute;
+}
+
+.media-status {
+    position: absolute;
+}
+
+.media-status-text,
+.media-image-loading-text,
+.media-audio-title,
+.media-audio-loading,
+.media-time,
+.media-video-loading,
+.media-video-title {
+    position: absolute;
+    text-shadow: false;
+}
+
+.media-image-loading,
+.media-image-sweep,
+.media-image,
+.media-video-frame,
+.media-video-title-scrim,
+.media-video-controls-scrim,
+.media-progress,
+.media-popout-icon {
+    position: absolute;
+}
+
+.media-button {
+    position: absolute;
+}
+
+.media-button-primary {
+    border-radius: min(var(--surface-radius), 9px);
+}
+
+.media-button-small {
+    border-radius: min(var(--surface-radius), 7px);
+}
+
+.media-button-icon {
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    right: 3px;
+    bottom: 3px;
+}
+
+.media-button-small .media-button-icon {
+    left: 2px;
+    top: 2px;
+    right: 2px;
+    bottom: 2px;
+}
+
+.media-progress {
+    border-radius: 2px;
+}

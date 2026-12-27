@@ -1,0 +1,147 @@
+:root {
+    --metadata-gap: 6px;
+}
+
+.message-root {
+    position: absolute;
+    left: var(--text-left);
+    top: var(--message-top);
+    width: var(--text-width);
+    padding-top: var(--bubble-padding);
+    padding-bottom: var(--bubble-padding);
+    display: flex;
+    flex-direction: column;
+}
+
+.message-root.has-identity {
+    min-height: var(--avatar-size);
+}
+
+.message-background {
+    position: absolute;
+    left: calc(-1 * var(--background-inset-left));
+    right: calc(-1 * var(--background-inset-right));
+    top: calc(-1 * var(--bubble-padding));
+    bottom: calc(-1 * var(--bubble-padding));
+}
+
+.message-identity {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: calc(-1 * var(--bubble-padding));
+    width: var(--avatar-size);
+    height: var(--avatar-size);
+}
+
+.message-root.has-identity .message-identity {
+    display: block;
+}
+
+.message-root.align-right .message-identity {
+    left: auto;
+    right: 0;
+}
+
+.message-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin-left: calc(var(--avatar-size) + var(--identity-gutter-extra) + var(--bubble-padding));
+    width: calc((var(--text-width) - (var(--avatar-size) + var(--identity-gutter-extra))) * var(--content-width-percent) / 100 - 2 * var(--bubble-padding));
+}
+
+.message-root.align-right .message-content {
+    align-items: flex-end;
+    margin-left: calc(var(--text-width) - (var(--avatar-size) + var(--identity-gutter-extra)) - ((var(--text-width) - (var(--avatar-size) + var(--identity-gutter-extra))) * var(--content-width-percent) / 100) + var(--bubble-padding));
+}
+
+.message-metadata {
+    display: none;
+    height: var(--entry-height);
+    width: min(calc((var(--text-width) - (var(--avatar-size) + var(--identity-gutter-extra))) * var(--content-width-percent) / 100 - 2 * var(--bubble-padding) - 1px), var(--metadata-label-width));
+}
+
+.message-root.has-metadata .message-metadata {
+    display: block;
+}
+
+.message-root.metadata-inline .message-metadata {
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+.message-root.align-right.metadata-inline .message-metadata {
+    left: auto;
+    right: 0;
+}
+
+.message-metadata-label {
+    width: 100%;
+    height: var(--entry-height);
+}
+
+.message-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--node-gap);
+    width: 100%;
+}
+
+.message-root.metadata-inline .message-body {
+    margin-left: min(calc((var(--text-width) - (var(--avatar-size) + var(--identity-gutter-extra))) * var(--content-width-percent) / 100 - 2 * var(--bubble-padding) - 1px), calc(var(--metadata-label-width) + var(--metadata-gap)));
+    width: calc((var(--text-width) - (var(--avatar-size) + var(--identity-gutter-extra))) * var(--content-width-percent) / 100 - 2 * var(--bubble-padding) - min(calc((var(--text-width) - (var(--avatar-size) + var(--identity-gutter-extra))) * var(--content-width-percent) / 100 - 2 * var(--bubble-padding) - 1px), calc(var(--metadata-label-width) + var(--metadata-gap))));
+}
+
+.message-root.align-right.metadata-inline .message-body {
+    margin-left: 0;
+}
+
+.message-reply,
+.message-text,
+.message-text-rest,
+.message-attachments {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+}
+
+.message-root.has-text .message-text-rest {
+    display: flex;
+}
+
+.message-root.has-reply .message-reply {
+    display: flex;
+}
+
+.message-root.has-text .message-text {
+    display: flex;
+}
+
+.message-root.has-attachments .message-attachments {
+    display: flex;
+    gap: var(--node-gap);
+}
+
+.message-root.align-right .message-reply,
+.message-root.align-right .message-text,
+.message-root.align-right .message-text-rest,
+.message-root.align-right .message-attachments {
+    align-items: flex-end;
+}
+
+.message-root.metadata-inline .message-text-rest,
+.message-root.metadata-inline .message-attachments {
+    margin-left: calc(-1 * min(calc((var(--text-width) - (var(--avatar-size) + var(--identity-gutter-extra))) * var(--content-width-percent) / 100 - 2 * var(--bubble-padding) - 1px), calc(var(--metadata-label-width) + var(--metadata-gap))));
+    width: calc((var(--text-width) - (var(--avatar-size) + var(--identity-gutter-extra))) * var(--content-width-percent) / 100 - 2 * var(--bubble-padding));
+}
+
+.message-root.align-right.metadata-inline .message-text-rest,
+.message-root.align-right.metadata-inline .message-attachments {
+    margin-left: 0;
+}
+
+.message-line {
+    height: var(--entry-height);
+}

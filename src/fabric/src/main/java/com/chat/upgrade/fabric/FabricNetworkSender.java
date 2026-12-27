@@ -1,6 +1,6 @@
 package com.chat.upgrade.fabric;
 
-import com.chat.upgrade.platform.net.NetworkSender;
+import com.chat.upgrade.api.platform.net.NetworkSender;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;

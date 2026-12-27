@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui id="video-preview" schemaVersion="1">
+    <panel id="panel" class="preview-panel">
+        <panel id="header" class="preview-header">
+            <text id="title" class="preview-title" text="{videoPreviewTitle}" ellipsis="true"/>
+            <text id="metadata" class="preview-metadata" text="{videoPreviewMetadata}" ellipsis="true"/>
+        </panel>
+        <panel id="close" class="icon-button close" action="video-preview.close">
+            <icon class="icon" name="CLOSE"/>
+        </panel>
+        <panel id="media" class="preview-media">
+            <image id="video" class="preview-image" src="{videoPreviewTexture}" visible="{videoPreviewImageVisible}" texture-width="{videoPreviewTextureWidth}" texture-height="{videoPreviewTextureHeight}"/>
+            <text id="message" class="preview-message" text="{videoPreviewMessage}" visible="{videoPreviewMessageVisible}" selected="{videoPreviewFailed}" text-align="center" vertical-align="center"/>
+        </panel>
+        <panel id="footer" class="preview-footer">
+            <panel id="play" class="icon-button play" action="video-preview.play">
+                <icon class="icon" name="{videoPreviewPlayIcon}"/>
+            </panel>
+            <text id="position" class="time-label" text="{videoPreviewPositionLabel}"/>
+            <progress id="progress" class="progress" value="{videoPreviewProgress}" action="video-preview.seek"/>
+            <text id="duration" class="time-label duration" text="{videoPreviewDurationLabel}"/>
+        </panel>
+    </panel>
+</ui>

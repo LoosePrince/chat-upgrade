@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui id="chat-tooltip" schemaVersion="1">
+    <tooltip id="tooltip" class="tooltip" bounds="{tooltipBounds}" text="{tooltipText}" max-width="210"/>
+</ui>

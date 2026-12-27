@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui id="mention-completion" schemaVersion="1">
+    <panel id="popover" class="popover">
+        <panel id="row" class="row" repeat="{mentionCandidates}" action="mention-completion.select" action-args="{index}" selected="{item:selected}">
+            <text class="row-label" text="{item:label}" ellipsis="true"/>
+        </panel>
+    </panel>
+</ui>

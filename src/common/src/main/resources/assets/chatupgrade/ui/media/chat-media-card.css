@@ -1,0 +1,306 @@
+.media-card-root {
+    position: absolute;
+    left: var(--card-left, 0px);
+    top: var(--card-top, 0px);
+}
+
+.media-card-part {
+    position: absolute;
+}
+
+#media-card-image {
+    width: min(var(--source-width, 240px), var(--max-width, 240px), calc(var(--source-width, 240px) * 180 / var(--source-height, 180px)));
+    height: min(var(--source-height, 180px), calc(var(--max-width, 240px) * var(--source-height, 180px) / var(--source-width, 240px)), 180px);
+}
+
+#media-card-image-placeholder {
+    width: min(240px, var(--max-width, 240px));
+    height: 88px;
+}
+
+#media-card-audio-full {
+    width: var(--card-width, min(132px, var(--max-width, 132px)));
+    height: var(--card-height, 42px);
+}
+
+#media-card-audio-compact {
+    width: var(--card-width, min(132px, var(--max-width, 132px)));
+    height: var(--card-height, 30px);
+}
+
+#media-card-video-full {
+    width: var(--card-width, min(132px, var(--max-width, 132px)));
+    height: var(--card-height, calc(clamp(54px, calc(min(132px, var(--max-width, 132px)) * 9 / 16), 96px) + 24px));
+}
+
+#media-card-video-compact {
+    width: var(--card-width, min(132px, var(--max-width, 132px)));
+    height: var(--card-height, clamp(54px, calc(min(132px, var(--max-width, 132px)) * 9 / 16), 96px));
+}
+
+#media-card-failed-image {
+    width: min(240px, var(--max-width, 240px));
+    height: max(28px, var(--line-height, 28px));
+}
+
+#media-card-failed-player {
+    width: min(132px, var(--max-width, 132px));
+    height: max(28px, var(--line-height, 28px));
+}
+
+#media-card-pending {
+    width: min(240px, var(--max-width, 240px));
+    height: 28px;
+}
+
+#audio-full-title {
+    left: 6px;
+    top: 5px;
+    right: 56px;
+    height: 10px;
+}
+
+#audio-full-play {
+    left: 6px;
+    top: 20px;
+    width: 18px;
+    height: 18px;
+}
+
+#audio-full-loop {
+    right: 38px;
+    top: 5px;
+    width: 14px;
+    height: 14px;
+}
+
+#audio-full-open {
+    right: 22px;
+    top: 5px;
+    width: 14px;
+    height: 14px;
+}
+
+#audio-full-popout {
+    right: 6px;
+    top: 5px;
+    width: 14px;
+    height: 14px;
+}
+
+#audio-full-progress {
+    left: 30px;
+    right: 6px;
+    top: 25px;
+    height: 4px;
+}
+
+#audio-full-current {
+    left: 30px;
+    right: 6px;
+    top: 31px;
+    height: 10px;
+}
+
+#audio-full-duration {
+    left: calc(100% - 6px);
+    top: 31px;
+    width: 0;
+    height: 0;
+}
+
+#audio-compact-title {
+    left: 37px;
+    right: 19px;
+    top: 2px;
+    height: 10px;
+}
+
+#audio-compact-play {
+    left: 6px;
+    top: 2px;
+    width: 26px;
+    height: 26px;
+}
+
+#audio-compact-popout {
+    right: 6px;
+    top: 2px;
+    width: 10px;
+    height: 10px;
+}
+
+#audio-compact-progress {
+    left: 37px;
+    right: 38px;
+    top: 20px;
+    height: 4px;
+}
+
+#audio-compact-current {
+    left: 37px;
+    top: 17px;
+    width: 0;
+    height: 0;
+}
+
+#audio-compact-duration {
+    right: 6px;
+    top: 17px;
+    width: 28px;
+    height: 10px;
+}
+
+#video-full-preview {
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#video-full-frame {
+    width: min(100%, calc((var(--card-height) - 24px) * var(--raw-width) / var(--raw-height)));
+    height: min(100%, calc(var(--card-width) * var(--raw-height) / var(--raw-width)));
+}
+
+#video-full-title-scrim {
+    left: 0;
+    top: 0;
+    right: 0;
+    height: min(24px, calc(100% - 24px));
+}
+
+#video-full-controls-scrim {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 18px;
+}
+
+#video-full-title {
+    left: 6px;
+    right: 25px;
+    top: 5px;
+    height: 10px;
+}
+
+#video-full-open {
+    right: 6px;
+    top: 5px;
+    width: 14px;
+    height: 14px;
+}
+
+#video-full-play {
+    left: 6px;
+    top: calc(100% - 21px);
+    width: 18px;
+    height: 18px;
+}
+
+#video-full-footer {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 24px;
+    padding: 0 6px;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+#video-full-left-time {
+    margin-top: 5px;
+    height: 10px;
+}
+
+#video-full-progress {
+    margin-top: 7px;
+    flex-grow: 1;
+    height: 4px;
+}
+
+#video-full-right-time {
+    margin-top: 5px;
+    height: 10px;
+}
+
+#video-compact-preview {
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#video-compact-frame {
+    width: min(100%, calc(var(--card-height) * var(--raw-width) / var(--raw-height)));
+    height: min(100%, calc(var(--card-width) * var(--raw-height) / var(--raw-width)));
+}
+
+#video-compact-title-scrim {
+    left: 0;
+    top: 0;
+    right: 0;
+    height: min(24px, 100%);
+}
+
+#video-compact-controls-scrim {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 18px;
+}
+
+#video-compact-title {
+    left: 6px;
+    right: 25px;
+    top: 5px;
+    height: 9px;
+}
+
+#video-compact-open {
+    right: 6px;
+    top: 5px;
+    width: 14px;
+    height: 14px;
+}
+
+#video-compact-play {
+    left: calc(50% - 13px);
+    top: calc(50% - 13px);
+    width: 26px;
+    height: 26px;
+}
+
+#video-compact-footer {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 11px;
+    padding: 0 6px;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+#video-compact-left-time {
+    height: 10px;
+}
+
+#video-compact-progress {
+    margin-top: 2px;
+    flex-grow: 1;
+    height: 4px;
+}
+
+#video-compact-right-time {
+    height: 10px;
+}

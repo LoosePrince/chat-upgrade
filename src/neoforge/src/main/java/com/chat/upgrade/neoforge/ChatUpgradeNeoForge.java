@@ -1,12 +1,12 @@
 package com.chat.upgrade.neoforge;
 
 import com.chat.upgrade.ChatUpgrade;
-import com.chat.upgrade.net.ServerMediaPayloads;
-import com.chat.upgrade.platform.Platform;
-import com.chat.upgrade.platform.net.Net;
+import com.chat.upgrade.protocol.ServerMediaPayloads;
+import com.chat.upgrade.api.platform.Platform;
+import com.chat.upgrade.api.platform.net.Net;
 import com.chat.upgrade.server.ServerMediaServerNetworking;
-import com.chat.upgrade.mc.McServer;
-import com.chat.upgrade.mc.McServerPlayer;
+import com.chat.upgrade.api.mc.server.McServer;
+import com.chat.upgrade.api.mc.server.McServerPlayer;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.api.distmarker.Dist;

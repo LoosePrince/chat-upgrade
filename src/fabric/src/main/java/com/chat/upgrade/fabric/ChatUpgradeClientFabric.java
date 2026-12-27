@@ -1,11 +1,11 @@
 package com.chat.upgrade.fabric;
 
-import com.chat.upgrade.client.ChatUpgradeClientBootstrap;
-import com.chat.upgrade.client.ChatUpgradeCommands;
-import com.chat.upgrade.client.net.servermedia.ServerMediaNetworking;
-import com.chat.upgrade.platform.Platform;
-import com.chat.upgrade.platform.net.Net;
-import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.bootstrap.ChatUpgradeClientBootstrap;
+import com.chat.upgrade.bootstrap.ChatUpgradeCommands;
+import com.chat.upgrade.feature.net.servermedia.ServerMediaNetworking;
+import com.chat.upgrade.api.platform.Platform;
+import com.chat.upgrade.api.platform.net.Net;
+import com.chat.upgrade.api.mc.client.McClient;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;

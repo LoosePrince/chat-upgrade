@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui id="chat-media-card" schemaVersion="1">
+    <panel id="media-card-image" class="media-card-root media-card-image"/>
+    <panel id="media-card-image-placeholder" class="media-card-root media-card-image-placeholder"/>
+    <panel id="media-card-audio-full" class="media-card-root media-card-audio-full">
+        <panel id="audio-full-title" class="media-card-part"/>
+        <panel id="audio-full-play" class="media-card-part"/>
+        <panel id="audio-full-loop" class="media-card-part"/>
+        <panel id="audio-full-open" class="media-card-part"/>
+        <panel id="audio-full-popout" class="media-card-part"/>
+        <panel id="audio-full-progress" class="media-card-part"/>
+        <panel id="audio-full-current" class="media-card-part"/>
+        <panel id="audio-full-duration" class="media-card-part"/>
+    </panel>
+    <panel id="media-card-audio-compact" class="media-card-root media-card-audio-compact">
+        <panel id="audio-compact-title" class="media-card-part"/>
+        <panel id="audio-compact-play" class="media-card-part"/>
+        <panel id="audio-compact-popout" class="media-card-part"/>
+        <panel id="audio-compact-progress" class="media-card-part"/>
+        <panel id="audio-compact-current" class="media-card-part"/>
+        <panel id="audio-compact-duration" class="media-card-part"/>
+    </panel>
+    <panel id="media-card-video-full" class="media-card-root media-card-video-full">
+        <panel id="video-full-preview" class="media-card-part">
+            <panel id="video-full-frame" class="media-card-part"/>
+        </panel>
+        <panel id="video-full-title-scrim" class="media-card-part"/>
+        <panel id="video-full-controls-scrim" class="media-card-part"/>
+        <panel id="video-full-title" class="media-card-part"/>
+        <panel id="video-full-open" class="media-card-part"/>
+        <panel id="video-full-play" class="media-card-part"/>
+        <panel id="video-full-footer" class="media-card-part">
+            <text id="video-full-left-time" class="media-card-part" text="{mediaLeftTimeText}"/>
+            <panel id="video-full-progress" class="media-card-part"/>
+            <text id="video-full-right-time" class="media-card-part" text="{mediaRightTimeText}"/>
+        </panel>
+    </panel>
+    <panel id="media-card-video-compact" class="media-card-root media-card-video-compact">
+        <panel id="video-compact-preview" class="media-card-part">
+            <panel id="video-compact-frame" class="media-card-part"/>
+        </panel>
+        <panel id="video-compact-title-scrim" class="media-card-part"/>
+        <panel id="video-compact-controls-scrim" class="media-card-part"/>
+        <panel id="video-compact-title" class="media-card-part"/>
+        <panel id="video-compact-open" class="media-card-part"/>
+        <panel id="video-compact-play" class="media-card-part"/>
+        <panel id="video-compact-footer" class="media-card-part">
+            <text id="video-compact-left-time" class="media-card-part" text="{mediaLeftTimeText}"/>
+            <panel id="video-compact-progress" class="media-card-part"/>
+            <text id="video-compact-right-time" class="media-card-part" text="{mediaRightTimeText}"/>
+        </panel>
+    </panel>
+    <panel id="media-card-failed-image" class="media-card-root media-card-failed-image"/>
+    <panel id="media-card-failed-player" class="media-card-root media-card-failed-player"/>
+    <panel id="media-card-pending" class="media-card-root media-card-pending"/>
+</ui>

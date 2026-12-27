@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui id="screen-scrim" schemaVersion="1">
+    <panel id="scrim" bounds="{screenBounds}"/>
+</ui>

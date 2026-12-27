@@ -9,7 +9,8 @@ RichChatMessage
   -> ChatTimelineProjection
   -> RichChatMessageLayout
   -> ChatScene
-  -> ChatSceneRenderer
+  -> ChatSurfaceView / ChatTimelineView（数据绑定）
+  -> UiRegistry / UiRenderer（XML/CSS）
 ```
 
 `ChatSurfaceController` 先根据打开状态生成 `ChatSurfaceFrame`，再由 scene 合并 surface、timeline、节点和滚动条。单帧 scene 是渲染和交互共同消费的结果，避免绘制坐标与命中坐标分离。
@@ -63,7 +64,7 @@ TAKEOVER gate
   -> 绘制不受内容裁切的 chrome 和 scrollbar
 ```
 
-`ChatComponentRichViewportMixin` 只负责生命周期、pose、裁切和 scene 调用。颜色、尺寸、消息装饰和媒体控制应位于外观快照、布局或 renderer 中。
+`ChatComponentRichViewportMixin` 只负责生命周期、pose、裁切和 scene 调用。颜色、尺寸、消息装饰和媒体控制由外观快照、布局数据和 XML/CSS 文档描述；`ChatTimelineView` 只把消息、节点和媒体几何绑定到 `chat-timeline.ui.xml`/`chat-timeline.css`。
 
 ## 交互与 composer
 
@@ -81,7 +82,7 @@ composer 由 `ChatComposerState` 管理正文桥接、最多 8 个附件、发�
 
 ## 表情与媒体
 
-`InlineEmojiCodec` 将支持的文本标记解码为 `InlineEmojiSlot`；`InlineEmojiLayout` 用 `assets/chatupgrade/font/inline_emoji_slot.json` 提供占位字形，使文本换行和图片叠加共享同一 advance。媒体图片由 `RichChatMediaRenderer` 叠加绘制，命中区域来自同一次布局。
+`InlineEmojiCodec` 将支持的文本标记解码为 `InlineEmojiSlot`；`InlineEmojiLayout` 用 `assets/chatupgrade/font/inline_emoji_slot.json` 提供占位字形，使文本换行和图片叠加共享同一 advance。媒体卡片由 `chat-timeline.ui.xml`/`chat-timeline.css` 的通用节点组合渲染，`ChatTimelineView` 只提供几何、状态和颜色绑定；命中区域来自同一次布局。
 
 图片、音频和视频均使用异步加载状态。加载完成或失败会使 viewport 失效刷新；断线和客户端停止时由公共清理入口释放缓存、播放器、pending 状态和浮窗。
 
@@ -101,8 +102,8 @@ composer 由 `ChatComposerState` 管理正文桥接、最多 8 个附件、发�
 
 ## 修改原则
 
-- 新 UI 先进入事实、布局、节点、命中框和 renderer 的职责链。
-- 不在 renderer 内重新推断消息位置。
+- 新 UI 先进入事实、布局、节点、命中框和 XML/CSS 文档的职责链。
+- 不在 Java 视图或 renderer 内重新推断消息位置，也不在 Java 中绘制具体界面。
 - 不把 phantom/HUD 作为 TAKEOVER 主状态。
 - 不让 COMPAT 读取 TAKEOVER 的布局或外观运行时。
 - 新异步资源必须定义成功、失败和清理路径，并增加滚动、裁切和缩放测试。

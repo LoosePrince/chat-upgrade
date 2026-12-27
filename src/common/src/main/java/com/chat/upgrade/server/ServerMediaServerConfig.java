@@ -9,7 +9,7 @@ import com.chat.upgrade.ChatUpgrade;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
-import com.chat.upgrade.platform.Platform;
+import com.chat.upgrade.api.platform.Platform;
 
 /**
  * {@code config/chat-upgrade/server-media.json}

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui id="emoji-picker" schemaVersion="1">
+    <panel id="backdrop" class="emoji-backdrop" action="emoji.outside"/>
+    <panel id="panel" class="emoji-panel" action="emoji.panel" action-scroll="emoji.scroll-panel">
+        <panel id="search" class="emoji-search" action="emoji.search" action-scroll="emoji.scroll-search"/>
+        <panel id="tabs" class="emoji-tabs" action-scroll="emoji.scroll-tabs">
+            <panel id="tabs-content" class="emoji-tabs-content">
+                <panel class="emoji-tab" repeat="{emojiGroups}" repeat-as="group" action="emoji.group" selected="{prop:group.selected}">
+                    <text class="emoji-tab-text" text="{prop:group.label}" selected="{prop:group.selected}" ellipsis="true"/>
+                </panel>
+            </panel>
+        </panel>
+        <panel id="grid" class="emoji-grid" action-scroll="emoji.scroll-grid">
+            <panel id="grid-content" class="emoji-grid-content">
+                <panel class="emoji-item" repeat="{emojiItems}" repeat-as="item" action="emoji.item">
+                    <panel class="emoji-item-loading" visible="{prop:item.loading}"/>
+                    <image class="emoji-item-image" src="{prop:item.texture}" visible="{prop:item.loaded}" texture-width="{prop:item.textureWidth}" texture-height="{prop:item.textureHeight}"/>
+                    <text class="emoji-item-failed" text="?" visible="{prop:item.failed}" text-align="center" vertical-align="center"/>
+                </panel>
+            </panel>
+            <text id="empty-group" class="emoji-empty" text="{i18n:chatupgrade.emoji.picker.empty_group}" visible="{emojiGroupEmpty}" text-align="center" vertical-align="center"/>
+            <scrollbar id="grid-scrollbar" class="emoji-scrollbar" value="{emojiGridScroll}" content-height="{emojiGridContentHeight}"/>
+        </panel>
+        <text id="empty-catalog" class="emoji-empty-catalog" text="{i18n:chatupgrade.emoji.picker.loading_or_empty}" visible="{emojiCatalogEmpty}" text-align="center" vertical-align="center"/>
+        <panel id="tab-step" class="emoji-step-tab"/>
+        <panel id="grid-step" class="emoji-step-grid"/>
+        <panel id="preview" class="emoji-preview" visible="{emojiHasPreview}">
+            <panel class="emoji-preview-loading" visible="{hovered:loading}"/>
+            <image class="emoji-preview-image" src="{hovered:texture}" visible="{hovered:loaded}" texture-width="{hovered:textureWidth}" texture-height="{hovered:textureHeight}" object-fit="contain"/>
+            <text class="emoji-preview-failed" text="{i18n:chatupgrade.emoji.picker.failed}" visible="{hovered:failed}" text-align="center" vertical-align="center"/>
+            <text class="emoji-preview-token" text="{hovered:token}" text-align="center" ellipsis="true"/>
+        </panel>
+    </panel>
+</ui>

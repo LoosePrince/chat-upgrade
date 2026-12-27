@@ -1,0 +1,301 @@
+#chat-panel {
+    position: absolute;
+    left: var(--panel-x);
+    top: var(--panel-y);
+    width: var(--panel-width);
+    height: var(--panel-height);
+}
+
+#panel-background {
+    position: fill;
+    background-color: var(--panel-background);
+    border-radius: var(--panel-radius);
+}
+
+#panel-content {
+    position: fill;
+    flex-direction: row;
+    overflow: hidden;
+    border-radius: var(--panel-radius);
+}
+
+#message-group-sidebar {
+    width: min(calc(100% - 1px), min(104px, max(72px, 33.33%)));
+    height: 100%;
+    overflow: hidden;
+}
+
+.panel-content.sidebar-right {
+    flex-direction: row-reverse;
+}
+
+.panel-content.sidebar-right .sidebar-separator {
+    left: 0;
+}
+
+.panel-content.sidebar-left .sidebar-separator {
+    right: 0;
+}
+
+.sidebar-separator {
+    position: absolute;
+    left: auto;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: var(--separator);
+}
+
+#content-area {
+    flex-grow: 1;
+    height: 100%;
+    overflow: hidden;
+}
+
+#header-fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 18px;
+    background-color: var(--header-background);
+}
+
+#header-background {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 18px;
+}
+
+#timeline-background {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 18px;
+    bottom: var(--composer-height);
+    background-color: var(--timeline-background);
+}
+
+#composer-background {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--composer-height);
+    background-color: var(--composer-background);
+}
+
+#header-separator,
+#composer-separator {
+    background-color: var(--separator);
+}
+
+.header-separator {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 18px;
+    height: 1px;
+}
+
+.composer-separator {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: var(--composer-height);
+    height: 1px;
+}
+
+#surface-title {
+    position: absolute;
+    left: 21px;
+    right: 0;
+    top: 5px;
+    color: var(--title);
+    text-shadow: false;
+}
+
+#settings-button,
+#message-group-toggle {
+    position: absolute;
+    top: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: var(--settings-radius);
+    border-width: var(--context-menu-border-width-value);
+    border-color: var(--context-menu-border-color);
+    background-color: var(--media-control-bg);
+}
+
+#settings-button {
+    left: 3px;
+}
+
+#message-group-toggle {
+    right: 3px;
+}
+
+#message-group-toggle:selected {
+    background-color: var(--media-control-active-bg);
+}
+
+#settings-icon {
+    position: absolute;
+    left: 1px;
+    top: 1px;
+    width: 12px;
+    height: 12px;
+    color: var(--title);
+}
+
+.group-toggle-line {
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    height: 1px;
+    background-color: var(--title);
+}
+
+.line-1 {
+    top: 4px;
+}
+
+.line-2 {
+    top: 7px;
+}
+
+.line-3 {
+    top: 10px;
+}
+
+.sidebar-viewport {
+    position: absolute;
+    left: 5px;
+    right: 5px;
+    top: 5px;
+    bottom: 5px;
+    overflow: hidden;
+}
+
+.sidebar-content {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(0px - var(--sidebar-scroll, 0) * 1px);
+    padding: 5px 0;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.sidebar-row {
+    position: relative;
+    height: 21px;
+}
+
+.sidebar-row.divider {
+    height: 7px;
+}
+
+.sidebar-divider {
+    position: fill;
+    background-color: var(--separator);
+}
+
+.sidebar-group {
+    position: fill;
+    background-color: var(--media-control-bg);
+    border-radius: 4px;
+}
+
+.sidebar-group:selected {
+    background-color: var(--media-control-active-bg);
+    border-width: 1px;
+    border-color: var(--message-player-border-color);
+}
+
+.sidebar-label {
+    position: fill;
+    color: var(--title);
+    text-shadow: false;
+}
+
+.resize-grip {
+    position: absolute;
+    background-color: var(--resize-grip);
+}
+
+.grip-h1 {
+    right: 3px;
+    bottom: 3px;
+    width: 7px;
+    height: 1px;
+}
+
+.grip-h2 {
+    right: 3px;
+    bottom: 6px;
+    width: 4px;
+    height: 2px;
+}
+
+.grip-v {
+    right: 3px;
+    top: calc(50% - 5px);
+    width: 1px;
+    height: 11px;
+}
+
+#panel-border {
+    position: fill;
+    border-width: var(--surface-border-width);
+    border-color: var(--surface-border);
+    border-radius: var(--surface-radius);
+}
+
+#panel-right-border {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: var(--surface-border-width);
+    height: 100%;
+    background-color: var(--surface-border);
+}
+
+.timeline-state,
+.timeline-empty-state {
+    position: absolute;
+    left: var(--panel-x);
+    top: calc(var(--panel-y) + 18px);
+    width: var(--panel-width);
+    height: calc(var(--panel-height) - 18px - var(--composer-height));
+    text-shadow: false;
+}
+
+.timeline-state {
+    color: var(--restricted);
+}
+
+.timeline-empty-state {
+    color: var(--muted);
+}
+
+#closed-restricted-hud {
+    position: absolute;
+    left: var(--panel-x);
+    top: max(8px, calc(var(--panel-y) + var(--panel-height) - 20px));
+    height: 16px;
+    padding: 0 6px;
+    flex-direction: row;
+    align-items: center;
+    background-color: var(--surface-restricted-hud-bg);
+    border-width: 1px;
+    border-color: var(--surface-restricted-hud-border-color);
+}
+
+#closed-restricted-text {
+    color: var(--restricted);
+    text-shadow: false;
+}

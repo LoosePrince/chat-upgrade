@@ -1,0 +1,95 @@
+#window {
+    position: popup;
+    left: var(--window-x);
+    top: var(--window-y);
+    popup-margin: 2px;
+    width: 168px;
+    height: 48px;
+    background-color: var(--media-card-bg);
+    border-width: 1px;
+    border-color: var(--media-card-border-color);
+    border-radius: var(--surface-radius);
+}
+
+.drag-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(100% - 28px);
+    height: 18px;
+    padding-left: 7px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.title {
+    width: 100%;
+    color: var(--media-text-color);
+    text-shadow: false;
+}
+
+.control {
+    width: 16px;
+    height: 16px;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--media-control-bg);
+    border-radius: var(--surface-radius);
+}
+
+.control:selected {
+    background-color: var(--media-control-active-bg);
+}
+
+.close {
+    position: absolute;
+    right: 7px;
+    top: 4px;
+}
+
+.controls {
+    position: absolute;
+    left: 7px;
+    top: 22px;
+    flex-direction: row;
+    gap: 3px;
+}
+
+.control-icon {
+    width: 10px;
+    height: 10px;
+    color: var(--media-text-color);
+}
+
+.state-label {
+    position: absolute;
+    left: 7px;
+    top: 25px;
+    color: var(--media-muted-color);
+    text-shadow: false;
+}
+
+.state-label:selected {
+    color: var(--media-failure-text-color);
+}
+
+.progress {
+    position: absolute;
+    left: 67px;
+    top: 28px;
+    width: calc(100% - 131px);
+    height: 4px;
+    background-color: var(--media-progress-track-color);
+    color: var(--media-progress-fill-color);
+    border-radius: 2px;
+}
+
+.time {
+    position: absolute;
+    right: 7px;
+    top: 26px;
+    width: 52px;
+    height: 10px;
+    color: var(--media-muted-color);
+    text-shadow: false;
+}

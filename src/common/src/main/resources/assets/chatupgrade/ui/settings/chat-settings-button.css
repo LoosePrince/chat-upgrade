@@ -1,0 +1,11 @@
+#settings-button {
+    position: absolute;
+    border-radius: var(--settings-radius);
+    border-width: var(--context-menu-border-width-value);
+    border-color: var(--context-menu-border-color);
+    background-color: var(--media-control-bg);
+}
+
+#settings-icon {
+    color: var(--title);
+}

@@ -8,10 +8,10 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.jetbrains.annotations.Nullable;
 
-import com.chat.upgrade.net.ExternalMediaUrlPolicy;
-import com.chat.upgrade.net.ServerMediaUrl;
-import com.chat.upgrade.net.StructuredAttachment;
-import com.chat.upgrade.net.StructuredChatProtocolLimits;
+import com.chat.upgrade.protocol.ExternalMediaUrlPolicy;
+import com.chat.upgrade.protocol.ServerMediaUrl;
+import com.chat.upgrade.protocol.StructuredAttachment;
+import com.chat.upgrade.protocol.StructuredChatProtocolLimits;
 import com.chat.upgrade.server.store.StoredAttachment;
 import com.chat.upgrade.server.store.StoredMedia;
 

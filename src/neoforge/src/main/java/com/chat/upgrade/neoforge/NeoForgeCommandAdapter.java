@@ -1,10 +1,10 @@
 package com.chat.upgrade.neoforge;
 
-import com.chat.upgrade.platform.command.CommandAdapter;
-import com.chat.upgrade.platform.command.CommandSink;
+import com.chat.upgrade.api.platform.command.CommandAdapter;
+import com.chat.upgrade.api.platform.command.CommandSink;
 
 import net.minecraft.commands.CommandSourceStack;
-import com.chat.upgrade.mc.McText;
+import com.chat.upgrade.api.mc.text.McText;
 
 public final class NeoForgeCommandAdapter implements CommandAdapter<CommandSourceStack> {
     @Override

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui id="inline-emoji-hud" schemaVersion="1">
+    <panel id="hud" class="hud" bounds="{hudBounds}">
+        <panel id="slot" class="slot" repeat="{inlineEmojiSlots}" bounds="{item:bounds}" visible="{item:visible}">
+            <panel class="slot-loading" bounds="{item:bounds}" visible="{item:loading}"/>
+            <image class="slot-image" bounds="{item:bounds}" src="{item:texture}" visible="{item:loaded}"/>
+        </panel>
+    </panel>
+</ui>

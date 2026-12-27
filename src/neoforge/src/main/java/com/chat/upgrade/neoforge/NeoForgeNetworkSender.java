@@ -1,6 +1,6 @@
 package com.chat.upgrade.neoforge;
 
-import com.chat.upgrade.platform.net.NetworkSender;
+import com.chat.upgrade.api.platform.net.NetworkSender;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;

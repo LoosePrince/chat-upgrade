@@ -3,12 +3,12 @@ package com.chat.upgrade.neoforge;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.chat.upgrade.platform.net.ClientReceiver;
-import com.chat.upgrade.platform.net.NetworkRegistrar;
-import com.chat.upgrade.platform.net.ServerPlayContext;
-import com.chat.upgrade.platform.net.ServerReceiver;
-import com.chat.upgrade.mc.McServer;
-import com.chat.upgrade.mc.McServerPlayer;
+import com.chat.upgrade.api.platform.net.ClientReceiver;
+import com.chat.upgrade.api.platform.net.NetworkRegistrar;
+import com.chat.upgrade.api.platform.net.ServerPlayContext;
+import com.chat.upgrade.api.platform.net.ServerReceiver;
+import com.chat.upgrade.api.mc.server.McServer;
+import com.chat.upgrade.api.mc.server.McServerPlayer;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;

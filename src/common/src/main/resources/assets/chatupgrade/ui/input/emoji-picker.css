@@ -1,0 +1,217 @@
+.emoji-backdrop {
+    position: fill;
+    background-color: transparent;
+}
+
+.emoji-panel {
+    position: popup;
+    left: calc(var(--emoji-anchor-x) * 1px + var(--emoji-anchor-width) * 1px / 2 - calc(300px * var(--emoji-scale) / 100) / 2);
+    top: calc(var(--emoji-anchor-y) * 1px);
+    popup-placement: above;
+    popup-margin: 4px;
+    width: calc(300px * var(--emoji-scale) / 100);
+    height: calc(172px * var(--emoji-scale) / 100);
+    min-width: calc(160px * var(--emoji-scale) / 100);
+    min-height: calc(112px * var(--emoji-scale) / 100);
+    max-width: calc(100% - 8px);
+    max-height: calc(100% - 8px);
+    padding: calc(6px * var(--emoji-scale) / 100);
+    background-color: var(--context-menu-bg);
+    border-width: var(--emoji-border-width);
+    border-color: var(--context-menu-border-color);
+    border-radius: var(--emoji-radius);
+    offset-y: calc(var(--emoji-enter-offset) * 1px);
+}
+
+.emoji-search {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    height: calc(18px * var(--emoji-scale) / 100);
+    background-color: var(--media-control-bg);
+    border-width: var(--emoji-border-width);
+    border-color: var(--context-menu-border-color);
+    border-radius: var(--emoji-radius);
+}
+
+.emoji-tabs {
+    position: absolute;
+    left: 0;
+    top: calc(calc(18px * var(--emoji-scale) / 100) + calc(4px * var(--emoji-scale) / 100));
+    right: 0;
+    height: calc(20px * var(--emoji-scale) / 100);
+    overflow: hidden;
+    background-color: var(--media-control-bg);
+    border-radius: var(--emoji-radius);
+}
+
+.emoji-tabs-content {
+    position: absolute;
+    left: calc(0px - var(--emoji-group-scroll) * 1px);
+    top: 0;
+    flex-direction: row;
+    gap: calc(4px * var(--emoji-scale) / 100);
+}
+
+.emoji-tab {
+    height: calc(20px * var(--emoji-scale) / 100);
+    min-width: calc(42px * var(--emoji-scale) / 100);
+    max-width: calc(76px * var(--emoji-scale) / 100);
+    padding: 0 calc(6px * var(--emoji-scale) / 100);
+    flex-direction: row;
+    align-items: center;
+    border-radius: var(--emoji-radius);
+}
+
+.emoji-tab:hover,
+.emoji-tab.selected {
+    background-color: var(--media-control-active-bg);
+}
+
+.emoji-tab-text {
+    flex-grow: 1;
+    color: var(--surface-muted-color);
+    text-shadow: false;
+}
+
+.emoji-tab-text.selected {
+    color: var(--surface-title-color);
+}
+
+.emoji-grid {
+    position: absolute;
+    left: 0;
+    top: calc(calc(18px * var(--emoji-scale) / 100) + calc(4px * var(--emoji-scale) / 100) + calc(20px * var(--emoji-scale) / 100) + calc(4px * var(--emoji-scale) / 100));
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    background-color: var(--media-pending-bg);
+    border-radius: var(--emoji-radius);
+}
+
+.emoji-grid-content {
+    position: absolute;
+    left: 0;
+    top: calc(0px - var(--emoji-grid-scroll) * 1px);
+    right: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: calc(4px * var(--emoji-scale) / 100);
+}
+
+.emoji-item {
+    width: calc(24px * var(--emoji-scale) / 100);
+    height: calc(24px * var(--emoji-scale) / 100);
+    padding: calc(3px * var(--emoji-scale) / 100);
+    background-color: var(--media-control-bg);
+    border-width: 1px;
+    border-color: var(--context-menu-border-color);
+    border-radius: var(--emoji-radius);
+}
+
+.emoji-item:hover {
+    background-color: var(--media-control-active-bg);
+    border-color: var(--message-system-border-color);
+}
+
+.emoji-item-loading {
+    position: fill;
+    background-color: var(--media-emoji-loading-bg);
+    border-radius: var(--emoji-radius);
+}
+
+.emoji-item-image {
+    position: fill;
+}
+
+.emoji-item-failed {
+    position: fill;
+    color: var(--media-failure-text-color);
+    text-shadow: false;
+}
+
+.emoji-empty {
+    position: fill;
+    color: var(--surface-muted-color);
+    text-shadow: false;
+}
+
+.emoji-empty-catalog {
+    position: fill;
+    color: var(--surface-muted-color);
+    text-shadow: false;
+}
+
+.emoji-scrollbar {
+    position: absolute;
+    right: calc(2px * var(--emoji-scale) / 100);
+    top: calc(2px * var(--emoji-scale) / 100);
+    bottom: calc(2px * var(--emoji-scale) / 100);
+    width: calc(2px * var(--emoji-scale) / 100);
+    background-color: var(--scrollbar-track-color);
+    color: var(--scrollbar-thumb-color);
+    border-radius: 1px;
+}
+
+.emoji-preview {
+    position: absolute;
+    left: calc(100% + calc(6px * var(--emoji-scale) / 100) + calc(4px * var(--emoji-scale) / 100));
+    top: calc(0px - calc(6px * var(--emoji-scale) / 100));
+    width: calc(76px * var(--emoji-scale) / 100);
+    height: calc(84px * var(--emoji-scale) / 100);
+    background-color: var(--context-menu-bg);
+    border-width: var(--emoji-border-width);
+    border-color: var(--context-menu-border-color);
+    border-radius: var(--emoji-radius);
+}
+
+.emoji-preview-loading {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(6px * var(--emoji-scale) / 100);
+    height: calc(48px * var(--emoji-scale) / 100);
+    background-color: var(--media-emoji-loading-bg);
+    border-radius: var(--emoji-radius);
+}
+
+.emoji-preview-image {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(6px * var(--emoji-scale) / 100);
+    height: calc(48px * var(--emoji-scale) / 100);
+}
+
+.emoji-preview-failed {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(6px * var(--emoji-scale) / 100);
+    height: calc(48px * var(--emoji-scale) / 100);
+    color: var(--media-failure-text-color);
+    text-shadow: false;
+}
+
+.emoji-preview-token {
+    position: absolute;
+    left: calc(6px * var(--emoji-scale) / 100);
+    right: calc(6px * var(--emoji-scale) / 100);
+    bottom: calc(6px * var(--emoji-scale) / 100);
+    height: 10px;
+    color: var(--surface-title-color);
+    text-shadow: false;
+}
+
+.emoji-step-tab {
+    position: absolute;
+    width: 0;
+    height: calc(28px * var(--emoji-scale) / 100);
+}
+
+.emoji-step-grid {
+    position: absolute;
+    width: 0;
+    height: calc(18px * var(--emoji-scale) / 100);
+}

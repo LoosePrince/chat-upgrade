@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui id="chat-settings-button" schemaVersion="1">
+    <panel id="settings-button" class="settings-button" bounds="{var:settingsButtonBounds}">
+        <icon id="settings-icon" class="settings-icon" bounds="{var:settingsIconBounds}" name="GEAR"/>
+    </panel>
+</ui>

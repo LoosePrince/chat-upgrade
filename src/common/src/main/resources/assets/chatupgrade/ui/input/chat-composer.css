@@ -1,0 +1,170 @@
+#composer {
+    position: absolute;
+    left: var(--composer-x);
+    top: var(--composer-y);
+    width: var(--composer-width);
+    height: var(--composer-height);
+    flex-direction: column;
+}
+
+.composer.merged {
+    padding: 3px 6px 0 6px;
+}
+
+.composer.detached {
+    padding: 3px 4px 0 4px;
+}
+
+.composer.merged .reply {
+    margin: 0 0 2px 0;
+}
+
+.composer.detached .reply {
+    margin: 0 2px 2px 2px;
+}
+
+#reply {
+    height: 16px;
+    padding: 0 4px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    background-color: var(--message-reply-bg);
+    border-width: 1px;
+    border-color: var(--message-reply-border-color);
+    border-radius: var(--surface-radius);
+}
+
+.reply-label,
+.reply-close {
+    color: var(--message-reply-text-color);
+    text-shadow: false;
+}
+
+.reply-label {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.reply-close {
+    width: 14px;
+    text-align: right;
+}
+
+#toolbar-row {
+    height: 18px;
+    margin-top: 1px;
+    flex-direction: row;
+    align-items: start;
+    gap: 4px;
+}
+
+.toolbar-group {
+    height: 18px;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+}
+
+.toolbar-button {
+    width: 18px;
+    height: 18px;
+    align-items: center;
+    justify-content: center;
+    background-color: #202732B0;
+    border-width: 1px;
+    border-color: var(--surface-border);
+    border-radius: 4px;
+}
+
+.toolbar-button:hover {
+    background-color: #3B4A60D0;
+}
+
+.toolbar-button:selected {
+    background-color: #4C6284FF;
+}
+
+.toolbar-button:disabled {
+    border-color: #616A7880;
+}
+
+.toolbar-icon {
+    width: 12px;
+    height: 12px;
+    color: var(--title);
+}
+
+.toolbar-button:disabled .toolbar-icon {
+    color: #737B88FF;
+}
+
+.toolbar-tooltip {
+    position: absolute;
+    left: 0;
+    top: -17px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.toolbar-button:hover .toolbar-tooltip {
+    opacity: 1;
+}
+
+#attachments {
+    flex-grow: 1;
+    height: 16px;
+    flex-direction: row;
+    align-items: center;
+    gap: 3px;
+    overflow: hidden;
+}
+
+.attachment-chip {
+    height: 16px;
+    min-width: 42px;
+    max-width: 112px;
+    padding: 0 3px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3px;
+    flex-shrink: 1;
+    background-color: var(--media-pending-bg);
+    border-width: 1px;
+    border-color: var(--message-player-border-color);
+    border-radius: var(--surface-radius);
+}
+
+.attachment-chip:open {
+    border-color: var(--message-announcement-border-color);
+}
+
+.attachment-chip:disabled {
+    border-color: var(--message-reply-border-color);
+}
+
+.attachment-chip:selected {
+    background-color: var(--message-error-bg);
+    border-color: var(--message-error-border-color);
+}
+
+.chip-label {
+    flex-grow: 1;
+    color: var(--media-text-color);
+    text-shadow: false;
+}
+
+.chip-remove {
+    width: 14px;
+    text-align: right;
+    color: var(--media-text-color);
+    text-shadow: false;
+}
+
+.attachment-chip:selected .chip-label,
+.attachment-chip:selected .chip-remove {
+    color: var(--media-failure-text-color);
+}

@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.UUID;
 
-import com.chat.upgrade.net.StructuredAttachment;
+import com.chat.upgrade.protocol.StructuredAttachment;
 import com.chat.upgrade.server.store.StoredAttachment;
 
 import org.junit.jupiter.api.AfterEach;

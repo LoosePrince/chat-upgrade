@@ -1,10 +1,10 @@
 package com.chat.upgrade.fabric;
 
-import com.chat.upgrade.platform.command.CommandAdapter;
-import com.chat.upgrade.platform.command.CommandSink;
+import com.chat.upgrade.api.platform.command.CommandAdapter;
+import com.chat.upgrade.api.platform.command.CommandSink;
 
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import com.chat.upgrade.mc.McText;
+import com.chat.upgrade.api.mc.text.McText;
 
 public final class FabricCommandAdapter implements CommandAdapter<FabricClientCommandSource> {
     @Override

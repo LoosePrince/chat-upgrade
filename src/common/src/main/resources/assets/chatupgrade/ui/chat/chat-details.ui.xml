@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui id="chat-details" schemaVersion="1">
+    <panel id="backdrop" class="details-backdrop" action="details.backdrop"/>
+    <panel id="panel" class="details-panel" action="details.panel">
+        <panel id="hero" class="details-hero">
+            <panel id="accent" class="details-accent"/>
+            <panel id="avatar" class="details-avatar">
+                <image id="avatar-image" class="details-avatar-image" src="{detailsAvatarTexture}" visible="{detailsHasSkin}" source-x="8" source-y="8" source-width="8" source-height="8" texture-width="64" texture-height="64"/>
+                <text id="avatar-glyph" class="details-avatar-glyph" text="{detailsAvatarGlyph}" visible="{detailsHasGlyph}" text-align="center" vertical-align="center"/>
+                <icon id="avatar-icon" class="details-avatar-icon" name="{detailsHeroIcon}" visible="{detailsHasMediaIcon}"/>
+            </panel>
+            <text id="title" class="details-title" text="{detailsTitle}" ellipsis="true"/>
+            <text id="subtitle" class="details-subtitle" text="{detailsSubtitle}" ellipsis="true"/>
+            <panel id="badge" class="details-badge">
+                <text id="badge-text" class="details-badge-text" text="{detailsBadge}" ellipsis="true" text-align="center" vertical-align="center"/>
+            </panel>
+            <panel id="stats" class="details-stats">
+                <panel class="details-stat" repeat="{detailsStats}" repeat-as="stat">
+                    <text class="details-stat-value" text="{prop:stat.value}" ellipsis="true" text-align="center"/>
+                    <text class="details-stat-label" text="{prop:stat.label}" ellipsis="true" text-align="center"/>
+                </panel>
+            </panel>
+            <panel id="close" class="details-close" action="details.close">
+                <icon id="close-icon" class="details-close-icon" name="CLOSE"/>
+            </panel>
+        </panel>
+        <panel id="body" class="details-body" action-scroll="details.scroll">
+            <panel id="content" class="details-content">
+                <panel class="details-section" repeat="{detailsSections}" repeat-as="section">
+                    <panel class="details-section-header">
+                        <text class="details-section-title" text="{prop:section.title}" ellipsis="true"/>
+                    </panel>
+                    <panel id="details-row" class="details-row" repeat="{prop:section.fields}" repeat-as="field" action="details.copy">
+                        <text class="details-label" text="{prop:field.label}" ellipsis="true"/>
+                        <text class="details-value" text="{prop:field.value}" ellipsis="true"/>
+                        <text class="details-copy" text="{detailsCopyLabel}" selected="{detailsCopySelected}" ellipsis="true"/>
+                    </panel>
+                </panel>
+            </panel>
+            <scrollbar id="scrollbar" class="details-scrollbar" value="{detailsScrollOffset}" content-height="{detailsContentHeight}"/>
+        </panel>
+        <panel id="footer" class="details-footer">
+            <panel id="footer-separator" class="details-footer-separator"/>
+            <panel id="copy-all" class="details-button" action="details.copy-all">
+                <text class="details-button-text" text="{detailsCopyAllLabel}" text-align="center" vertical-align="center" ellipsis="true"/>
+            </panel>
+            <panel id="preview" class="details-button details-preview-button" action="details.preview" visible="{detailsPreviewVisible}">
+                <text class="details-button-text" text="{i18n:chatupgrade.details.open_preview}" text-align="center" vertical-align="center" ellipsis="true"/>
+            </panel>
+        </panel>
+    </panel>
+</ui>

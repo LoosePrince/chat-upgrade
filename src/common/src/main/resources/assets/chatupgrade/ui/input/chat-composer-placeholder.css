@@ -1,0 +1,8 @@
+#placeholder {
+    position: absolute;
+    left: var(--input-x);
+    top: var(--input-y);
+    width: var(--input-width);
+    color: var(--muted);
+    text-shadow: false;
+}

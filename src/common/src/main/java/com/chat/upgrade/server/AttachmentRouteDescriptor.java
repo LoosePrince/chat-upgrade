@@ -2,8 +2,8 @@ package com.chat.upgrade.server;
 
 import java.util.Optional;
 
-import com.chat.upgrade.net.ServerMediaUrl;
-import com.chat.upgrade.net.StructuredAttachment;
+import com.chat.upgrade.protocol.ServerMediaUrl;
+import com.chat.upgrade.protocol.StructuredAttachment;
 
 public record AttachmentRouteDescriptor(
         String bracketMessage,

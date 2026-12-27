@@ -1,0 +1,40 @@
+.title-layer {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 100%;
+    padding-top: 14px;
+    flex-direction: row;
+    justify-content: center;
+}
+
+.title {
+    padding: 3px 5px;
+    background-color: #101820AA;
+    border-radius: 4px;
+}
+
+.title-text {
+    color: #F4F7FB;
+    text-shadow: false;
+}
+
+.preview-layer {
+    position: absolute;
+    left: 4px;
+    bottom: 34px;
+    flex-direction: column;
+    align-items: start;
+    gap: 2px;
+}
+
+.preview-row {
+    padding: 2px 4px;
+    background-color: #101318AA;
+    border-radius: 3px;
+}
+
+.preview-text {
+    color: #F2F5FA;
+    text-shadow: false;
+}

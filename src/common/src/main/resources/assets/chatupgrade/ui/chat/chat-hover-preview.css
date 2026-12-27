@@ -1,0 +1,32 @@
+#preview-frame {
+    position: absolute;
+    background-color: #0A0C10DD;
+    border-width: 1px;
+    border-color: #5A6B84FF;
+}
+
+#preview-image {
+    position: absolute;
+}
+
+#preview-loading {
+    position: absolute;
+    background-color: #23262EDD;
+}
+
+#preview-loading-text {
+    position: absolute;
+    color: #E6EAF2FF;
+    text-shadow: false;
+}
+
+#preview-failed {
+    position: absolute;
+    background-color: #3A1D1DDD;
+}
+
+#preview-failed-text {
+    position: absolute;
+    color: #FFB0B0FF;
+    text-shadow: false;
+}

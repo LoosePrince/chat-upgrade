@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui id="image-preview" schemaVersion="1">
+    <panel id="panel" class="preview-panel">
+        <panel id="header" class="preview-header">
+            <text id="title" class="preview-title" text="{imagePreviewTitle}" ellipsis="true"/>
+            <text id="metadata" class="preview-metadata" text="{imagePreviewMetadata}" ellipsis="true"/>
+        </panel>
+        <panel id="close" class="icon-button close" action="image-preview.close">
+            <icon class="icon" name="CLOSE"/>
+        </panel>
+        <panel id="media" class="preview-media">
+            <image id="image" class="preview-image" src="{imagePreviewTexture}" visible="{imagePreviewImageVisible}" texture-width="{imagePreviewTextureWidth}" texture-height="{imagePreviewTextureHeight}"/>
+            <text id="message" class="preview-message" text="{imagePreviewMessage}" visible="{imagePreviewMessageVisible}" selected="{imagePreviewFailed}" text-align="center" vertical-align="center"/>
+        </panel>
+        <panel id="footer" class="preview-footer">
+            <panel id="zoom-in" class="action-button" action="image-preview.zoom-in">
+                <text text="{i18n:chatupgrade.screen.image_preview.button.zoom_in}" text-align="center" vertical-align="center"/>
+            </panel>
+            <panel id="zoom-out" class="action-button" action="image-preview.zoom-out">
+                <text text="{i18n:chatupgrade.screen.image_preview.button.zoom_out}" text-align="center" vertical-align="center"/>
+            </panel>
+            <panel id="rotate" class="action-button" action="image-preview.rotate">
+                <text text="{i18n:chatupgrade.screen.image_preview.button.rotate}" text-align="center" vertical-align="center"/>
+            </panel>
+            <panel id="reset" class="action-button" action="image-preview.reset">
+                <text text="{i18n:chatupgrade.screen.image_preview.button.reset}" text-align="center" vertical-align="center"/>
+            </panel>
+            <text id="hint" class="preview-hint" text="{imagePreviewHint}" ellipsis="true"/>
+        </panel>
+    </panel>
+</ui>

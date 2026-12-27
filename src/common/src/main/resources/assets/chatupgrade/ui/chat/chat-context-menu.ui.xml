@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui id="chat-context-menu" schemaVersion="1">
+    <panel id="menu" class="menu">
+        <panel id="menu-row" class="menu-row" repeat="{menuItems}" action="context-menu.select" action-args="{index}">
+            <text class="menu-label" text="{item:label}" visible="{item:normal}" ellipsis="true"/>
+            <text class="menu-label destructive" text="{item:label}" visible="{item:destructive}" ellipsis="true"/>
+        </panel>
+    </panel>
+</ui>

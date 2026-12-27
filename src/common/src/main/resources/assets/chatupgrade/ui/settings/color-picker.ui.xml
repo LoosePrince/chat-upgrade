@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui id="color-picker" schemaVersion="1">
+    <panel id="panel" class="picker-panel">
+        <panel id="header" class="picker-header">
+            <text id="title" class="picker-title" text="{pickerTitle}" ellipsis="true"/>
+        </panel>
+        <panel id="square-frame" class="square-frame" action="color-picker.square">
+            <gradient id="square" class="square" kind="hsv-square" hue="{pickerHue}"/>
+            <panel id="square-marker-h" class="marker-h"/>
+            <panel id="square-marker-v" class="marker-v"/>
+        </panel>
+        <panel id="hue-frame" class="hue-frame" action="color-picker.hue">
+            <gradient id="hue" class="hue" kind="hue-bar"/>
+            <panel id="hue-marker" class="hue-marker"/>
+        </panel>
+        <text id="hex" class="hex" text="{pickerHex}"/>
+        <panel id="preview" class="preview"/>
+        <text id="hint" class="hint" text="点击色盘选择颜色"/>
+        <panel id="cancel" class="button" action="color-picker.cancel">
+            <text text="取消" text-align="center" vertical-align="center"/>
+        </panel>
+        <panel id="confirm" class="button primary" action="color-picker.confirm">
+            <text text="确定" text-align="center" vertical-align="center"/>
+        </panel>
+    </panel>
+</ui>

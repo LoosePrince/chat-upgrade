@@ -1,0 +1,19 @@
+#prompt-background {
+    position: absolute;
+    left: 4px;
+    bottom: 6px;
+    height: 18px;
+    max-width: calc(100% - 8px);
+    padding: 0 4px;
+    flex-direction: row;
+    align-items: center;
+    background-color: rgba(24, 29, 38, 0.878);
+    border-width: 1px;
+    border-color: #526176;
+    border-radius: 4px;
+}
+
+#prompt-text {
+    color: #F2F5FA;
+    text-shadow: false;
+}

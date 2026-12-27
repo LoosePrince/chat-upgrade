@@ -1,0 +1,18 @@
+#hud {
+    position: absolute;
+}
+
+.slot {
+    position: absolute;
+}
+
+.slot-loading {
+    position: absolute;
+    background-color: var(--media-emoji-loading-bg);
+    opacity: var(--inline-emoji-opacity, 1);
+}
+
+.slot-image {
+    position: absolute;
+    opacity: var(--inline-emoji-opacity, 1);
+}

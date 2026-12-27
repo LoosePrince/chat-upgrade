@@ -1,10 +1,10 @@
 package com.chat.upgrade.neoforge;
 
-import com.chat.upgrade.client.ChatUpgradeClientBootstrap;
-import com.chat.upgrade.client.ChatUpgradeCommands;
-import com.chat.upgrade.client.net.servermedia.ServerMediaNetworking;
+import com.chat.upgrade.bootstrap.ChatUpgradeClientBootstrap;
+import com.chat.upgrade.bootstrap.ChatUpgradeCommands;
+import com.chat.upgrade.feature.net.servermedia.ServerMediaNetworking;
 
-import com.chat.upgrade.mc.McClient;
+import com.chat.upgrade.api.mc.client.McClient;
 import net.minecraft.client.Minecraft;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;

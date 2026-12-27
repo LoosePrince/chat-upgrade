@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui id="mention-notification" schemaVersion="1">
+    <panel id="title-layer" class="title-layer">
+        <panel id="title" class="title" visible="{mentionTitleVisible}" opacity="{mentionTitleOpacity}">
+            <text id="title-text" class="title-text" text="{mentionTitleText}" ellipsis="true"/>
+        </panel>
+    </panel>
+    <panel id="preview-layer" class="preview-layer" visible="{showPreview}">
+        <panel id="preview-row" class="preview-row" repeat="{mentionPreviewRows}" opacity="{item:opacity}">
+            <text class="preview-text" text="{item:text}" ellipsis="true"/>
+        </panel>
+    </panel>
+</ui>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui id="chat-composer" schemaVersion="1">
+    <panel id="composer" class="composer {var:composerClass}">
+        <panel id="reply" class="reply" visible="{hasReply}" display="{replyDisplay}">
+            <text id="reply-label" class="reply-label" text="{replyLabel}" ellipsis="true"/>
+            <text id="reply-close" class="reply-close" text="×" action="composer.reply-cancel"/>
+        </panel>
+        <panel id="toolbar-row" class="toolbar-row">
+            <panel id="toolbar-left" class="toolbar-group">
+                <panel id="toolbar-attachment" class="toolbar-button" action="composer.attachment" disabled="{attachmentDisabled}">
+                    <icon class="toolbar-icon" name="FOLDER"/>
+                    <tooltip class="toolbar-tooltip" text="{attachmentTooltip}"/>
+                </panel>
+                <panel id="toolbar-voice" class="toolbar-button" action="composer.voice" disabled="{voiceDisabled}" selected="{voiceRecording}">
+                    <icon class="toolbar-icon" name="MICROPHONE"/>
+                    <tooltip class="toolbar-tooltip" text="{voiceTooltip}"/>
+                </panel>
+                <panel id="toolbar-emoji" class="toolbar-button" action="composer.emoji" selected="{emojiOpen}">
+                    <icon class="toolbar-icon" name="EMOJI"/>
+                    <tooltip class="toolbar-tooltip" text="{emojiTooltip}"/>
+                </panel>
+            </panel>
+            <panel id="attachments" class="attachments">
+                <panel id="attachment-chip" class="attachment-chip" repeat="{attachmentChips}" repeat-as="chip" action="composer.chip" action-args="{prop:chip.index}" selected="{prop:chip.failed}" open="{prop:chip.uploading}" disabled="{prop:chip.uploaded}">
+                    <text class="chip-label" text="{prop:chip.label}" ellipsis="true"/>
+                    <text class="chip-remove" text="×" visible="{prop:chip.removable}" action="composer.remove-chip" action-args="{prop:chip.index}"/>
+                </panel>
+            </panel>
+            <panel id="toolbar-right" class="toolbar-group" display="{rightGroupDisplay}">
+                <panel id="toolbar-clear" class="toolbar-button" action="composer.clear" visible="{clearVisible}" display="{clearDisplay}" disabled="{clearDisabled}">
+                    <icon class="toolbar-icon" name="CLOSE"/>
+                    <tooltip class="toolbar-tooltip" text="{clearTooltip}"/>
+                </panel>
+                <panel id="toolbar-send" class="toolbar-button" action="composer.send" visible="{sendVisible}" display="{sendDisplay}" disabled="{sendDisabled}">
+                    <icon class="toolbar-icon" name="SEND"/>
+                    <tooltip class="toolbar-tooltip" text="{sendTooltip}"/>
+                </panel>
+            </panel>
+        </panel>
+    </panel>
+</ui>

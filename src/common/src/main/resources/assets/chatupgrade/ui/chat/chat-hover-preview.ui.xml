@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui id="chat-hover-preview" schemaVersion="1">
+    <panel id="preview-frame" class="preview-frame" bounds="{hoverPreviewFrameBounds}">
+        <panel id="preview-background" class="preview-background" bounds="{previewBounds}"/>
+        <image id="preview-image" class="preview-image" bounds="{previewBounds}" src="{hoverPreviewTexture}" visible="{hoverPreviewLoaded}"/>
+        <panel id="preview-loading" class="preview-loading" bounds="{previewBounds}" visible="{hoverPreviewLoading}">
+            <text id="preview-loading-text" class="preview-loading-text" bounds="{previewBounds}" text="..." text-align="center" vertical-align="center"/>
+        </panel>
+        <panel id="preview-failed" class="preview-failed" bounds="{previewBounds}" visible="{hoverPreviewFailed}">
+            <text id="preview-failed-text" class="preview-failed-text" bounds="{previewBounds}" text="x" text-align="center" vertical-align="center"/>
+        </panel>
+    </panel>
+</ui>

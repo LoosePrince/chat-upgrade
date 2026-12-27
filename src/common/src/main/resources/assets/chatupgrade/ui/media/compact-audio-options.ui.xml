@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui id="compact-audio-options" schemaVersion="1">
+    <panel id="menu" class="menu">
+        <panel id="row" class="row" repeat="{audioOptionRows}" action="{item:action}">
+            <icon class="row-icon active" name="{item:icon}" visible="{item:active}"/>
+            <icon class="row-icon" name="{item:icon}" visible="{item:inactive}"/>
+            <text class="row-label" text="{item:label}" ellipsis="true"/>
+        </panel>
+    </panel>
+</ui>

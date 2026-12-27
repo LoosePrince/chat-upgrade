@@ -1,6 +1,6 @@
 {
   "required": true,
-  "package": "com.chat.upgrade.client.mixin",
+  "package": "com.chat.upgrade.mixin.client",
   "compatibilityLevel": "JAVA_${java}",
   "client": [
     "ChatDrawingGraphicsAccessor",

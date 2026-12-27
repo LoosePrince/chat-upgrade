@@ -1,8 +1,8 @@
 package com.chat.upgrade.neoforge;
 
-import com.chat.upgrade.platform.net.ClientReceiver;
-import com.chat.upgrade.platform.net.NetworkRegistrar;
-import com.chat.upgrade.platform.net.ServerReceiver;
+import com.chat.upgrade.api.platform.net.ClientReceiver;
+import com.chat.upgrade.api.platform.net.NetworkRegistrar;
+import com.chat.upgrade.api.platform.net.ServerReceiver;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;

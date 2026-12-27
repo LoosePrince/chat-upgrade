@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui id="chat-surface" schemaVersion="1">
+    <panel id="chat-panel" class="chat-panel" visible="{isOpenPanel}">
+        <panel id="panel-background" class="panel-background"/>
+        <panel id="panel-content" class="panel-content {var:contentClass}">
+            <panel id="message-group-sidebar" class="sidebar" visible="{showSidebar}" display="{sidebarDisplay}">
+                <panel id="sidebar-separator" class="separator sidebar-separator"/>
+                <panel id="sidebar-viewport" class="sidebar-viewport">
+                    <panel id="sidebar-content" class="sidebar-content">
+                        <panel id="sidebar-row" class="sidebar-row {prop:row.classes}" repeat="{sidebarRows}" repeat-as="row" action="{prop:row.action}" action-args="{prop:row.index}">
+                            <panel class="sidebar-divider" visible="{prop:row.divider}"/>
+                            <panel class="sidebar-group" visible="{prop:row.group}" selected="{prop:row.active}">
+                                <text class="sidebar-label" text="{prop:row.label}" text-align="center" vertical-align="center" fit="true"/>
+                            </panel>
+                        </panel>
+                    </panel>
+                </panel>
+            </panel>
+            <panel id="content-area" class="content-area">
+                <panel id="header-background" class="header-hit"/>
+                <panel id="timeline-background" class="timeline-background"/>
+                <panel id="composer-background" class="composer-background" visible="{showComposer}"/>
+                <panel id="message-group-toggle" class="group-toggle" visible="{showGroupToggle}" selected="{var:messageGroupSidebarExpanded}">
+                    <panel class="group-toggle-line line-1"/>
+                    <panel class="group-toggle-line line-2"/>
+                    <panel class="group-toggle-line line-3"/>
+                </panel>
+            </panel>
+            <panel id="header-fill" class="header-background"/>
+            <panel id="header-separator" class="separator header-separator"/>
+            <panel id="composer-separator" class="separator composer-separator" visible="{showComposer}"/>
+            <panel id="settings-button" class="settings-button" visible="{showSettingsButton}">
+                <icon id="settings-icon" class="settings-icon" name="GEAR"/>
+            </panel>
+            <text id="surface-title" class="surface-title" text="{i18n:chatupgrade.surface.title}" ellipsis="true"/>
+            <panel id="resize-grip-horizontal-1" class="resize-grip grip-h1" visible="{screenMargins}"/>
+            <panel id="resize-grip-horizontal-2" class="resize-grip grip-h2" visible="{screenMargins}"/>
+            <panel id="resize-grip-vertical" class="resize-grip grip-v" visible="{notScreenMargins}"/>
+        </panel>
+        <panel id="panel-border" class="panel-border" visible="{showPanelBorder}"/>
+        <panel id="panel-right-border" class="panel-right-border" visible="{showRightBorder}"/>
+    </panel>
+    <text id="timeline-state" class="timeline-state" text="{timelineStateText}" visible="{showRestrictedState}" text-align="center" vertical-align="center"/>
+    <text id="timeline-empty-state" class="timeline-empty-state" text="{timelineStateText}" visible="{showEmptyState}" text-align="center" vertical-align="center"/>
+    <panel id="closed-restricted-hud" class="closed-restricted-hud" visible="{showClosedRestrictedHud}">
+        <text id="closed-restricted-text" class="closed-restricted-text" text="{i18n:chatupgrade.surface.restricted}" vertical-align="center"/>
+    </panel>
+</ui>

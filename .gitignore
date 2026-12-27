@@ -24,3 +24,5 @@ versions/
 # OS
 .DS_Store
 Thumbs.db
+/docs/ui-config-goals.md
+/docs/ui-config-plan.md

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui id="settings-overlay" schemaVersion="1">
+    <panel id="dim" class="settings-dim" action="settings.dim"/>
+    <panel id="panel" class="settings-panel" action="settings.panel">
+        <panel id="header" class="settings-header">
+            <text id="title" class="settings-title" text="{i18n:chatupgrade.settings.title}"/>
+            <panel id="close" class="settings-close" action="settings.cancel">
+                <icon id="close-icon" class="settings-close-icon" name="CLOSE"/>
+            </panel>
+        </panel>
+        <panel id="body" class="settings-body">
+            <panel id="nav" class="settings-nav">
+                <panel class="settings-category" repeat="{settingsCategories}" repeat-as="category" action="settings.category">
+                    <text class="settings-category-text" text="{prop:category.label}" selected="{prop:category.selected}" ellipsis="true"/>
+                </panel>
+            </panel>
+            <panel id="options-viewport" class="settings-options-viewport" action-scroll="settings.scroll">
+                <panel id="options-content" class="settings-options-content">
+                    <panel class="settings-row {prop:row.classes}" repeat="{settingsRows}" repeat-as="row" action="settings.option">
+                        <panel class="settings-row-bg" visible="{prop:row.notHeading}"/>
+                        <panel class="settings-heading-separator" visible="{prop:row.heading}"/>
+                        <text class="settings-heading-label" text="{prop:row.label}" visible="{prop:row.heading}" ellipsis="true"/>
+                        <text class="settings-row-label" text="{prop:row.label}" visible="{prop:row.labelNormal}" ellipsis="true"/>
+                        <text class="settings-row-label-described" text="{prop:row.label}" visible="{prop:row.labelDescribed}" ellipsis="true"/>
+                        <text class="settings-description-text" text="{prop:row.description}" visible="{prop:row.hasDescriptionText}" ellipsis="true"/>
+                        <text class="settings-description-boolean" text="{prop:row.description}" visible="{prop:row.hasDescriptionBoolean}" ellipsis="true"/>
+                        <panel class="settings-boolean" visible="{prop:row.booleanOption}" selected="{prop:row.enabled}" top="{prop:row.booleanTop}">
+                            <icon class="settings-check" name="CHECK" visible="{prop:row.enabled}"/>
+                            <text class="settings-boolean-text" text="{prop:row.value}" selected="{prop:row.enabled}"/>
+                        </panel>
+                        <panel class="settings-control" visible="{prop:row.selectControl}" action="settings.control">
+                            <text class="settings-control-text" text="{prop:row.value}" ellipsis="true"/>
+                        </panel>
+                        <slider class="settings-slider" visible="{prop:row.intOption}" value="{prop:row.ratio}" action="settings.slider"/>
+                        <text class="settings-slider-value" text="{prop:row.value}" visible="{prop:row.intOption}" ellipsis="true"/>
+                        <panel class="settings-color-swatch" visible="{prop:row.colorOption}" background-color="{prop:row.colorCss}" action="settings.color"/>
+                        <chat:edit-box class="settings-color-editor" visible="{prop:row.hasColorEditor}" editor="{prop:row.colorEditor}"/>
+                        <chat:edit-box class="settings-text-editor" visible="{prop:row.hasTextEditor}" editor="{prop:row.textEditor}"/>
+                    </panel>
+                </panel>
+                <scrollbar id="options-scrollbar" class="settings-scrollbar" value="{settingsScroll}" content-height="{settingsContentHeight}"/>
+            </panel>
+        </panel>
+        <panel id="footer" class="settings-footer">
+            <text id="error" class="settings-error" text="{settingsError}" visible="{settingsHasError}" ellipsis="true"/>
+            <panel id="reset" class="settings-button" action="settings.reset">
+                <text class="settings-button-text" text="{i18n:chatupgrade.settings.reset_category}" text-align="center" vertical-align="center" ellipsis="true"/>
+            </panel>
+            <panel id="cancel" class="settings-button" action="settings.cancel">
+                <text class="settings-button-text" text="{i18n:chatupgrade.settings.cancel}" text-align="center" vertical-align="center" ellipsis="true"/>
+            </panel>
+            <panel id="save" class="settings-button primary" action="settings.save">
+                <text class="settings-button-text" text="{i18n:chatupgrade.settings.save}" text-align="center" vertical-align="center" ellipsis="true"/>
+            </panel>
+        </panel>
+    </panel>
+</ui>

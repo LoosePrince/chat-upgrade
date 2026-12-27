@@ -2,7 +2,7 @@ package com.chat.upgrade.fabric;
 
 import java.nio.file.Path;
 
-import com.chat.upgrade.platform.PlatformServices;
+import com.chat.upgrade.api.platform.PlatformServices;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;

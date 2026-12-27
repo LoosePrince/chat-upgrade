@@ -2,7 +2,7 @@ package com.chat.upgrade.server.store;
 
 import org.jetbrains.annotations.Nullable;
 
-import com.chat.upgrade.net.StructuredAttachment;
+import com.chat.upgrade.protocol.StructuredAttachment;
 
 public record StoredAttachment(
         String attachmentId,

@@ -1,5 +1,7 @@
 package com.chat.upgrade.server;
 
+import com.chat.upgrade.ChatUpgrade;
+
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -9,31 +11,31 @@ import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import com.chat.upgrade.net.ExternalMediaUrlPolicy;
-import com.chat.upgrade.net.ServerMediaPayloads;
-import com.chat.upgrade.net.ServerMediaUrl;
-import com.chat.upgrade.net.StructuredAttachment;
-import com.chat.upgrade.net.StructuredChatAuthor;
-import com.chat.upgrade.net.StructuredChatEnvelope;
-import com.chat.upgrade.net.StructuredChatMessage;
-import com.chat.upgrade.net.StructuredChatMutation;
-import com.chat.upgrade.net.StructuredChatProtocolLimits;
-import com.chat.upgrade.net.StructuredChatSegment;
-import com.chat.upgrade.net.StructuredChatSubmission;
-import com.chat.upgrade.net.StructuredReplySummary;
+import com.chat.upgrade.protocol.ExternalMediaUrlPolicy;
+import com.chat.upgrade.protocol.ServerMediaPayloads;
+import com.chat.upgrade.protocol.ServerMediaUrl;
+import com.chat.upgrade.protocol.StructuredAttachment;
+import com.chat.upgrade.protocol.StructuredChatAuthor;
+import com.chat.upgrade.protocol.StructuredChatEnvelope;
+import com.chat.upgrade.protocol.StructuredChatMessage;
+import com.chat.upgrade.protocol.StructuredChatMutation;
+import com.chat.upgrade.protocol.StructuredChatProtocolLimits;
+import com.chat.upgrade.protocol.StructuredChatSegment;
+import com.chat.upgrade.protocol.StructuredChatSubmission;
+import com.chat.upgrade.protocol.StructuredReplySummary;
 import com.chat.upgrade.server.store.StoredMedia;
 
-import com.chat.upgrade.platform.net.Net;
+import com.chat.upgrade.api.platform.net.Net;
 
-import com.chat.upgrade.mc.McClickEvent;
-import com.chat.upgrade.mc.McFormatting;
-import com.chat.upgrade.mc.McHoverEvent;
-import com.chat.upgrade.mc.McPlayerList;
-import com.chat.upgrade.mc.McServer;
-import com.chat.upgrade.mc.McServerPlayer;
-import com.chat.upgrade.mc.McStyle;
-import com.chat.upgrade.mc.McTeam;
-import com.chat.upgrade.mc.McText;
+import com.chat.upgrade.api.mc.text.McClickEvent;
+import com.chat.upgrade.api.mc.text.McFormatting;
+import com.chat.upgrade.api.mc.text.McHoverEvent;
+import com.chat.upgrade.api.mc.server.McPlayerList;
+import com.chat.upgrade.api.mc.server.McServer;
+import com.chat.upgrade.api.mc.server.McServerPlayer;
+import com.chat.upgrade.api.mc.text.McStyle;
+import com.chat.upgrade.api.mc.server.McTeam;
+import com.chat.upgrade.api.mc.text.McText;
 
 public final class ServerChatRouteService {
     private static final int ROUTE_STRUCTURED_V2 = -1;

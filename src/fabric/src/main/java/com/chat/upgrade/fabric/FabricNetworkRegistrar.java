@@ -1,11 +1,11 @@
 package com.chat.upgrade.fabric;
 
-import com.chat.upgrade.platform.net.ClientReceiver;
-import com.chat.upgrade.platform.net.NetworkRegistrar;
-import com.chat.upgrade.platform.net.ServerPlayContext;
-import com.chat.upgrade.platform.net.ServerReceiver;
-import com.chat.upgrade.mc.McServer;
-import com.chat.upgrade.mc.McServerPlayer;
+import com.chat.upgrade.api.platform.net.ClientReceiver;
+import com.chat.upgrade.api.platform.net.NetworkRegistrar;
+import com.chat.upgrade.api.platform.net.ServerPlayContext;
+import com.chat.upgrade.api.platform.net.ServerReceiver;
+import com.chat.upgrade.api.mc.server.McServer;
+import com.chat.upgrade.api.mc.server.McServerPlayer;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui id="chat-inline-image-preview" schemaVersion="1">
+    <panel id="preview-frame" class="preview-frame" bounds="{inlinePreviewFrameBounds}">
+        <image id="preview-image" class="preview-image" bounds="{previewBounds}" src="{inlinePreviewTexture}" visible="{inlinePreviewLoaded}"/>
+        <panel id="preview-loading" class="preview-loading" bounds="{previewBounds}" visible="{inlinePreviewLoading}">
+            <text id="preview-loading-text" class="preview-loading-text" bounds="{previewBounds}" text="…" text-align="center" vertical-align="center"/>
+        </panel>
+        <panel id="preview-failed" class="preview-failed" bounds="{previewBounds}" visible="{inlinePreviewFailed}">
+            <text id="preview-failed-text" class="preview-failed-text" bounds="{previewBounds}" text="x" text-align="center" vertical-align="center"/>
+        </panel>
+    </panel>
+</ui>
