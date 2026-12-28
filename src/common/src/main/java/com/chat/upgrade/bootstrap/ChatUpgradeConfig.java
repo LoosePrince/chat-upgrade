@@ -235,65 +235,12 @@ public final class ChatUpgradeConfig {
 
     private static ChatUpgradeConfig defaults() {
         ChatUpgradeConfig config = new ChatUpgradeConfig();
-        config.ciCompatibility = false;
-        config.manualImageReveal = false;
-        config.manualAudioReveal = false;
-        config.manualVideoReveal = false;
-        config.remoteMediaNetworkMode = RemoteMediaNetworkMode.TRANSPARENT_PROXY;
-        config.securityDefaultsVersion = 1;
-        config.compactMediaCards = true;
         config.smoothScrollEnabled = true;
-        config.debugChatActions = false;
-        config.maxReceiveBytes = DEFAULT_MAX_RECEIVE_BYTES;
-        config.maxUploadBytes = DEFAULT_MAX_UPLOAD_BYTES;
-        config.audioVolumePercent = 100;
-        config.videoVolumePercent = 100;
-        config.voiceInputDevice = "";
-        config.voiceShortcutKey = -1;
-        config.uploadMode = UploadMode.AUTO;
-        config.chatInputMode = ChatInputMode.TAKEOVER;
-        config.chatInputPlaceholder = "";
-        config.chatScreenMaskEnabled = false;
-        config.mentionNotificationMode = MentionNotificationMode.SOUND;
-        config.messagePassthroughEnabled = false;
-        config.messageGroupingEnabled = false;
-        config.chatHistoryEnabled = true;
-        config.chatHistoryMaxMessages = 500;
-        config.messageGroupPosition = MessageGroupPosition.LEFT;
-        config.privateMessageCommand = DEFAULT_PRIVATE_MESSAGE_COMMAND;
-        config.chatPanel = new ChatPanelConfig();
-        config.appearance = new AppearanceConfig();
-        config.normalizeLimits();
         return config;
     }
 
     public boolean normalizeLimits() {
-        int beforeReceive = maxReceiveBytes;
-        int beforeUpload = maxUploadBytes;
-        int beforeAudioVolume = audioVolumePercent;
-        int beforeVideoVolume = videoVolumePercent;
-        int beforeSecurityDefaultsVersion = securityDefaultsVersion;
-        RemoteMediaNetworkMode beforeRemoteMediaNetworkMode = remoteMediaNetworkMode;
-        String beforeVoiceInputDevice = voiceInputDevice;
-        int beforeVoiceShortcutKey = voiceShortcutKey;
-        Boolean beforeSmoothScroll = smoothScrollEnabled;
-        UploadMode beforeUploadMode = uploadMode;
-        ChatInputMode beforeChatInputMode = chatInputMode;
-        String beforeChatInputPlaceholder = chatInputPlaceholder;
-        Boolean beforeChatScreenMaskEnabled = chatScreenMaskEnabled;
-        MentionNotificationMode beforeMentionNotificationMode = mentionNotificationMode;
-        Boolean beforeMessagePassthroughEnabled = messagePassthroughEnabled;
-        Boolean beforeMessageGroupingEnabled = messageGroupingEnabled;
-        Boolean beforeChatHistoryEnabled = chatHistoryEnabled;
-        int beforeChatHistoryMaxMessages = chatHistoryMaxMessages;
-        MessageGroupPosition beforeMessageGroupPosition = messageGroupPosition;
-        String beforePrivateMessageCommand = privateMessageCommand;
-        ChatPanelConfig beforeChatPanel = chatPanel;
-        Boolean beforeScreenMarginsEnabled = chatPanel == null ? null : chatPanel.screenMarginsEnabled;
-        AppearanceConfig beforeAppearance = appearance;
-        String beforeChatPanelJson = chatPanel == null ? "" : GSON.toJson(chatPanel);
-        String beforeAppearanceJson = appearance == null ? "" : GSON.toJson(appearance);
-
+        String before = GSON.toJson(this);
         maxReceiveBytes = normalizeTransferLimit(maxReceiveBytes, DEFAULT_MAX_RECEIVE_BYTES);
         maxUploadBytes = normalizeTransferLimit(maxUploadBytes, DEFAULT_MAX_UPLOAD_BYTES);
         audioVolumePercent = Math.clamp(audioVolumePercent, 1, 100);
@@ -334,37 +281,7 @@ public final class ChatUpgradeConfig {
         }
         normalizeAppearance(appearance);
 
-        return beforeReceive != maxReceiveBytes
-                || beforeUpload != maxUploadBytes
-                || beforeAudioVolume != audioVolumePercent
-                || beforeVideoVolume != videoVolumePercent
-                || beforeSecurityDefaultsVersion != securityDefaultsVersion
-                || beforeRemoteMediaNetworkMode != remoteMediaNetworkMode
-                || !java.util.Objects.equals(beforeVoiceInputDevice, voiceInputDevice)
-                || beforeVoiceShortcutKey != voiceShortcutKey
-                || beforeSmoothScroll == null
-                || beforeUploadMode != uploadMode
-                || beforeChatInputMode != chatInputMode
-                || beforeChatInputPlaceholder == null
-                || !beforeChatInputPlaceholder.equals(chatInputPlaceholder)
-                || beforeChatScreenMaskEnabled == null
-                || beforeChatScreenMaskEnabled != chatScreenMaskEnabled
-                || beforeMentionNotificationMode != mentionNotificationMode
-                || beforeMessagePassthroughEnabled == null
-                || beforeMessagePassthroughEnabled != messagePassthroughEnabled
-                || beforeMessageGroupingEnabled == null
-                || beforeMessageGroupingEnabled != messageGroupingEnabled
-                || beforeChatHistoryEnabled == null
-                || beforeChatHistoryEnabled != chatHistoryEnabled
-                || beforeChatHistoryMaxMessages != chatHistoryMaxMessages
-                || beforeMessageGroupPosition != messageGroupPosition
-                || beforePrivateMessageCommand == null
-                || !beforePrivateMessageCommand.equals(privateMessageCommand)
-                || beforeChatPanel != chatPanel
-                || beforeScreenMarginsEnabled == null
-                || !beforeChatPanelJson.equals(GSON.toJson(chatPanel))
-                || beforeAppearance != appearance
-                || !beforeAppearanceJson.equals(GSON.toJson(appearance));
+        return !before.equals(GSON.toJson(this));
     }
 
     private static int normalizeTransferLimit(int bytes, int fallback) {
@@ -546,60 +463,11 @@ public final class ChatUpgradeConfig {
             read.securityDefaultsVersion = 1;
             migratedLegacyDefaults = true;
         }
-        if (!containsRemoteMediaNetworkMode) {
-            read.remoteMediaNetworkMode = RemoteMediaNetworkMode.TRANSPARENT_PROXY;
-            migratedLegacyDefaults = true;
-        }
-        if (!containsMentionNotificationMode) {
-            read.mentionNotificationMode = MentionNotificationMode.SOUND;
-            migratedLegacyDefaults = true;
-        }
-        if (!containsMessagePassthrough) {
-            read.messagePassthroughEnabled = false;
-            migratedLegacyDefaults = true;
-        }
-        if (!containsMessageGrouping) {
-            read.messageGroupingEnabled = false;
-            migratedLegacyDefaults = true;
-        }
-        if (!containsChatHistory) {
-            read.chatHistoryEnabled = true;
-            migratedLegacyDefaults = true;
-        }
-        if (!containsChatHistoryMaxMessages) {
-            read.chatHistoryMaxMessages = 500;
-            migratedLegacyDefaults = true;
-        }
-        if (!containsMessageGroupPosition) {
-            read.messageGroupPosition = MessageGroupPosition.LEFT;
-            migratedLegacyDefaults = true;
-        }
-        if (!containsPrivateMessageCommand) {
-            read.privateMessageCommand = DEFAULT_PRIVATE_MESSAGE_COMMAND;
-            migratedLegacyDefaults = true;
-        }
-        if (!containsCompactMediaCards) {
-            read.compactMediaCards = true;
-            migratedLegacyDefaults = true;
-        }
-        if (!containsVoiceShortcutKey) {
-            read.voiceShortcutKey = -1;
-            migratedLegacyDefaults = true;
-        }
         if (!containsAutomaticHeight && read.chatPanel != null) {
             read.chatPanel.automaticHeight = read.chatPanel.matchesLegacyDefaults();
-            migratedLegacyDefaults = true;
-        }
-        if (!containsScreenMarginsEnabled && read.chatPanel != null) {
-            read.chatPanel.screenMarginsEnabled = true;
-            migratedLegacyDefaults = true;
         }
         if (!containsMessageBackground && read.appearance != null && read.appearance.matchesLegacyDefaults()) {
             read.appearance = new AppearanceConfig();
-            migratedLegacyDefaults = true;
-        }
-        if (!containsBubblePadding && read.appearance != null) {
-            read.appearance.bubblePadding = 3;
         }
         boolean corrected = read.normalizeLimits()
                 || containsLegacyTheme

@@ -264,9 +264,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
             return;
         }
         if (chatupgrade$emojiPopover.isVisible()) {
-            chatupgrade$emojiPopover.close();
-            chatupgrade$hideEmojiSearchBox();
-            ChatSurfaceController.setOverlay(ChatSurfaceState.Overlay.NONE);
+            chatupgrade$closeEmojiPopover();
             cir.setReturnValue(true);
         }
     }
@@ -334,9 +332,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
             }
             if (chatupgrade$emojiPopover.isVisible() && !chatupgrade$isEmojiButtonClick(event.x(), event.y())) {
                 if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
-                    chatupgrade$emojiPopover.close();
-                    chatupgrade$hideEmojiSearchBox();
-                    ChatSurfaceController.setOverlay(ChatSurfaceState.Overlay.NONE);
+                    chatupgrade$closeEmojiPopover();
                     cir.setReturnValue(true);
                     return;
                 }
@@ -361,14 +357,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
                         chatupgrade$emojiButtonX(),
                         chatupgrade$emojiButtonY(),
                         chatupgrade$emojiButtonWidth());
-                if (emojiResult.insertionText() != null) {
-                    chatupgrade$insertInputText(emojiResult.insertionText());
-                }
-                if (emojiResult.close()) {
-                    chatupgrade$emojiPopover.close();
-                    chatupgrade$hideEmojiSearchBox();
-                    ChatSurfaceController.setOverlay(ChatSurfaceState.Overlay.NONE);
-                }
+                chatupgrade$applyEmojiClickResult(emojiResult);
                 if (emojiResult.handled() || emojiResult.close()) {
                     cir.setReturnValue(true);
                     return;
@@ -442,14 +431,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
                 chatupgrade$emojiButtonX(),
                 chatupgrade$emojiButtonY(),
                 chatupgrade$emojiButtonWidth());
-        if (result.insertionText() != null) {
-            chatupgrade$insertInputText(result.insertionText());
-        }
-        if (result.close()) {
-            chatupgrade$emojiPopover.close();
-            chatupgrade$hideEmojiSearchBox();
-            ChatSurfaceController.setOverlay(ChatSurfaceState.Overlay.NONE);
-        }
+        chatupgrade$applyEmojiClickResult(result);
         if (result.handled()) {
             cir.setReturnValue(true);
         }
@@ -1572,9 +1554,7 @@ public abstract class ChatScreenRichInputMixin extends Screen
     @Unique
     private void chatupgrade$activateToolbarAction(ChatComposerToolbar.Action action) {
         if (action != ChatComposerToolbar.Action.EMOJI && chatupgrade$emojiPopover.isVisible()) {
-            chatupgrade$emojiPopover.close();
-            chatupgrade$hideEmojiSearchBox();
-            ChatSurfaceController.setOverlay(ChatSurfaceState.Overlay.NONE);
+            chatupgrade$closeEmojiPopover();
             chatupgrade$refreshControls();
         }
         switch (action) {
@@ -1691,6 +1671,21 @@ public abstract class ChatScreenRichInputMixin extends Screen
     }
 
     @Unique
+    private void chatupgrade$closeEmojiPopover() {
+        chatupgrade$emojiPopover.close();
+        chatupgrade$hideEmojiSearchBox();
+        ChatSurfaceController.setOverlay(ChatSurfaceState.Overlay.NONE);
+    }
+
+    private void chatupgrade$applyEmojiClickResult(EmojiPickerPopover.ClickResult result) {
+        if (result.insertionText() != null) {
+            chatupgrade$insertInputText(result.insertionText());
+        }
+        if (result.close()) {
+            chatupgrade$closeEmojiPopover();
+        }
+    }
+
     private void chatupgrade$hideEmojiSearchBox() {
         if (chatupgrade$emojiSearchBox != null) {
             chatupgrade$emojiSearchBox.setVisible(false);

@@ -1,6 +1,11 @@
 package com.chat.upgrade.feature.media;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Path;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
@@ -36,5 +41,25 @@ class MediaContentTypesTest {
         assertEquals("image/jpeg", MediaContentTypes.detect(new byte[] { 1, 2, 3, 4 }, "photo.JPG", InlineResourceType.IMAGE));
         assertEquals("audio/mpeg", MediaContentTypes.detect(new byte[] { 1, 2, 3, 4 }, "voice.mp3", InlineResourceType.AUDIO));
         assertEquals("video/quicktime", MediaContentTypes.detect(new byte[] { 1, 2, 3, 4 }, "clip.mov", InlineResourceType.VIDEO));
+    }
+
+    @Test
+    void resolvesExtensionsAndSupportedTypes() {
+        assertEquals("png", MediaContentTypes.extension(Path.of("folder", "image.PNG")));
+        assertEquals("", MediaContentTypes.extension(Path.of("no-extension")));
+        assertEquals("", MediaContentTypes.extension((Path) null));
+        assertTrue(MediaContentTypes.hasExtension(Path.of("a.mp3"), MediaContentTypes.AUDIO_EXTENSIONS));
+        assertFalse(MediaContentTypes.hasExtension(Path.of("a.mp3"), MediaContentTypes.IMAGE_EXTENSIONS));
+        assertTrue(MediaContentTypes.hasSupportedExtension(Path.of("a.mp4"), InlineResourceType.VIDEO));
+        assertFalse(MediaContentTypes.hasSupportedExtension(Path.of("a.mp4"), InlineResourceType.AUDIO));
+    }
+
+    @Test
+    void infersResourceTypeFromExtension() {
+        assertEquals(Optional.of(InlineResourceType.IMAGE), MediaContentTypes.inferType(Path.of("a.webp")));
+        assertEquals(Optional.of(InlineResourceType.AUDIO), MediaContentTypes.inferType(Path.of("a.flac")));
+        assertEquals(Optional.of(InlineResourceType.VIDEO), MediaContentTypes.inferType(Path.of("a.mov")));
+        assertEquals(Optional.of(InlineResourceType.VIDEO), MediaContentTypes.inferType(Path.of("a.webm")));
+        assertEquals(Optional.empty(), MediaContentTypes.inferType(Path.of("a.txt")));
     }
 }

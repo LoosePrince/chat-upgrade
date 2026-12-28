@@ -2,6 +2,7 @@ package com.chat.upgrade.feature.upload;
 
 import com.chat.upgrade.ChatUpgrade;
 import com.chat.upgrade.feature.chat.input.NativeFileDialogModal;
+import com.chat.upgrade.feature.media.MediaContentTypes;
 import com.chat.upgrade.api.mc.client.McClient;
 import com.chat.upgrade.api.mc.client.McI18n;
 
@@ -21,7 +22,6 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
@@ -31,41 +31,30 @@ import java.util.stream.Stream;
  * Resolves local media from folders, native file dialogs, and the AWT clipboard.
  */
 public final class LocalImageSources {
-    private static final Set<String> IMAGE_EXTENSIONS = Set.of(
-            "png", "apng", "jpg", "jpeg", "gif", "webp", "bmp", "tif", "tiff", "jfif", "ico");
-    private static final Set<String> AUDIO_EXTENSIONS = Set.of(
-            "ogg", "wav", "mp3", "flac", "m4a", "aac", "opus", "webm");
-    private static final Set<String> VIDEO_EXTENSIONS = Set.of(
-            "mp4", "webm", "mov", "mkv", "m4v", "avi");
-    private static final Set<String> ATTACHMENT_EXTENSIONS = Set.of(
-            "png", "apng", "jpg", "jpeg", "gif", "webp", "bmp", "tif", "tiff", "jfif", "ico",
-            "ogg", "wav", "mp3", "flac", "m4a", "aac", "opus", "webm",
-            "mp4", "mov", "mkv", "m4v", "avi");
-
     private LocalImageSources() {}
 
     public static Optional<Path> resolveFolderOrFile(Path path) {
-        return resolveFolderOrFileWithExtensions(path, IMAGE_EXTENSIONS);
+        return resolveFolderOrFileWithExtensions(path, MediaContentTypes.IMAGE_EXTENSIONS);
     }
 
     public static Optional<Path> resolveAudioFolderOrFile(Path path) {
-        return resolveFolderOrFileWithExtensions(path, AUDIO_EXTENSIONS);
+        return resolveFolderOrFileWithExtensions(path, MediaContentTypes.AUDIO_EXTENSIONS);
     }
 
     public static Optional<Path> resolveVideoFolderOrFile(Path path) {
-        return resolveFolderOrFileWithExtensions(path, VIDEO_EXTENSIONS);
+        return resolveFolderOrFileWithExtensions(path, MediaContentTypes.VIDEO_EXTENSIONS);
     }
 
     private static Optional<Path> resolveFolderOrFileWithExtensions(Path path, Set<String> extensions) {
         try {
             if (Files.isRegularFile(path)) {
-                return isExtension(path, extensions) ? Optional.of(path) : Optional.empty();
+                return MediaContentTypes.hasExtension(path, extensions) ? Optional.of(path) : Optional.empty();
             }
             if (Files.isDirectory(path)) {
                 try (Stream<Path> stream = Files.list(path)) {
                     return stream
                             .filter(Files::isRegularFile)
-                            .filter(p -> isExtension(p, extensions))
+                            .filter(p -> MediaContentTypes.hasExtension(p, extensions))
                             .max(Comparator.comparingLong(LocalImageSources::lastModifiedSafe));
                 }
             }
@@ -83,84 +72,35 @@ public final class LocalImageSources {
         }
     }
 
-    private static boolean isExtension(Path p, Set<String> extensions) {
-        String name = p.getFileName().toString();
-        int dot = name.lastIndexOf('.');
-        if (dot < 0 || dot == name.length() - 1) {
-            return false;
-        }
-        String ext = name.substring(dot + 1).toLowerCase(Locale.ROOT);
-        return extensions.contains(ext);
-    }
-
     public static Optional<Path> pickAttachmentWithFileChooser() {
-        if (GraphicsEnvironment.isHeadless()) {
-            ChatUpgrade.LOGGER.warn(McI18n.get("chatupgrade.log.awt_headless_with_hint"));
-            return Optional.empty();
-        }
-        try {
-            Toolkit.getDefaultToolkit();
-        } catch (Throwable t) {
-            ChatUpgrade.LOGGER.warn("ChatUpgrade: AWT toolkit unavailable: {}", t.getMessage());
-            return Optional.empty();
-        }
-        return pickWithFileDialog(McI18n.get("chatupgrade.file_chooser.attachment.title"), ATTACHMENT_EXTENSIONS);
+        return pickWithFileDialog(
+                McI18n.get("chatupgrade.file_chooser.attachment.title"),
+                MediaContentTypes.ATTACHMENT_EXTENSIONS);
     }
 
     public static Optional<Path> pickAttachmentWithFileChooser(NativeFileDialogModal.Session session) {
         return pickWithFileDialog(
                 session,
                 McI18n.get("chatupgrade.file_chooser.attachment.title"),
-                ATTACHMENT_EXTENSIONS);
+                MediaContentTypes.ATTACHMENT_EXTENSIONS);
     }
 
-    /**
-     * Cross-platform native file dialog; requires {@code java.awt.headless=false} and a working AWT display.
-     */
     public static Optional<Path> pickImageWithFileChooser() {
-        if (GraphicsEnvironment.isHeadless()) {
-            ChatUpgrade.LOGGER.warn(
-                    McI18n.get("chatupgrade.log.awt_headless_with_hint"));
-            return Optional.empty();
-        }
-        try {
-            Toolkit.getDefaultToolkit();
-        } catch (Throwable t) {
-            ChatUpgrade.LOGGER.warn("ChatUpgrade: AWT toolkit unavailable: {}", t.getMessage());
-            return Optional.empty();
-        }
-        return pickWithFileDialog(McI18n.get("chatupgrade.file_chooser.image.title"), IMAGE_EXTENSIONS);
+        return pickWithFileDialog(McI18n.get("chatupgrade.file_chooser.image.title"), MediaContentTypes.IMAGE_EXTENSIONS);
     }
 
     public static Optional<Path> pickAudioWithFileChooser() {
-        if (GraphicsEnvironment.isHeadless()) {
-            ChatUpgrade.LOGGER.warn(McI18n.get("chatupgrade.log.awt_headless"));
-            return Optional.empty();
-        }
-        try {
-            Toolkit.getDefaultToolkit();
-        } catch (Throwable t) {
-            ChatUpgrade.LOGGER.warn("ChatUpgrade: AWT toolkit unavailable: {}", t.getMessage());
-            return Optional.empty();
-        }
-        return pickWithFileDialog(McI18n.get("chatupgrade.file_chooser.audio.title"), AUDIO_EXTENSIONS);
+        return pickWithFileDialog(McI18n.get("chatupgrade.file_chooser.audio.title"), MediaContentTypes.AUDIO_EXTENSIONS);
     }
 
     public static Optional<Path> pickVideoWithFileChooser() {
-        if (GraphicsEnvironment.isHeadless()) {
-            ChatUpgrade.LOGGER.warn(McI18n.get("chatupgrade.log.awt_headless"));
-            return Optional.empty();
-        }
-        try {
-            Toolkit.getDefaultToolkit();
-        } catch (Throwable t) {
-            ChatUpgrade.LOGGER.warn("ChatUpgrade: AWT toolkit unavailable: {}", t.getMessage());
-            return Optional.empty();
-        }
-        return pickWithFileDialog(McI18n.get("chatupgrade.file_chooser.video.title"), VIDEO_EXTENSIONS);
+        return pickWithFileDialog(McI18n.get("chatupgrade.file_chooser.video.title"), MediaContentTypes.VIDEO_EXTENSIONS);
     }
 
     private static Optional<Path> pickWithFileDialog(String title, Set<String> extensions) {
+        if (!ensureAwtAvailable()) {
+            return Optional.empty();
+        }
         McClient minecraft = McClient.getInstance();
         if (minecraft == null || minecraft.window() == null) {
             return Optional.empty();
@@ -180,6 +120,20 @@ public final class LocalImageSources {
             String title,
             Set<String> extensions) {
         return NativeFileDialogModal.pickFile(session, title, extensions);
+    }
+
+    private static boolean ensureAwtAvailable() {
+        if (GraphicsEnvironment.isHeadless()) {
+            ChatUpgrade.LOGGER.warn(McI18n.get("chatupgrade.log.awt_headless_with_hint"));
+            return false;
+        }
+        try {
+            Toolkit.getDefaultToolkit();
+            return true;
+        } catch (Throwable t) {
+            ChatUpgrade.LOGGER.warn("ChatUpgrade: AWT toolkit unavailable: {}", t.getMessage());
+            return false;
+        }
     }
 
     /**
@@ -233,22 +187,15 @@ public final class LocalImageSources {
                     try {
                         Object data = t.getTransferData(flavor);
                         if (data instanceof byte[] bytes) {
-                            if (looksLikePng(bytes)) {
-                                return Optional.of(bytes);
-                            }
-                            BufferedImage bi = ImageIO.read(new ByteArrayInputStream(bytes));
-                            if (bi != null) {
-                                return bufferedImageToPng(bi);
+                            Optional<byte[]> png = toPngBytes(bytes);
+                            if (png.isPresent()) {
+                                return png;
                             }
                         }
                         if (data instanceof InputStream is) {
-                            byte[] bytes = is.readAllBytes();
-                            if (looksLikePng(bytes)) {
-                                return Optional.of(bytes);
-                            }
-                            BufferedImage bi = ImageIO.read(new ByteArrayInputStream(bytes));
-                            if (bi != null) {
-                                return bufferedImageToPng(bi);
+                            Optional<byte[]> png = toPngBytes(is.readAllBytes());
+                            if (png.isPresent()) {
+                                return png;
                             }
                         }
                     } catch (Exception ignored) {
@@ -259,6 +206,18 @@ public final class LocalImageSources {
             ChatUpgrade.LOGGER.warn("ChatUpgrade: clipboard: {}", e.getMessage());
         }
         return Optional.empty();
+    }
+
+    private static Optional<byte[]> toPngBytes(byte[] bytes) {
+        if (looksLikePng(bytes)) {
+            return Optional.of(bytes);
+        }
+        try {
+            BufferedImage bi = ImageIO.read(new ByteArrayInputStream(bytes));
+            return bi == null ? Optional.empty() : bufferedImageToPng(bi);
+        } catch (Exception e) {
+            return Optional.empty();
+        }
     }
 
     private static boolean looksLikePng(byte[] bytes) {

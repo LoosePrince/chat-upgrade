@@ -34,11 +34,8 @@ public final class ChatClientConfigRuntime {
             return;
         }
         draft.normalizeLimits();
-        uiPreferences = ChatUiPreferences.from(draft);
-        AudioPlayerService.setGlobalVolumePercent(draft.audioVolumePercent);
-        VideoPlayerService.setGlobalVolumePercent(draft.videoVolumePercent);
+        applyPreferences(draft);
         ChatAppearanceRuntime.preview(draft);
-        RichChatViewport.invalidateAll();
     }
 
     public static void cancelPreview() {
@@ -48,11 +45,8 @@ public final class ChatClientConfigRuntime {
     public static void restorePreviewBaseline(ChatUpgradeConfig baseline) {
         ChatUpgradeConfig restore = baseline == null ? ChatUpgradeConfig.get() : baseline;
         restore.normalizeLimits();
-        uiPreferences = ChatUiPreferences.from(restore);
-        AudioPlayerService.setGlobalVolumePercent(restore.audioVolumePercent);
-        VideoPlayerService.setGlobalVolumePercent(restore.videoVolumePercent);
+        applyPreferences(restore);
         ChatAppearanceRuntime.commit(restore);
-        RichChatViewport.invalidateAll();
     }
 
     public static void save(ChatUpgradeConfig draft) throws IOException {
@@ -73,10 +67,14 @@ public final class ChatClientConfigRuntime {
 
     private static void applyRuntime(ChatUpgradeConfig config) {
         config.normalizeLimits();
+        applyPreferences(config);
+        ChatAppearanceRuntime.commit(config);
+    }
+
+    private static void applyPreferences(ChatUpgradeConfig config) {
         uiPreferences = ChatUiPreferences.from(config);
         AudioPlayerService.setGlobalVolumePercent(config.audioVolumePercent);
         VideoPlayerService.setGlobalVolumePercent(config.videoVolumePercent);
-        ChatAppearanceRuntime.commit(config);
         RichChatViewport.invalidateAll();
     }
 }

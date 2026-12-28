@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -131,16 +132,7 @@ public final class ChatSettingsOverlay {
             cancel();
             return true;
         }
-        for (McEditBox editor : textEditors.values()) {
-            if (editor.isVisible() && editor.isFocused()) {
-                editor.keyPressed(event);
-            }
-        }
-        for (McEditBox colorEditor : colorEditors.values()) {
-            if (colorEditor.isVisible() && colorEditor.isFocused()) {
-                colorEditor.keyPressed(event);
-            }
-        }
+        forEachFocusedEditor(editor -> editor.keyPressed(event));
         return true;
     }
 
@@ -148,16 +140,7 @@ public final class ChatSettingsOverlay {
         if (!open) {
             return false;
         }
-        for (McEditBox editor : textEditors.values()) {
-            if (editor.isVisible() && editor.isFocused()) {
-                editor.charTyped(event);
-            }
-        }
-        for (McEditBox colorEditor : colorEditors.values()) {
-            if (colorEditor.isVisible() && colorEditor.isFocused()) {
-                colorEditor.charTyped(event);
-            }
-        }
+        forEachFocusedEditor(editor -> editor.charTyped(event));
         return true;
     }
 
@@ -165,16 +148,7 @@ public final class ChatSettingsOverlay {
         if (!open) {
             return false;
         }
-        for (McEditBox editor : textEditors.values()) {
-            if (editor.isVisible() && editor.isFocused()) {
-                editor.preeditUpdated(event);
-            }
-        }
-        for (McEditBox colorEditor : colorEditors.values()) {
-            if (colorEditor.isVisible() && colorEditor.isFocused()) {
-                colorEditor.preeditUpdated(event);
-            }
-        }
+        forEachFocusedEditor(editor -> editor.preeditUpdated(event));
         return true;
     }
 
@@ -238,16 +212,7 @@ public final class ChatSettingsOverlay {
         if (!open || event.button() != McInput.MOUSE_BUTTON_LEFT) {
             return false;
         }
-        for (McEditBox editor : textEditors.values()) {
-            if (editor.isVisible() && editor.isFocused()) {
-                editor.mouseDragged(event, dx, dy);
-            }
-        }
-        for (McEditBox colorEditor : colorEditors.values()) {
-            if (colorEditor.isVisible() && colorEditor.isFocused()) {
-                colorEditor.mouseDragged(event, dx, dy);
-            }
-        }
+        forEachFocusedEditor(editor -> editor.mouseDragged(event, dx, dy));
         if (activeSlider != null) {
             updateSlider(event.x());
         }
@@ -258,16 +223,7 @@ public final class ChatSettingsOverlay {
         if (!open) {
             return false;
         }
-        for (McEditBox editor : textEditors.values()) {
-            if (editor.isVisible() && editor.isFocused()) {
-                editor.mouseReleased(event);
-            }
-        }
-        for (McEditBox colorEditor : colorEditors.values()) {
-            if (colorEditor.isVisible() && colorEditor.isFocused()) {
-                colorEditor.mouseReleased(event);
-            }
-        }
+        forEachFocusedEditor(editor -> editor.mouseReleased(event));
         if (event.button() == McInput.MOUSE_BUTTON_LEFT) {
             activeSlider = null;
         }
@@ -850,6 +806,19 @@ public final class ChatSettingsOverlay {
             return Integer.parseInt(normalized, 16) & 0x00FFFFFF;
         } catch (NumberFormatException ignored) {
             return null;
+        }
+    }
+
+    private void forEachFocusedEditor(Consumer<McEditBox> action) {
+        for (McEditBox editor : textEditors.values()) {
+            if (editor.isVisible() && editor.isFocused()) {
+                action.accept(editor);
+            }
+        }
+        for (McEditBox editor : colorEditors.values()) {
+            if (editor.isVisible() && editor.isFocused()) {
+                action.accept(editor);
+            }
         }
     }
 

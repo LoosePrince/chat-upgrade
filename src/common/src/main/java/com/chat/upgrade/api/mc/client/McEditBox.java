@@ -138,7 +138,7 @@ public final class McEditBox {
     }
 
     public boolean preeditUpdated(McPreeditEvent event) {
-        return mc.preeditUpdated(event.unwrap());
+        return mc.preeditUpdated(event == null ? null : event.unwrap());
     }
 
     public void setCursorPosition(int position) {

@@ -1,6 +1,11 @@
 package com.chat.upgrade.feature.media;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -11,7 +16,73 @@ import com.chat.upgrade.feature.media.model.InlineResourceType;
  * The server validates the declared content type against the detected format.
  */
 public final class MediaContentTypes {
+    public static final Set<String> IMAGE_EXTENSIONS = Set.of(
+            "png", "apng", "jpg", "jpeg", "gif", "webp", "bmp", "tif", "tiff", "jfif", "ico");
+    public static final Set<String> AUDIO_EXTENSIONS = Set.of(
+            "ogg", "wav", "mp3", "flac", "m4a", "aac", "opus", "webm");
+    public static final Set<String> VIDEO_EXTENSIONS = Set.of(
+            "mp4", "webm", "mov", "mkv", "m4v", "avi");
+    public static final Set<String> ATTACHMENT_EXTENSIONS = Set.of(
+            "png", "apng", "jpg", "jpeg", "gif", "webp", "bmp", "tif", "tiff", "jfif", "ico",
+            "ogg", "wav", "mp3", "flac", "m4a", "aac", "opus", "webm",
+            "mp4", "mov", "mkv", "m4v", "avi");
+
     private MediaContentTypes() {
+    }
+
+    public static String extension(Path file) {
+        Path name = file == null ? null : file.getFileName();
+        return name == null ? "" : extension(name.toString());
+    }
+
+    public static boolean hasExtension(Path file, Set<String> extensions) {
+        return extensions.contains(extension(file));
+    }
+
+    public static Optional<InlineResourceType> inferType(Path file) {
+        String ext = extension(file);
+        if (IMAGE_EXTENSIONS.contains(ext)) {
+            return Optional.of(InlineResourceType.IMAGE);
+        }
+        boolean audio = AUDIO_EXTENSIONS.contains(ext);
+        boolean video = VIDEO_EXTENSIONS.contains(ext);
+        if (audio && video) {
+            Optional<InlineResourceType> probed = inferAmbiguousMediaType(file);
+            return probed.isPresent() ? probed : Optional.of(InlineResourceType.VIDEO);
+        }
+        if (video) {
+            return Optional.of(InlineResourceType.VIDEO);
+        }
+        if (audio) {
+            return Optional.of(InlineResourceType.AUDIO);
+        }
+        return Optional.empty();
+    }
+
+    public static boolean hasSupportedExtension(Path file, InlineResourceType type) {
+        return switch (type) {
+            case IMAGE -> hasExtension(file, IMAGE_EXTENSIONS);
+            case AUDIO -> hasExtension(file, AUDIO_EXTENSIONS);
+            case VIDEO -> hasExtension(file, VIDEO_EXTENSIONS);
+        };
+    }
+
+    private static Optional<InlineResourceType> inferAmbiguousMediaType(Path file) {
+        try {
+            String probed = Files.probeContentType(file);
+            if (probed == null || probed.isBlank()) {
+                return Optional.empty();
+            }
+            String lower = probed.toLowerCase(Locale.ROOT);
+            if (lower.startsWith("video/")) {
+                return Optional.of(InlineResourceType.VIDEO);
+            }
+            if (lower.startsWith("audio/")) {
+                return Optional.of(InlineResourceType.AUDIO);
+            }
+        } catch (IOException ignored) {
+        }
+        return Optional.empty();
     }
 
     public static String detect(byte[] body, @Nullable String fileName, InlineResourceType type) {

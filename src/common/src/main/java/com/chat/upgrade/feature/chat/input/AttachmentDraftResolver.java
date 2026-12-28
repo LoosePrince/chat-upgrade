@@ -9,9 +9,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
-import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
 import javax.swing.SwingUtilities;
@@ -26,13 +24,6 @@ import com.chat.upgrade.api.mc.text.McFormatting;
 import com.chat.upgrade.api.mc.text.McText;
 
 public final class AttachmentDraftResolver {
-    private static final Set<String> IMAGE_EXTENSIONS = Set.of(
-            "png", "apng", "jpg", "jpeg", "gif", "webp", "bmp", "tif", "tiff", "jfif", "ico");
-    private static final Set<String> AUDIO_EXTENSIONS = Set.of(
-            "ogg", "wav", "mp3", "flac", "m4a", "aac", "opus", "webm");
-    private static final Set<String> VIDEO_EXTENSIONS = Set.of(
-            "mp4", "webm", "mov", "mkv", "m4v", "avi");
-
     private AttachmentDraftResolver() {
     }
 
@@ -120,8 +111,8 @@ public final class AttachmentDraftResolver {
                 return ResolveResult.message(McText.translatable("chatupgrade.input.error.not_regular_file")
                         .withStyle(McFormatting.RED));
             }
-            InlineResourceType type = forcedType.orElseGet(() -> inferType(file).orElse(null));
-            if (type == null || !hasSupportedExtension(file, type)) {
+            InlineResourceType type = forcedType.orElseGet(() -> MediaContentTypes.inferType(file).orElse(null));
+            if (type == null || !MediaContentTypes.hasSupportedExtension(file, type)) {
                 return ResolveResult.message(McText.translatable("chatupgrade.input.error.unsupported_file")
                         .withStyle(McFormatting.RED));
             }
@@ -236,66 +227,6 @@ public final class AttachmentDraftResolver {
             ChatUpgrade.LOGGER.warn("ChatUpgrade: clipboard file content failed: {}", e.getMessage());
         }
         return Optional.empty();
-    }
-
-    private static Optional<InlineResourceType> inferType(Path file) {
-        String ext = extension(file);
-        if (IMAGE_EXTENSIONS.contains(ext)) {
-            return Optional.of(InlineResourceType.IMAGE);
-        }
-        boolean audioByExtension = AUDIO_EXTENSIONS.contains(ext);
-        boolean videoByExtension = VIDEO_EXTENSIONS.contains(ext);
-        if (audioByExtension && videoByExtension) {
-            Optional<InlineResourceType> probed = inferAmbiguousMediaType(file);
-            return probed.isPresent() ? probed : Optional.of(InlineResourceType.VIDEO);
-        }
-        if (videoByExtension) {
-            return Optional.of(InlineResourceType.VIDEO);
-        }
-        if (audioByExtension) {
-            return Optional.of(InlineResourceType.AUDIO);
-        }
-        return Optional.empty();
-    }
-
-    private static Optional<InlineResourceType> inferAmbiguousMediaType(Path file) {
-        try {
-            String probed = Files.probeContentType(file);
-            if (probed == null || probed.isBlank()) {
-                return Optional.empty();
-            }
-            String lower = probed.toLowerCase(Locale.ROOT);
-            if (lower.startsWith("video/")) {
-                return Optional.of(InlineResourceType.VIDEO);
-            }
-            if (lower.startsWith("audio/")) {
-                return Optional.of(InlineResourceType.AUDIO);
-            }
-        } catch (IOException ignored) {
-        }
-        return Optional.empty();
-    }
-
-    private static boolean hasSupportedExtension(Path file, InlineResourceType type) {
-        String ext = extension(file);
-        return switch (type) {
-            case IMAGE -> IMAGE_EXTENSIONS.contains(ext);
-            case AUDIO -> AUDIO_EXTENSIONS.contains(ext);
-            case VIDEO -> VIDEO_EXTENSIONS.contains(ext);
-        };
-    }
-
-    private static String extension(Path file) {
-        Path namePath = file.getFileName();
-        if (namePath == null) {
-            return "";
-        }
-        String name = namePath.toString();
-        int dot = name.lastIndexOf('.');
-        if (dot < 0 || dot == name.length() - 1) {
-            return "";
-        }
-        return name.substring(dot + 1).toLowerCase(Locale.ROOT);
     }
 
     private static String displayNameFromPath(Path file) {

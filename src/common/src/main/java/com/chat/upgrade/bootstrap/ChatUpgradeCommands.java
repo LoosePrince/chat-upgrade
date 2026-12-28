@@ -7,6 +7,8 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -72,85 +74,61 @@ public final class ChatUpgradeCommands {
             return adapter.sink(ctx.getSource());
         }
 
+        private LiteralArgumentBuilder<S> sendCommand(String name, InlineResourceType type) {
+            return lit(name).then(arg("url", StringArgumentType.string())
+                    .executes(ctx -> sendUrl(sink(ctx), type,
+                            StringArgumentType.getString(ctx, "url"),
+                            McText.translatable(typeKey(type)).getString()))
+                    .then(arg("name", StringArgumentType.greedyString())
+                            .executes(ctx -> sendUrl(sink(ctx), type,
+                                    StringArgumentType.getString(ctx, "url"),
+                                    StringArgumentType.getString(ctx, "name")))));
+        }
+
+        private LiteralArgumentBuilder<S> boolConfigCommand(String name, BoolConfigHandler handler) {
+            return lit(name).then(arg("enabled", BoolArgumentType.bool())
+                    .executes(ctx -> handler.run(sink(ctx), BoolArgumentType.getBool(ctx, "enabled"))));
+        }
+
+        private LiteralArgumentBuilder<S> volumeConfigCommand(String name, VolumeConfigHandler handler) {
+            return lit(name).then(arg("percent", IntegerArgumentType.integer(1, 100))
+                    .executes(ctx -> handler.run(sink(ctx), IntegerArgumentType.getInteger(ctx, "percent"))));
+        }
+
+        private LiteralArgumentBuilder<S> uploadCommand(String name, InlineResourceType type, boolean allowPaste) {
+            LiteralArgumentBuilder<S> command = lit(name)
+                    .then(lit("folder")
+                            .then(arg("path", StringArgumentType.string())
+                                    .executes(ctx -> uploadFromFolderPath(sink(ctx), type,
+                                            StringArgumentType.getString(ctx, "path"),
+                                            Optional.empty()))
+                                    .then(arg("name", StringArgumentType.greedyString())
+                                            .executes(ctx -> uploadFromFolderPath(sink(ctx), type,
+                                                    StringArgumentType.getString(ctx, "path"),
+                                                    Optional.of(StringArgumentType.getString(ctx, "name")))))))
+                    .then(lit("pick")
+                            .executes(ctx -> uploadViaFilePicker(sink(ctx), type, Optional.empty()))
+                            .then(arg("name", StringArgumentType.greedyString())
+                                    .executes(ctx -> uploadViaFilePicker(sink(ctx), type,
+                                            Optional.of(StringArgumentType.getString(ctx, "name"))))));
+            if (allowPaste) {
+                command = command.then(lit("paste")
+                        .executes(ctx -> uploadFromClipboard(sink(ctx), Optional.empty()))
+                        .then(arg("name", StringArgumentType.greedyString())
+                                .executes(ctx -> uploadFromClipboard(sink(ctx),
+                                        Optional.of(StringArgumentType.getString(ctx, "name"))))));
+            }
+            return command;
+        }
+
         LiteralArgumentBuilder<S> root() {
             return lit("chatupgrade")
-                    .then(lit("send")
-                            .then(arg("url", StringArgumentType.string())
-                                    .executes(ctx -> sendImageUrl(sink(ctx),
-                                            StringArgumentType.getString(ctx, "url"),
-                                            McText.translatable("chatupgrade.type.image").getString()))
-                                    .then(arg("name", StringArgumentType.greedyString())
-                                            .executes(ctx -> sendImageUrl(sink(ctx),
-                                                    StringArgumentType.getString(ctx, "url"),
-                                                    StringArgumentType.getString(ctx, "name"))))))
-                    .then(lit("sendaudio")
-                            .then(arg("url", StringArgumentType.string())
-                                    .executes(ctx -> sendAudioUrl(sink(ctx),
-                                            StringArgumentType.getString(ctx, "url"),
-                                            McText.translatable("chatupgrade.type.audio").getString()))
-                                    .then(arg("name", StringArgumentType.greedyString())
-                                            .executes(ctx -> sendAudioUrl(sink(ctx),
-                                                    StringArgumentType.getString(ctx, "url"),
-                                                    StringArgumentType.getString(ctx, "name"))))))
-                    .then(lit("sendvideo")
-                            .then(arg("url", StringArgumentType.string())
-                                    .executes(ctx -> sendVideoUrl(sink(ctx),
-                                            StringArgumentType.getString(ctx, "url"),
-                                            McText.translatable("chatupgrade.type.video").getString()))
-                                    .then(arg("name", StringArgumentType.greedyString())
-                                            .executes(ctx -> sendVideoUrl(sink(ctx),
-                                                    StringArgumentType.getString(ctx, "url"),
-                                                    StringArgumentType.getString(ctx, "name"))))))
-                    .then(lit("upload")
-                            .then(lit("folder")
-                                    .then(arg("path", StringArgumentType.string())
-                                            .executes(ctx -> uploadFromFolderPath(sink(ctx),
-                                                    StringArgumentType.getString(ctx, "path"),
-                                                    Optional.empty()))
-                                            .then(arg("name", StringArgumentType.greedyString())
-                                                    .executes(ctx -> uploadFromFolderPath(sink(ctx),
-                                                            StringArgumentType.getString(ctx, "path"),
-                                                            Optional.of(StringArgumentType.getString(ctx, "name")))))))
-                            .then(lit("pick")
-                                    .executes(ctx -> uploadViaFilePicker(sink(ctx), Optional.empty()))
-                                    .then(arg("name", StringArgumentType.greedyString())
-                                            .executes(ctx -> uploadViaFilePicker(sink(ctx),
-                                                    Optional.of(StringArgumentType.getString(ctx, "name"))))))
-                            .then(lit("paste")
-                                    .executes(ctx -> uploadFromClipboard(sink(ctx), Optional.empty()))
-                                    .then(arg("name", StringArgumentType.greedyString())
-                                            .executes(ctx -> uploadFromClipboard(sink(ctx),
-                                                    Optional.of(StringArgumentType.getString(ctx, "name")))))))
-                    .then(lit("uploadaudio")
-                            .then(lit("folder")
-                                    .then(arg("path", StringArgumentType.string())
-                                            .executes(ctx -> uploadAudioFromFolderPath(sink(ctx),
-                                                    StringArgumentType.getString(ctx, "path"),
-                                                    Optional.empty()))
-                                            .then(arg("name", StringArgumentType.greedyString())
-                                                    .executes(ctx -> uploadAudioFromFolderPath(sink(ctx),
-                                                            StringArgumentType.getString(ctx, "path"),
-                                                            Optional.of(StringArgumentType.getString(ctx, "name")))))))
-                            .then(lit("pick")
-                                    .executes(ctx -> uploadAudioViaFilePicker(sink(ctx), Optional.empty()))
-                                    .then(arg("name", StringArgumentType.greedyString())
-                                            .executes(ctx -> uploadAudioViaFilePicker(sink(ctx),
-                                                    Optional.of(StringArgumentType.getString(ctx, "name")))))))
-                    .then(lit("uploadvideo")
-                            .then(lit("folder")
-                                    .then(arg("path", StringArgumentType.string())
-                                            .executes(ctx -> uploadVideoFromFolderPath(sink(ctx),
-                                                    StringArgumentType.getString(ctx, "path"),
-                                                    Optional.empty()))
-                                            .then(arg("name", StringArgumentType.greedyString())
-                                                    .executes(ctx -> uploadVideoFromFolderPath(sink(ctx),
-                                                            StringArgumentType.getString(ctx, "path"),
-                                                            Optional.of(StringArgumentType.getString(ctx, "name")))))))
-                            .then(lit("pick")
-                                    .executes(ctx -> uploadVideoViaFilePicker(sink(ctx), Optional.empty()))
-                                    .then(arg("name", StringArgumentType.greedyString())
-                                            .executes(ctx -> uploadVideoViaFilePicker(sink(ctx),
-                                                    Optional.of(StringArgumentType.getString(ctx, "name")))))))
+                    .then(sendCommand("send", InlineResourceType.IMAGE))
+                    .then(sendCommand("sendaudio", InlineResourceType.AUDIO))
+                    .then(sendCommand("sendvideo", InlineResourceType.VIDEO))
+                    .then(uploadCommand("upload", InlineResourceType.IMAGE, true))
+                    .then(uploadCommand("uploadaudio", InlineResourceType.AUDIO, false))
+                    .then(uploadCommand("uploadvideo", InlineResourceType.VIDEO, false))
                     .then(lit("visibility")
                             .then(lit("unblock")
                                     .then(arg("author", StringArgumentType.greedyString())
@@ -169,40 +147,16 @@ public final class ChatUpgradeCommands {
                                     .then(lit("compat")
                                             .executes(ctx -> setChatInputMode(sink(ctx),
                                                     ChatUpgradeConfig.ChatInputMode.COMPAT_TEXT_VANILLA))))
-                            .then(lit("ci")
-                                    .then(arg("enabled", BoolArgumentType.bool())
-                                            .executes(ctx -> setCiCompatibility(sink(ctx),
-                                                    BoolArgumentType.getBool(ctx, "enabled")))))
-                            .then(lit("manual")
-                                    .then(arg("enabled", BoolArgumentType.bool())
-                                            .executes(ctx -> setManualImageReveal(sink(ctx),
-                                                    BoolArgumentType.getBool(ctx, "enabled")))))
-                            .then(lit("manualaudio")
-                                    .then(arg("enabled", BoolArgumentType.bool())
-                                            .executes(ctx -> setManualAudioReveal(sink(ctx),
-                                                    BoolArgumentType.getBool(ctx, "enabled")))))
-                            .then(lit("manualvideo")
-                                    .then(arg("enabled", BoolArgumentType.bool())
-                                            .executes(ctx -> setManualVideoReveal(sink(ctx),
-                                                    BoolArgumentType.getBool(ctx, "enabled")))))
-                            .then(lit("smoothscroll")
-                                    .then(arg("enabled", BoolArgumentType.bool())
-                                            .executes(ctx -> setSmoothScrollEnabled(sink(ctx),
-                                                    BoolArgumentType.getBool(ctx, "enabled")))))
-                            .then(lit("debugactions")
-                                    .then(arg("enabled", BoolArgumentType.bool())
-                                            .executes(ctx -> setDebugChatActions(sink(ctx),
-                                                    BoolArgumentType.getBool(ctx, "enabled")))))
+                            .then(boolConfigCommand("ci", ChatUpgradeCommands::setCiCompatibility))
+                            .then(boolConfigCommand("manual", ChatUpgradeCommands::setManualImageReveal))
+                            .then(boolConfigCommand("manualaudio", ChatUpgradeCommands::setManualAudioReveal))
+                            .then(boolConfigCommand("manualvideo", ChatUpgradeCommands::setManualVideoReveal))
+                            .then(boolConfigCommand("smoothscroll", ChatUpgradeCommands::setSmoothScrollEnabled))
+                            .then(boolConfigCommand("debugactions", ChatUpgradeCommands::setDebugChatActions))
                             .then(lit("reload")
                                     .executes(ctx -> reloadConfig(sink(ctx))))
-                            .then(lit("audiovolume")
-                                    .then(arg("percent", IntegerArgumentType.integer(1, 100))
-                                            .executes(ctx -> setAudioVolumePercent(sink(ctx),
-                                                    IntegerArgumentType.getInteger(ctx, "percent")))))
-                            .then(lit("videovolume")
-                                    .then(arg("percent", IntegerArgumentType.integer(1, 100))
-                                            .executes(ctx -> setVideoVolumePercent(sink(ctx),
-                                                    IntegerArgumentType.getInteger(ctx, "percent")))))
+                            .then(volumeConfigCommand("audiovolume", ChatUpgradeCommands::setAudioVolumePercent))
+                            .then(volumeConfigCommand("videovolume", ChatUpgradeCommands::setVideoVolumePercent))
                             .then(lit("maxreceive")
                                     .then(arg("mebibytes", IntegerArgumentType.integer(
                                             1, ChatUpgradeConfig.ABSOLUTE_MAX_UPLOAD_BYTES / (1024 * 1024)))
@@ -384,18 +338,11 @@ public final class ChatUpgradeCommands {
     }
 
     private static int setCiCompatibility(CommandSink sink, boolean enabled) {
-        try {
-            ChatClientConfigRuntime.updateAndSave(config -> config.ciCompatibility = enabled);
-            sink.feedback(McText.translatable(
-                    "chatupgrade.config.ci.updated",
-                    enabled ? McText.literal(UpgradeBracketCodec.WIRE_TAG_CI_COMPAT)
-                            : McText.literal(UpgradeBracketCodec.WIRE_TAG_NATIVE))
-                    .withStyle(McFormatting.GREEN));
-            return 1;
-        } catch (IOException e) {
-            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
-            return 0;
-        }
+        return saveConfig(sink, config -> config.ciCompatibility = enabled,
+                McText.translatable(
+                        "chatupgrade.config.ci.updated",
+                        enabled ? McText.literal(UpgradeBracketCodec.WIRE_TAG_CI_COMPAT)
+                                : McText.literal(UpgradeBracketCodec.WIRE_TAG_NATIVE)));
     }
 
     private static int setUploadMode(CommandSink sink, String modeRaw) {
@@ -404,29 +351,13 @@ public final class ChatUpgradeCommands {
             sink.error(McText.translatable("chatupgrade.config.upload_mode.invalid", modeRaw).withStyle(McFormatting.RED));
             return 0;
         }
-        try {
-            ChatClientConfigRuntime.updateAndSave(config -> config.uploadMode = mode);
-            sink.feedback(McText.translatable("chatupgrade.config.upload_mode.updated", mode.name())
-                    .withStyle(McFormatting.GREEN));
-            return 1;
-        } catch (IOException e) {
-            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
-            return 0;
-        }
+        return saveConfig(sink, config -> config.uploadMode = mode,
+                McText.translatable("chatupgrade.config.upload_mode.updated", mode.name()));
     }
 
     private static int setChatInputMode(CommandSink sink, ChatUpgradeConfig.ChatInputMode mode) {
-        try {
-            ChatClientConfigRuntime.updateAndSave(config -> config.chatInputMode = mode);
-            sink.feedback(McText.translatable(
-                    "chatupgrade.config.input_mode.updated",
-                    chatInputModeLabel(mode))
-                    .withStyle(McFormatting.GREEN));
-            return 1;
-        } catch (IOException e) {
-            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
-            return 0;
-        }
+        return saveConfig(sink, config -> config.chatInputMode = mode,
+                McText.translatable("chatupgrade.config.input_mode.updated", chatInputModeLabel(mode)));
     }
 
     private static McText chatInputModeLabel(ChatUpgradeConfig.ChatInputMode mode) {
@@ -456,9 +387,9 @@ public final class ChatUpgradeCommands {
                 "chatupgrade.config.reload.done",
                 cfg.ciCompatibility ? McText.literal(UpgradeBracketCodec.WIRE_TAG_CI_COMPAT)
                         : McText.literal(UpgradeBracketCodec.WIRE_TAG_NATIVE),
-                cfg.manualImageReveal ? McText.translatable("chatupgrade.common.on") : McText.translatable("chatupgrade.common.off"),
-                cfg.manualAudioReveal ? McText.translatable("chatupgrade.common.on") : McText.translatable("chatupgrade.common.off"),
-                cfg.manualVideoReveal ? McText.translatable("chatupgrade.common.on") : McText.translatable("chatupgrade.common.off"),
+                onOff(cfg.manualImageReveal),
+                onOff(cfg.manualAudioReveal),
+                onOff(cfg.manualVideoReveal),
                 cfg.audioVolumePercent,
                 cfg.videoVolumePercent,
                 ChatUpgradeConfig.formatBytesHuman(cfg.maxReceiveBytes),
@@ -469,130 +400,72 @@ public final class ChatUpgradeCommands {
     }
 
     private static int setMaxReceiveMebibytes(CommandSink sink, int mebibytes) {
-        try {
-            int bytes = Math.multiplyExact(mebibytes, 1024 * 1024);
-            ChatClientConfigRuntime.updateAndSave(config -> config.maxReceiveBytes = bytes);
-            sink.feedback(McText.translatable(
-                    "chatupgrade.config.max_receive.updated",
-                    mebibytes,
-                    ChatUpgradeConfig.formatBytesHuman(bytes))
-                    .withStyle(McFormatting.GREEN));
-            return 1;
-        } catch (ArithmeticException e) {
-            sink.error(McText.translatable("chatupgrade.error.value_too_large").withStyle(McFormatting.RED));
-            return 0;
-        } catch (IOException e) {
-            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
-            return 0;
-        }
+        return setMaxTransferMebibytes(sink, mebibytes, "chatupgrade.config.max_receive.updated",
+                (config, bytes) -> config.maxReceiveBytes = bytes);
     }
 
     private static int setMaxUploadMebibytes(CommandSink sink, int mebibytes) {
+        return setMaxTransferMebibytes(sink, mebibytes, "chatupgrade.config.max_upload.updated",
+                (config, bytes) -> config.maxUploadBytes = bytes);
+    }
+
+    private static int setMaxTransferMebibytes(
+            CommandSink sink,
+            int mebibytes,
+            String feedbackKey,
+            BiConsumer<ChatUpgradeConfig, Integer> setter) {
+        int bytes;
         try {
-            int bytes = Math.multiplyExact(mebibytes, 1024 * 1024);
-            ChatClientConfigRuntime.updateAndSave(config -> config.maxUploadBytes = bytes);
-            sink.feedback(McText.translatable(
-                    "chatupgrade.config.max_upload.updated",
-                    mebibytes,
-                    ChatUpgradeConfig.formatBytesHuman(bytes))
-                    .withStyle(McFormatting.GREEN));
-            return 1;
+            bytes = Math.multiplyExact(mebibytes, 1024 * 1024);
         } catch (ArithmeticException e) {
             sink.error(McText.translatable("chatupgrade.error.value_too_large").withStyle(McFormatting.RED));
             return 0;
-        } catch (IOException e) {
-            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
-            return 0;
         }
+        return saveConfig(sink, config -> setter.accept(config, bytes),
+                McText.translatable(feedbackKey, mebibytes, ChatUpgradeConfig.formatBytesHuman(bytes)));
     }
 
     private static int setManualImageReveal(CommandSink sink, boolean enabled) {
-        try {
-            ChatClientConfigRuntime.updateAndSave(config -> config.manualImageReveal = enabled);
-            sink.feedback(McText.translatable(
-                    "chatupgrade.config.manual_image.updated",
-                    enabled ? McText.translatable("chatupgrade.common.on") : McText.translatable("chatupgrade.common.off"))
-                    .withStyle(McFormatting.GREEN));
-            return 1;
-        } catch (IOException e) {
-            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
-            return 0;
-        }
+        return saveConfig(sink, config -> config.manualImageReveal = enabled,
+                McText.translatable("chatupgrade.config.manual_image.updated", onOff(enabled)));
     }
 
     private static int setManualAudioReveal(CommandSink sink, boolean enabled) {
-        try {
-            ChatClientConfigRuntime.updateAndSave(config -> config.manualAudioReveal = enabled);
-            sink.feedback(McText.translatable(
-                    "chatupgrade.config.manual_audio.updated",
-                    enabled ? McText.translatable("chatupgrade.common.on") : McText.translatable("chatupgrade.common.off"))
-                    .withStyle(McFormatting.GREEN));
-            return 1;
-        } catch (IOException e) {
-            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
-            return 0;
-        }
+        return saveConfig(sink, config -> config.manualAudioReveal = enabled,
+                McText.translatable("chatupgrade.config.manual_audio.updated", onOff(enabled)));
     }
 
     private static int setManualVideoReveal(CommandSink sink, boolean enabled) {
-        try {
-            ChatClientConfigRuntime.updateAndSave(config -> config.manualVideoReveal = enabled);
-            sink.feedback(McText.translatable(
-                    "chatupgrade.config.manual_video.updated",
-                    enabled ? McText.translatable("chatupgrade.common.on") : McText.translatable("chatupgrade.common.off"))
-                    .withStyle(McFormatting.GREEN));
-            return 1;
-        } catch (IOException e) {
-            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
-            return 0;
-        }
+        return saveConfig(sink, config -> config.manualVideoReveal = enabled,
+                McText.translatable("chatupgrade.config.manual_video.updated", onOff(enabled)));
     }
 
     private static int setSmoothScrollEnabled(CommandSink sink, boolean enabled) {
-        try {
-            ChatClientConfigRuntime.updateAndSave(config -> config.smoothScrollEnabled = enabled);
-            sink.feedback(McText.translatable(
-                    "chatupgrade.config.smooth_scroll.updated",
-                    enabled ? McText.translatable("chatupgrade.common.on") : McText.translatable("chatupgrade.common.off"))
-                    .withStyle(McFormatting.GREEN));
-            return 1;
-        } catch (IOException e) {
-            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
-            return 0;
-        }
+        return saveConfig(sink, config -> config.smoothScrollEnabled = enabled,
+                McText.translatable("chatupgrade.config.smooth_scroll.updated", onOff(enabled)));
     }
 
     private static int setDebugChatActions(CommandSink sink, boolean enabled) {
-        try {
-            ChatClientConfigRuntime.updateAndSave(config -> config.debugChatActions = enabled);
-            sink.feedback(McText.translatable(
-                    "chatupgrade.config.debug_actions.updated",
-                    enabled ? McText.translatable("chatupgrade.common.on") : McText.translatable("chatupgrade.common.off"))
-                    .withStyle(McFormatting.GREEN));
-            return 1;
-        } catch (IOException e) {
-            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
-            return 0;
-        }
+        return saveConfig(sink, config -> config.debugChatActions = enabled,
+                McText.translatable("chatupgrade.config.debug_actions.updated", onOff(enabled)));
     }
 
     private static int setAudioVolumePercent(CommandSink sink, int percent) {
-        try {
-            ChatClientConfigRuntime.updateAndSave(config -> config.audioVolumePercent = percent);
-            sink.feedback(McText.translatable("chatupgrade.config.audio_volume.updated", Math.clamp(percent, 1, 100))
-                    .withStyle(McFormatting.GREEN));
-            return 1;
-        } catch (IOException e) {
-            sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
-            return 0;
-        }
+        int clamped = Math.clamp(percent, 1, 100);
+        return saveConfig(sink, config -> config.audioVolumePercent = clamped,
+                McText.translatable("chatupgrade.config.audio_volume.updated", clamped));
     }
 
     private static int setVideoVolumePercent(CommandSink sink, int percent) {
+        int clamped = Math.clamp(percent, 1, 100);
+        return saveConfig(sink, config -> config.videoVolumePercent = clamped,
+                McText.translatable("chatupgrade.config.video_volume.updated", clamped));
+    }
+
+    private static int saveConfig(CommandSink sink, Consumer<ChatUpgradeConfig> mutation, McText feedback) {
         try {
-            ChatClientConfigRuntime.updateAndSave(config -> config.videoVolumePercent = percent);
-            sink.feedback(McText.translatable("chatupgrade.config.video_volume.updated", Math.clamp(percent, 1, 100))
-                    .withStyle(McFormatting.GREEN));
+            ChatClientConfigRuntime.updateAndSave(mutation);
+            sink.feedback(feedback.withStyle(McFormatting.GREEN));
             return 1;
         } catch (IOException e) {
             sink.error(McText.translatable("chatupgrade.error.write_config", e.getMessage()).withStyle(McFormatting.RED));
@@ -600,31 +473,27 @@ public final class ChatUpgradeCommands {
         }
     }
 
-    private static int sendImageUrl(CommandSink sink, String url, String name) {
+    private static McText onOff(boolean enabled) {
+        return enabled ? McText.translatable("chatupgrade.common.on") : McText.translatable("chatupgrade.common.off");
+    }
+
+    private static int sendUrl(CommandSink sink, InlineResourceType type, String url, String name) {
         if (notConnected(sink)) {
             return 0;
         }
-        player().sendChat(UpgradeBracketCodec.buildSendPayload(url, name));
+        player().sendChat(UpgradeBracketCodec.buildSendPayload(url, name, type));
         return 1;
     }
 
-    private static int sendAudioUrl(CommandSink sink, String url, String name) {
-        if (notConnected(sink)) {
-            return 0;
-        }
-        player().sendChat(UpgradeBracketCodec.buildSendPayload(url, name, InlineResourceType.AUDIO));
-        return 1;
+    private static String typeKey(InlineResourceType type) {
+        return switch (type) {
+            case IMAGE -> "chatupgrade.type.image";
+            case AUDIO -> "chatupgrade.type.audio";
+            case VIDEO -> "chatupgrade.type.video";
+        };
     }
 
-    private static int sendVideoUrl(CommandSink sink, String url, String name) {
-        if (notConnected(sink)) {
-            return 0;
-        }
-        player().sendChat(UpgradeBracketCodec.buildSendPayload(url, name, InlineResourceType.VIDEO));
-        return 1;
-    }
-
-    private static int uploadFromFolderPath(CommandSink sink, String path, Optional<String> displayNameArg) {
+    private static int uploadFromFolderPath(CommandSink sink, InlineResourceType type, String path, Optional<String> displayNameArg) {
         if (notConnected(sink)) {
             return 0;
         }
@@ -633,19 +502,14 @@ public final class ChatUpgradeCommands {
             sink.error(McText.translatable("chatupgrade.error.empty_path").withStyle(McFormatting.RED));
             return 0;
         }
-        Optional<Path> image = LocalImageSources.resolveFolderOrFile(Path.of(innerPath));
-        if (image.isEmpty()) {
-            sink.error(McText.literal(McText.translatable("chatupgrade.error.image_not_found").getString())
+        Optional<Path> resolved = resolveLocal(type, Path.of(innerPath));
+        if (resolved.isEmpty()) {
+            sink.error(McText.literal(McText.translatable(notFoundKey(type)).getString())
                     .withStyle(McFormatting.RED));
             return 0;
         }
-        Path file = image.get();
-        try {
-            if (rejectIfUploadTooLarge(sink, Files.size(file))) {
-                return 0;
-            }
-        } catch (IOException e) {
-            sink.error(McText.translatable("chatupgrade.error.read_file_size", e.getMessage()).withStyle(McFormatting.RED));
+        Path file = resolved.get();
+        if (!validateUploadFile(sink, file)) {
             return 0;
         }
         String displayName = displayNameArg.filter(s -> !s.isBlank()).orElseGet(() -> displayNameFromPath(file));
@@ -655,17 +519,16 @@ public final class ChatUpgradeCommands {
             return 0;
         }
         sink.feedback(McText.literal(uploadHint()).withStyle(McFormatting.GRAY));
-        finishUploadAndSend(sink, UploadRouter.uploadBytes(
-                InlineResourceType.IMAGE, bytes, file.getFileName().toString(), MediaContentTypes.detect(bytes, file.getFileName().toString(), InlineResourceType.IMAGE)), displayName);
+        finishUploadAndSend(sink, type, uploadFile(type, bytes, file), displayName);
         return 1;
     }
 
-    private static int uploadViaFilePicker(CommandSink sink, Optional<String> displayNameArg) {
+    private static int uploadViaFilePicker(CommandSink sink, InlineResourceType type, Optional<String> displayNameArg) {
         if (notConnected(sink)) {
             return 0;
         }
-        sink.feedback(McText.translatable("chatupgrade.upload.open_image_picker").withStyle(McFormatting.GRAY));
-        CompletableFuture.supplyAsync(LocalImageSources::pickImageWithFileChooser)
+        sink.feedback(McText.translatable(pickerKey(type)).withStyle(McFormatting.GRAY));
+        CompletableFuture.supplyAsync(() -> pickLocal(type))
                 .thenAccept(picked -> McClient.getInstance().execute(() -> {
                     if (player() == null) {
                         return;
@@ -675,12 +538,7 @@ public final class ChatUpgradeCommands {
                         return;
                     }
                     Path file = picked.get();
-                    try {
-                        if (rejectIfUploadTooLarge(sink, Files.size(file))) {
-                            return;
-                        }
-                    } catch (IOException e) {
-                        sink.error(McText.translatable("chatupgrade.error.read_file_size", e.getMessage()).withStyle(McFormatting.RED));
+                    if (!validateUploadFile(sink, file)) {
                         return;
                     }
                     String displayName = displayNameArg.orElseGet(() -> displayNameFromPath(file));
@@ -690,152 +548,71 @@ public final class ChatUpgradeCommands {
                         return;
                     }
                     sink.feedback(McText.literal(uploadHint()).withStyle(McFormatting.GRAY));
-                    finishUploadAndSend(sink, UploadRouter.uploadBytes(
-                            InlineResourceType.IMAGE, bytes, file.getFileName().toString(), MediaContentTypes.detect(bytes, file.getFileName().toString(), InlineResourceType.IMAGE)), displayName);
+                    finishUploadAndSend(sink, type, uploadFile(type, bytes, file), displayName);
                 }));
         return 1;
     }
 
-    private static int uploadAudioFromFolderPath(CommandSink sink, String path, Optional<String> displayNameArg) {
-        if (notConnected(sink)) {
-            return 0;
-        }
-        String innerPath = path.trim();
-        if (innerPath.isEmpty()) {
-            sink.error(McText.translatable("chatupgrade.error.empty_path").withStyle(McFormatting.RED));
-            return 0;
-        }
-        Optional<Path> audio = LocalImageSources.resolveAudioFolderOrFile(Path.of(innerPath));
-        if (audio.isEmpty()) {
-            sink.error(McText.translatable("chatupgrade.error.audio_not_found").withStyle(McFormatting.RED));
-            return 0;
-        }
-        Path file = audio.get();
+    private static CompletableFuture<Optional<String>> uploadFile(InlineResourceType type, byte[] bytes, Path file) {
+        String fileName = file.getFileName().toString();
+        return UploadRouter.uploadBytes(type, bytes, fileName, MediaContentTypes.detect(bytes, fileName, type));
+    }
+
+    private static boolean validateUploadFile(CommandSink sink, Path file) {
         try {
-            if (rejectIfUploadTooLarge(sink, Files.size(file))) {
-                return 0;
-            }
+            return !rejectIfUploadTooLarge(sink, Files.size(file));
         } catch (IOException e) {
             sink.error(McText.translatable("chatupgrade.error.read_file_size", e.getMessage()).withStyle(McFormatting.RED));
-            return 0;
+            return false;
         }
-        String displayName = displayNameArg.filter(s -> !s.isBlank()).orElseGet(() -> displayNameFromPath(file));
-        byte[] bytes = readFileBytesQuiet(file);
-        if (bytes == null) {
-            sink.error(McText.translatable("chatupgrade.error.read_file_content").withStyle(McFormatting.RED));
-            return 0;
-        }
-        sink.feedback(McText.literal(uploadHint()).withStyle(McFormatting.GRAY));
-        finishUploadAndSendAudio(sink, UploadRouter.uploadBytes(
-                InlineResourceType.AUDIO, bytes, file.getFileName().toString(), MediaContentTypes.detect(bytes, file.getFileName().toString(), InlineResourceType.AUDIO)), displayName);
-        return 1;
     }
 
-    private static int uploadAudioViaFilePicker(CommandSink sink, Optional<String> displayNameArg) {
-        if (notConnected(sink)) {
-            return 0;
-        }
-        sink.feedback(McText.translatable("chatupgrade.upload.open_audio_picker").withStyle(McFormatting.GRAY));
-        CompletableFuture.supplyAsync(LocalImageSources::pickAudioWithFileChooser)
-                .thenAccept(picked -> McClient.getInstance().execute(() -> {
-                    if (player() == null) {
-                        return;
-                    }
-                    if (picked.isEmpty()) {
-                        sink.feedback(McText.translatable("chatupgrade.upload.no_file_picked").withStyle(McFormatting.GRAY));
-                        return;
-                    }
-                    Path file = picked.get();
-                    try {
-                        if (rejectIfUploadTooLarge(sink, Files.size(file))) {
-                            return;
-                        }
-                    } catch (IOException e) {
-                        sink.error(McText.translatable("chatupgrade.error.read_file_size", e.getMessage()).withStyle(McFormatting.RED));
-                        return;
-                    }
-                    String displayName = displayNameArg.orElseGet(() -> displayNameFromPath(file));
-                    byte[] bytes = readFileBytesQuiet(file);
-                    if (bytes == null) {
-                        sink.error(McText.translatable("chatupgrade.error.read_file_content").withStyle(McFormatting.RED));
-                        return;
-                    }
-                    sink.feedback(McText.literal(uploadHint()).withStyle(McFormatting.GRAY));
-                    finishUploadAndSendAudio(sink, UploadRouter.uploadBytes(
-                            InlineResourceType.AUDIO, bytes, file.getFileName().toString(), MediaContentTypes.detect(bytes, file.getFileName().toString(), InlineResourceType.AUDIO)), displayName);
-                }));
-        return 1;
+    private static Optional<Path> resolveLocal(InlineResourceType type, Path path) {
+        return switch (type) {
+            case IMAGE -> LocalImageSources.resolveFolderOrFile(path);
+            case AUDIO -> LocalImageSources.resolveAudioFolderOrFile(path);
+            case VIDEO -> LocalImageSources.resolveVideoFolderOrFile(path);
+        };
     }
 
-    private static int uploadVideoFromFolderPath(CommandSink sink, String path, Optional<String> displayNameArg) {
-        if (notConnected(sink)) {
-            return 0;
-        }
-        String innerPath = path.trim();
-        if (innerPath.isEmpty()) {
-            sink.error(McText.translatable("chatupgrade.error.empty_path").withStyle(McFormatting.RED));
-            return 0;
-        }
-        Optional<Path> video = LocalImageSources.resolveVideoFolderOrFile(Path.of(innerPath));
-        if (video.isEmpty()) {
-            sink.error(McText.translatable("chatupgrade.error.video_not_found").withStyle(McFormatting.RED));
-            return 0;
-        }
-        Path file = video.get();
-        try {
-            if (rejectIfUploadTooLarge(sink, Files.size(file))) {
-                return 0;
-            }
-        } catch (IOException e) {
-            sink.error(McText.translatable("chatupgrade.error.read_file_size", e.getMessage()).withStyle(McFormatting.RED));
-            return 0;
-        }
-        String displayName = displayNameArg.filter(s -> !s.isBlank()).orElseGet(() -> displayNameFromPath(file));
-        byte[] bytes = readFileBytesQuiet(file);
-        if (bytes == null) {
-            sink.error(McText.translatable("chatupgrade.error.read_file_content").withStyle(McFormatting.RED));
-            return 0;
-        }
-        sink.feedback(McText.literal(uploadHint()).withStyle(McFormatting.GRAY));
-        finishUploadAndSendVideo(sink, UploadRouter.uploadBytes(
-                InlineResourceType.VIDEO, bytes, file.getFileName().toString(), MediaContentTypes.detect(bytes, file.getFileName().toString(), InlineResourceType.VIDEO)), displayName);
-        return 1;
+    private static Optional<Path> pickLocal(InlineResourceType type) {
+        return switch (type) {
+            case IMAGE -> LocalImageSources.pickImageWithFileChooser();
+            case AUDIO -> LocalImageSources.pickAudioWithFileChooser();
+            case VIDEO -> LocalImageSources.pickVideoWithFileChooser();
+        };
     }
 
-    private static int uploadVideoViaFilePicker(CommandSink sink, Optional<String> displayNameArg) {
-        if (notConnected(sink)) {
-            return 0;
-        }
-        sink.feedback(McText.translatable("chatupgrade.upload.open_video_picker").withStyle(McFormatting.GRAY));
-        CompletableFuture.supplyAsync(LocalImageSources::pickVideoWithFileChooser)
-                .thenAccept(picked -> McClient.getInstance().execute(() -> {
-                    if (player() == null) {
-                        return;
-                    }
-                    if (picked.isEmpty()) {
-                        sink.feedback(McText.translatable("chatupgrade.upload.no_file_picked").withStyle(McFormatting.GRAY));
-                        return;
-                    }
-                    Path file = picked.get();
-                    try {
-                        if (rejectIfUploadTooLarge(sink, Files.size(file))) {
-                            return;
-                        }
-                    } catch (IOException e) {
-                        sink.error(McText.translatable("chatupgrade.error.read_file_size", e.getMessage()).withStyle(McFormatting.RED));
-                        return;
-                    }
-                    String displayName = displayNameArg.orElseGet(() -> displayNameFromPath(file));
-                    byte[] bytes = readFileBytesQuiet(file);
-                    if (bytes == null) {
-                        sink.error(McText.translatable("chatupgrade.error.read_file_content").withStyle(McFormatting.RED));
-                        return;
-                    }
-                    sink.feedback(McText.literal(uploadHint()).withStyle(McFormatting.GRAY));
-                    finishUploadAndSendVideo(sink, UploadRouter.uploadBytes(
-                            InlineResourceType.VIDEO, bytes, file.getFileName().toString(), MediaContentTypes.detect(bytes, file.getFileName().toString(), InlineResourceType.VIDEO)), displayName);
-                }));
-        return 1;
+    private static String notFoundKey(InlineResourceType type) {
+        return switch (type) {
+            case IMAGE -> "chatupgrade.error.image_not_found";
+            case AUDIO -> "chatupgrade.error.audio_not_found";
+            case VIDEO -> "chatupgrade.error.video_not_found";
+        };
+    }
+
+    private static String pickerKey(InlineResourceType type) {
+        return switch (type) {
+            case IMAGE -> "chatupgrade.upload.open_image_picker";
+            case AUDIO -> "chatupgrade.upload.open_audio_picker";
+            case VIDEO -> "chatupgrade.upload.open_video_picker";
+        };
+    }
+
+    private static String uploadActionKey(InlineResourceType type) {
+        return switch (type) {
+            case IMAGE -> "chatupgrade.upload.action.upload";
+            case AUDIO -> "chatupgrade.upload.action.audio_upload";
+            case VIDEO -> "chatupgrade.upload.action.video_upload";
+        };
+    }
+
+    private static String uploadSentKey(InlineResourceType type) {
+        return switch (type) {
+            case IMAGE -> "chatupgrade.upload.sent";
+            case AUDIO -> "chatupgrade.upload.audio_sent";
+            case VIDEO -> "chatupgrade.upload.video_sent";
+        };
     }
 
     private static int uploadFromClipboard(CommandSink sink, Optional<String> displayNameArg) {
@@ -853,52 +630,22 @@ public final class ChatUpgradeCommands {
         String displayName = displayNameArg.filter(s -> !s.isBlank())
                 .orElse(McText.translatable("chatupgrade.upload.default_name.paste").getString());
         sink.feedback(McText.literal(uploadHint()).withStyle(McFormatting.GRAY));
-        finishUploadAndSend(sink, UploadRouter.uploadBytes(InlineResourceType.IMAGE, png.get(), "paste.png", "image/png"), displayName);
+        finishUploadAndSend(sink, InlineResourceType.IMAGE, UploadRouter.uploadBytes(InlineResourceType.IMAGE, png.get(), "paste.png", "image/png"), displayName);
         return 1;
     }
 
-    private static void finishUploadAndSend(CommandSink sink, CompletableFuture<Optional<String>> uploadFuture, String displayName) {
+    private static void finishUploadAndSend(CommandSink sink, InlineResourceType type, CompletableFuture<Optional<String>> uploadFuture, String displayName) {
         uploadFuture.thenAccept(urlOpt -> McClient.getInstance().execute(() -> {
             if (player() == null) {
                 return;
             }
             if (urlOpt.isEmpty()) {
-                sink.error(uploadFailedMessage(McText.translatable("chatupgrade.upload.action.upload").getString()));
+                sink.error(uploadFailedMessage(McText.translatable(uploadActionKey(type)).getString()));
                 return;
             }
             String url = urlOpt.get();
-            player().sendChat(UpgradeBracketCodec.buildSendPayload(url, displayName));
-            sink.feedback(McText.translatable("chatupgrade.upload.sent", url).withStyle(McFormatting.GREEN));
-        }));
-    }
-
-    private static void finishUploadAndSendAudio(CommandSink sink, CompletableFuture<Optional<String>> uploadFuture, String displayName) {
-        uploadFuture.thenAccept(urlOpt -> McClient.getInstance().execute(() -> {
-            if (player() == null) {
-                return;
-            }
-            if (urlOpt.isEmpty()) {
-                sink.error(uploadFailedMessage(McText.translatable("chatupgrade.upload.action.audio_upload").getString()));
-                return;
-            }
-            String url = urlOpt.get();
-            player().sendChat(UpgradeBracketCodec.buildSendPayload(url, displayName, InlineResourceType.AUDIO));
-            sink.feedback(McText.translatable("chatupgrade.upload.audio_sent", url).withStyle(McFormatting.GREEN));
-        }));
-    }
-
-    private static void finishUploadAndSendVideo(CommandSink sink, CompletableFuture<Optional<String>> uploadFuture, String displayName) {
-        uploadFuture.thenAccept(urlOpt -> McClient.getInstance().execute(() -> {
-            if (player() == null) {
-                return;
-            }
-            if (urlOpt.isEmpty()) {
-                sink.error(uploadFailedMessage(McText.translatable("chatupgrade.upload.action.video_upload").getString()));
-                return;
-            }
-            String url = urlOpt.get();
-            player().sendChat(UpgradeBracketCodec.buildSendPayload(url, displayName, InlineResourceType.VIDEO));
-            sink.feedback(McText.translatable("chatupgrade.upload.video_sent", url).withStyle(McFormatting.GREEN));
+            player().sendChat(UpgradeBracketCodec.buildSendPayload(url, displayName, type));
+            sink.feedback(McText.translatable(uploadSentKey(type), url).withStyle(McFormatting.GREEN));
         }));
     }
 
@@ -960,5 +707,15 @@ public final class ChatUpgradeCommands {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    @FunctionalInterface
+    private interface BoolConfigHandler {
+        int run(CommandSink sink, boolean enabled);
+    }
+
+    @FunctionalInterface
+    private interface VolumeConfigHandler {
+        int run(CommandSink sink, int percent);
     }
 }

@@ -23,6 +23,12 @@ import com.chat.upgrade.ui.api.UiState;
 
 /** Renders a laid-out UI document using the default node renderers or registered custom renderers. */
 public final class UiRenderer {
+    private static final String[] DYNAMIC_STYLE_ATTRIBUTES = {
+            "background-color", "color", "border-color", "border-radius",
+            "texture-width", "texture-height", "source-x", "source-y",
+            "source-width", "source-height", "object-fit", "text-align", "vertical-align"
+    };
+
     public void render(UiDocument document, UiRenderContext context) {
         if (document == null || context == null || context.graphics() == null) {
             return;
@@ -110,19 +116,9 @@ public final class UiRenderer {
                 ? baseStyle
                 : context.resolveStyle(node, ancestors, state);
         if (node.hasDynamicAttributes()) {
-            style = dynamicStyle(node, style, context, "background-color");
-            style = dynamicStyle(node, style, context, "color");
-            style = dynamicStyle(node, style, context, "border-color");
-            style = dynamicStyle(node, style, context, "border-radius");
-            style = dynamicStyle(node, style, context, "texture-width");
-            style = dynamicStyle(node, style, context, "texture-height");
-            style = dynamicStyle(node, style, context, "source-x");
-            style = dynamicStyle(node, style, context, "source-y");
-            style = dynamicStyle(node, style, context, "source-width");
-            style = dynamicStyle(node, style, context, "source-height");
-            style = dynamicStyle(node, style, context, "object-fit");
-            style = dynamicStyle(node, style, context, "text-align");
-            style = dynamicStyle(node, style, context, "vertical-align");
+            for (String attribute : DYNAMIC_STYLE_ATTRIBUTES) {
+                style = dynamicStyle(node, style, context, attribute);
+            }
         }
         String opacityExpression = node.dynamicAttribute("opacity");
         if (opacityExpression != null) {

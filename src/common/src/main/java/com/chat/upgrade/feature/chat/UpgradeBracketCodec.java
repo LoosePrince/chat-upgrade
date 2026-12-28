@@ -373,6 +373,28 @@ public final class UpgradeBracketCodec {
         return sb.toString();
     }
 
+    private static String failureLabel(MediaFailureKind kind, InlineResourceType type) {
+        return switch (kind) {
+            case RESPONSE_BODY_TOO_LARGE -> McI18n.get("chatupgrade.detail.failed.too_large");
+            case INVALID_FILE -> McI18n.get("chatupgrade.detail.failed.invalid");
+            case EXPIRED_FILE -> McI18n.get("chatupgrade.detail.failed.expired");
+            case MISSING_FILE -> McI18n.get("chatupgrade.detail.failed.missing");
+            case UNAVAILABLE_FILE -> McI18n.get("chatupgrade.detail.failed.unavailable");
+            case NETWORK_ERROR -> McI18n.get("chatupgrade.detail.failed.network_error");
+            case DECODER_UNAVAILABLE -> McI18n.get(switch (type) {
+                case IMAGE -> "chatupgrade.detail.failed.unknown";
+                case AUDIO -> "chatupgrade.detail.failed.audio_unsupported";
+                case VIDEO -> "chatupgrade.detail.failed.decoder_unavailable";
+            });
+            case UNSUPPORTED_FORMAT -> McI18n.get(switch (type) {
+                case IMAGE -> "chatupgrade.detail.failed.unknown";
+                case AUDIO -> "chatupgrade.detail.failed.audio_unsupported";
+                case VIDEO -> "chatupgrade.detail.failed.video_unsupported";
+            });
+            case UNKNOWN -> McI18n.get("chatupgrade.detail.failed.unknown");
+        };
+    }
+
     private static void appendResourceDetails(StringBuilder sb, InlineResourceType type, String url) {
         if (url == null || url.isBlank()) {
             sb.append(McI18n.get("chatupgrade.detail.status")).append(": ").append(McI18n.get("chatupgrade.detail.not_cached")).append('\n');
@@ -390,19 +412,7 @@ public final class UpgradeBracketCodec {
                             ? McI18n.get("chatupgrade.detail.phase.decode")
                             : McI18n.get("chatupgrade.detail.phase.download"));
                     case LOADED -> McI18n.get("chatupgrade.detail.loaded");
-                    case FAILED -> {
-                        MediaFailureKind fk = e.getFailureKind();
-                        yield switch (fk) {
-                            case RESPONSE_BODY_TOO_LARGE -> McI18n.get("chatupgrade.detail.failed.too_large");
-                            case INVALID_FILE -> McI18n.get("chatupgrade.detail.failed.invalid");
-                            case EXPIRED_FILE -> McI18n.get("chatupgrade.detail.failed.expired");
-                            case MISSING_FILE -> McI18n.get("chatupgrade.detail.failed.missing");
-                            case UNAVAILABLE_FILE -> McI18n.get("chatupgrade.detail.failed.unavailable");
-                            case NETWORK_ERROR -> McI18n.get("chatupgrade.detail.failed.network_error");
-                            case DECODER_UNAVAILABLE, UNSUPPORTED_FORMAT -> McI18n.get("chatupgrade.detail.failed.unknown");
-                            case UNKNOWN -> McI18n.get("chatupgrade.detail.failed.unknown");
-                        };
-                    }
+                    case FAILED -> failureLabel(e.getFailureKind(), InlineResourceType.IMAGE);
                 }).append('\n');
                 sb.append(McI18n.get("chatupgrade.detail.transferred")).append(": ")
                         .append(ChatUpgradeFormatters.formatBytes(e.getFetchedByteLength())).append('\n');
@@ -436,19 +446,7 @@ public final class UpgradeBracketCodec {
                             : McI18n.get("chatupgrade.detail.phase.download"));
                     case LOADED -> AudioPlayerService.isPlaying(url) ? McI18n.get("chatupgrade.detail.playing")
                             : McI18n.get("chatupgrade.detail.loaded_paused");
-                    case FAILED -> {
-                        MediaFailureKind fk = e.getFailureKind();
-                        yield switch (fk) {
-                            case RESPONSE_BODY_TOO_LARGE -> McI18n.get("chatupgrade.detail.failed.too_large");
-                            case INVALID_FILE -> McI18n.get("chatupgrade.detail.failed.invalid");
-                            case EXPIRED_FILE -> McI18n.get("chatupgrade.detail.failed.expired");
-                            case MISSING_FILE -> McI18n.get("chatupgrade.detail.failed.missing");
-                            case UNAVAILABLE_FILE -> McI18n.get("chatupgrade.detail.failed.unavailable");
-                            case NETWORK_ERROR -> McI18n.get("chatupgrade.detail.failed.network_error");
-                            case DECODER_UNAVAILABLE, UNSUPPORTED_FORMAT -> McI18n.get("chatupgrade.detail.failed.audio_unsupported");
-                            case UNKNOWN -> McI18n.get("chatupgrade.detail.failed.unknown");
-                        };
-                    }
+                    case FAILED -> failureLabel(e.getFailureKind(), InlineResourceType.AUDIO);
                 }).append('\n');
                 sb.append(McI18n.get("chatupgrade.detail.transferred")).append(": ")
                         .append(ChatUpgradeFormatters.formatBytes(e.getFetchedByteLength())).append('\n');
@@ -470,20 +468,7 @@ public final class UpgradeBracketCodec {
                             : McI18n.get("chatupgrade.detail.phase.download"));
                     case LOADED -> VideoPlayerService.isPlaying(url) ? McI18n.get("chatupgrade.detail.playing")
                             : McI18n.get("chatupgrade.detail.loaded_paused");
-                    case FAILED -> {
-                        MediaFailureKind fk = e.getFailureKind();
-                        yield switch (fk) {
-                            case RESPONSE_BODY_TOO_LARGE -> McI18n.get("chatupgrade.detail.failed.too_large");
-                            case INVALID_FILE -> McI18n.get("chatupgrade.detail.failed.invalid");
-                            case EXPIRED_FILE -> McI18n.get("chatupgrade.detail.failed.expired");
-                            case MISSING_FILE -> McI18n.get("chatupgrade.detail.failed.missing");
-                            case UNAVAILABLE_FILE -> McI18n.get("chatupgrade.detail.failed.unavailable");
-                            case NETWORK_ERROR -> McI18n.get("chatupgrade.detail.failed.network_error");
-                            case DECODER_UNAVAILABLE -> McI18n.get("chatupgrade.detail.failed.decoder_unavailable");
-                            case UNSUPPORTED_FORMAT -> McI18n.get("chatupgrade.detail.failed.video_unsupported");
-                            case UNKNOWN -> McI18n.get("chatupgrade.detail.failed.unknown");
-                        };
-                    }
+                    case FAILED -> failureLabel(e.getFailureKind(), InlineResourceType.VIDEO);
                 }).append('\n');
                 sb.append(McI18n.get("chatupgrade.detail.transferred")).append(": ")
                         .append(ChatUpgradeFormatters.formatBytes(e.getFetchedByteLength())).append('\n');
